@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第八卷：声音、节奏与感官算法（71–80）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-07.html">← 上一卷</a><a href="vol-09.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第八卷：声音、节奏与感官算法（71–80）</h1><span class="pill green">🎮 含交互沙盒</span><p>核心关键词：<strong>听觉与感官的数学魔法</strong>——很多小游戏之所以让人觉得“高级又魔性”，一半功劳在耳朵和节奏感上。</p>
+<div class="anchors"><a href="#algo-71" title="欧几里得节奏算法（Euclidean Rhythms）">🎮#71</a><a href="#algo-72" title="卡普拉斯-斯特朗弦乐合成（Karplus-Strong）">🎮#72</a><a href="#algo-73" title="快速傅里叶变换（FFT 音频频谱分析）">🎮#73</a><a href="#algo-74" title="动态时间规整（DTW, Dynamic Time Warping）">🎮#74</a><a href="#algo-75" title="隐马尔可夫/规则生成音乐（Generative Adaptive Music）">🎮#75</a><a href="#algo-76" title="声场遮挡与射线混响（Acoustic Occlusion &amp; Ray Reverb）">🎮#76</a><a href="#algo-77" title="多普勒效应与双耳空间音频（Doppler &amp; HRTF）">🎮#77</a><a href="#algo-78" title="节拍量化与宽容窗口（Beat Quantization）">🎮#78</a><a href="#algo-79" title="感知均匀色彩空间自动配色（OKLCH / HSL 程序配色）">🎮#79</a><a href="#algo-80" title="创伤值屏震与顿帧曲线（Trauma Screen Shake &amp; Hitstop）">🎮#80</a></div><article id="algo-71"><span class="pill green">🎮 含交互沙盒</span><section id="demo-71" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第八卷 · 声音、节奏与感官魔法</span>
+      <span class="tag tag-diff">编号 #71 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>71. 欧几里得节奏算法（Euclidean Rhythms）</h2>
+    <p class="chapter-lead">
+      数学界最浪漫的彩蛋：把 <code>k</code> 个鼓点尽可能均匀塞进 <code>n</code> 个拍子里（小学求最大公约数的欧几里得除法），输 <code>(3,8)</code> 自动算出古巴伦巴、输 <code>(5,16)</code> 自动算出巴西桑巴！<strong>点击“🔊 开启三轨鼓机”，拖动滑块调节鼓点数，亲耳听小学除法合成的洗脑电音节拍！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-71.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">世界经典节拍一键试听</span>
+        <button id="v71-play" class="btn active-good">🔊 开启三轨电音鼓机</button>
+        <button id="v71-pre-latin" class="btn">🇨🇺 古巴伦巴 (3,8)+(5,8)</button>
+        <button id="v71-pre-samba" class="btn">🇧🇷 巴西桑巴 (5,16)+(7,16)</button>
+        <button id="v71-pre-afro" class="btn">🥁 西非部落 (3,8)+(7,12)</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v71-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧 = 三层同心欧几里得节拍圆环（每连起的多边形越对称，节奏就越丝滑上头！）；右侧 = 实时 16 步音序器脉冲条，红/黄/青三轨分别驱动底鼓、军鼓与镲片！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🎵 主轨欧几里得编码</div>
+            <div id="v71-metric-pat" class="metric-value">x..x..x.</div>
+            <div id="v71-metric-name" class="metric-sub">经典：古巴伦巴 Tresillo</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">⏱️ 鼓机速度 / 步数</div>
+            <div id="v71-metric-bpm" class="metric-value">118 BPM</div>
+            <div id="v71-metric-step" class="metric-sub">当前拍：等待播放</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 实时调节主轨 (k 鼓点 / n 总拍)</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🔴 底鼓数 k（内环）</span><b id="v71-val-k1">3</b></span>
+            <input id="v71-k1" type="range" min="1" max="12" step="1" value="3" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>🟡 军鼓数 k₂（中环）</span><b id="v71-val-k2">5</b></span>
+            <input id="v71-k2" type="range" min="1" max="12" step="1" value="5" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>⭕ 总拍数 n</span><b id="v71-val-n">8 拍</b></span>
+            <input id="v71-n" type="range" min="6" max="16" step="1" value="8" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>🥁 节拍速度 BPM</span><b id="v71-val-bpm">118</b></span>
+            <input id="v71-bpm" type="range" min="80" max="160" step="2" value="118" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：乱敲随机鼓点 vs 欧几里得几何节拍</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 随机撒点（<code>Math.random() &lt; 0.3</code>）</strong>
+          鼓点忽密忽疏，听起来像有人不小心把锅碗瓢盆摔在楼梯上，毫无律动感。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 欧几里得均匀分布 <code>E(k, n)</code></strong>
+          只用 3 行代码把 <code>k</code> 个强拍最均匀地摊进 <code>n</code> 个格子，直接复现全人类音乐史最经典的拉丁、爵士与非洲部落律动，怎么调参数都不会难听！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：布雷森汉姆思想 4 行搞定欧几里得节奏</h3>
+      <ol>
+        <li>遍历每一拍 <code>i = 0 .. n-1</code>。</li>
+        <li>用极简整除判定：<code>Math.floor((i * k) / n) !== Math.floor(((i - 1) * k) / n)</code>（或 Bjorklund 迭代法）。</li>
+        <li>返回 <code>true</code> 的格子就触发鼓点或武器开火！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 4 行极简欧几里得节奏生成器：E(3, 8) → [1,0,0,1,0,0,1,0]</span>
+<span class="kw">function</span> <span class="fn">euclidean</span>(k, n) {
+  <span class="kw">return</span> Array.<span class="fn">from</span>({ length: n }, (_, i) =&gt;
+    Math.<span class="fn">floor</span>((i * k) / n) !== Math.<span class="fn">floor</span>(((i - <span class="num">1</span>) * k) / n) ? <span class="num">1</span> : <span class="num">0</span>
+  );
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：节奏肉鸽武器开火周期、程序化动态电音 BGM、Boss 弹幕波次节奏、音乐玩具与互动关卡机关。</li>
+        <li><strong>多轨相位旋转技巧</strong>：把两条欧几里得轨都从第 0 拍对齐，有时会过于工整。给其中一条加上<strong>旋转偏移 <code>shift = 1</code> 或 <code>2</code></strong>（把数组右移两格），立刻产生极其性感的切分音律动！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《武器即乐器的欧几里得弹幕肉鸽》</h3>
+      <p style="margin:0;">
+        玩家身上的 4 个武器槽就是 4 条欧几里得音轨：装上重炮 <code>(3,8)</code> 当底鼓、霰弹枪 <code>(5,8)</code> 当军鼓、追踪激光 <code>(7,12)</code> 当高音旋律——每次换装强化武器，全屏弹幕连同开火音效瞬间变成一首极其上头的自定义电音现场！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-72"><span class="pill green">🎮 含交互沙盒</span><section id="demo-72" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第八卷 · 声音、节奏与感官魔法</span>
+      <span class="tag tag-diff">编号 #72 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>72. 卡普拉斯-斯特朗弦乐合成（Karplus-Strong）</h2>
+    <p class="chapter-lead">
+      一字节音频素材都不用下载，只用<strong>一小段刺耳的白噪声 + 循环队列相邻两点取平均</strong>，短短 10 行代码居然就能合成极其逼真的原声吉他与古筝拨弦声！<strong>用鼠标直接扫过画布上的 6 根发光琴弦，或点“🎵 自动弹奏五声琶音”，边听清脆弦音边看白噪声如何瞬间蜕变成优雅正弦波！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-72.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">物理拨弦实验室</span>
+        <button id="v72-arp" class="btn active-good">🎵 自动弹奏治愈琶音</button>
+        <button id="v72-strum" class="btn btn-action">🎸 一键扫弦和弦！</button>
+        <button id="v72-mode-guzheng" class="btn">🪕 切换音色：古筝五声音阶</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v72-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>鼠标直接划过或点击画布上的 6 根琴弦即可实时拨响！</strong>下方示波器实时展示算法魔术：第 0ms 是锯齿状白噪声，经低通平均循环衰减后瞬间收敛为丝滑拨弦波！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🎸 最近拨响音符</div>
+            <div id="v72-metric-note" class="metric-value">等待拨弦</div>
+            <div id="v72-metric-freq" class="metric-sub">基频：— Hz</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📏 延迟环缓冲区长度</div>
+            <div id="v72-metric-len" class="metric-value">N = 146 采样</div>
+            <div id="v72-metric-size" class="metric-sub">零 MP3 · 纯算法合成</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 物理弦材质调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>延音衰减系数 (0.985 闷木吉他 · 0.997 金属古筝)</span><b id="v72-val-decay">0.994</b></span>
+            <input id="v72-decay" type="range" min="0.980" max="0.998" step="0.001" value="0.994" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么“白噪声 + 两点取平均”会变成吉他声？</strong><br>
+            白噪声包含所有频率；把长度为 <code>N = 采样率 / 频率</code> 的环形数组不断做相邻平均 <code>0.5*(a+b)*decay</code>，等价于物理琴弦的<strong>驻波共振 + 空气高频阻尼</strong>——高频杂音 20 毫秒就被抹平，只留下极其悦耳的泛音基频！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：单调正弦波电子音 vs 物理建模拨弦泛音</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统正弦波 / 方波蜂鸣器</strong>
+          音色像 80 年代电子表闹钟，听两秒就觉得廉价刺耳；而录真实吉他采样包体积又动辄几十 MB。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Karplus-Strong 物理建模（10 行代码，0 KB 素材）</strong>
+          天然自带拨片起音的“咔嗒”高频瞬态 + 随时间变柔和的木质尾音，极小包体小游戏也能瞬间拥有治愈系原声乐器质感！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：填满白噪声 + 循环取平均即可写入 AudioBuffer</h3>
+      <ol>
+        <li>计算延迟环长度 <code>N = Math.round(sampleRate / freq)</code>（如 44100 / 440 ≈ 100）。</li>
+        <li>先用 <code>Math.random() * 2 - 1</code> 填满前 <code>N</code> 个采样（白噪声激励）。</li>
+        <li>之后的每个采样 <code>out[i] = 0.5 * (out[i - N] + out[i - N - 1]) * decay</code>，丢进 Web Audio 播放即可！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 10 行代码凭空合成逼真吉他/竖琴音频采样！</span>
+<span class="kw">const</span> N = Math.<span class="fn">round</span>(sampleRate / freq);
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; N; i++) buf[i] = Math.<span class="fn">random</span>() * <span class="num">2</span> - <span class="num">1</span>;
+<span class="kw">for</span> (<span class="kw">let</span> i = N; i &lt; buf.length; i++) {
+  buf[i] = <span class="num">0.5</span> * (buf[i - N] + buf[i - N - <span class="num">1</span>]) * <span class="num">0.994</span>;
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：微信小游戏/4KB 极简包体原声音效、互动音乐玩具、物理绳索/弹弓/弓箭拉弦音效、治愈系建造交互反馈。</li>
+        <li><strong>高音跑调微调</strong>：当频率很高时，<code>N = round(sampleRate / freq)</code> 的整数取整会导致微小的音准偏差（如差 20 音分）。给缓冲区加上简单的<strong>线性分数延迟插值</strong>，高音区立刻精准如专业合成器！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《满屏琴弦的弹幕弹奏动作游戏》</h3>
+      <p style="margin:0;">
+        场景里纵横交错拉满不同长度的物理发光琴弦——你发射的子弹、反弹的敌人甚至闪避轨迹，每次掠过琴弦都会按弦长用 Karplus-Strong 实时拨出五声音阶和弦，整场激战打完就是一首绝美古风曲！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-73"><span class="pill green">🎮 含交互沙盒</span><section id="demo-73" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第八卷 · 声音、节奏与感官魔法</span>
+      <span class="tag tag-diff">编号 #73 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>73. 快速傅里叶变换（FFT 音频频谱分析与重鼓点检测）</h2>
+    <p class="chapter-lead">
+      《音乐战机（Audiosurf）》是怎么做到你随便导入任何一首 MP3，游戏的地形起伏、灯光爆炸和障碍节奏就自动踩点狂欢的？秘密就在 <strong>FFT 实时拆频谱 + 低频能量突变抓拍（Beat Detection）</strong>！<strong>点击“🎧 启动合成电音 + FFT 抓拍”，看频谱柱如何实时驱动战机跃动与重低音冲击波！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-73.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">实时频谱与抓拍引擎</span>
+        <button id="v73-play" class="btn active-good">🎧 启动电音 + 真实 FFT 分析</button>
+        <button id="v73-style" class="btn">🎛️ 切歌：赛博重低音</button>
+        <button id="v73-kick" class="btn btn-action">💥 手动轰一记重低音 Kick！</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v73-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 下半区 = 32 通道实时 FFT 频谱柱（🔴 低音贝斯 · 🟡 中音旋律 · 🔵 高音镲片）；上半区 = <strong>实时低频能量阈值抓拍器</strong>，每当红色低频能量冲破白线，战机瞬间喷射冲击波！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v73-box-beat" class="metric-box good">
+            <div class="metric-label">🥁 鼓点抓拍状态</div>
+            <div id="v73-metric-beat" class="metric-value">待机监听</div>
+            <div id="v73-metric-count" class="metric-sub">已捕获重鼓点：0 次</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📊 三频段实时能量</div>
+            <div id="v73-metric-bands" class="metric-value">L0 · M0 · H0</div>
+            <div id="v73-metric-fft" class="metric-sub">FFT 窗口：256 bins</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 鼓点抓拍灵敏度</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>低频能量突变倍数阈值</span><b id="v73-val-thresh">1.35×</b></span>
+            <input id="v73-thresh" type="range" min="1.1" max="1.8" step="0.05" value="1.35" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>抓重鼓点（Beat Detection）只需要 3 步：</strong><br>
+            1. 从 FFT 数组里取出低频区（0–150Hz）平均能量 <code>bassNow</code>；<br>
+            2. 对比过去 1 秒滑动均值 <code>bassAvg</code>；<br>
+            3. 一旦 <code>bassNow &gt; bassAvg * 1.35</code> 且冷却结束 → <strong>BOOM！触发踩点特效！</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：死板按时间轴写死特效 vs 万物跟着音乐呼吸的 FFT</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统固定时间点写死动画</strong>
+          换一首背景音乐就全盘对不上拍，绝对不可能支持玩家自选歌曲。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 FFT 频谱拆解 + 能量突变抓拍</strong>
+          把任意音频流实时拆成“低/中/高”三股能量：<strong>低音震动镜头、中音驱动地形起伏、高音撒下星光粒子</strong>——换任何歌都能自动踩出炸裂视听联动！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：浏览器原生 Web Audio <code>AnalyserNode</code> 自带 FFT</h3>
+      <ol>
+        <li>创建 <code>analyser = audioCtx.createAnalyser(); analyser.fftSize = 256;</code> 接在音频链路上。</li>
+        <li>每帧调用 <code>analyser.getByteFrequencyData(bins)</code>，立刻拿到 128 根频谱柱的 0–255 实时强度！</li>
+        <li>取前 6 根低频柱均值做滑动平均比较，就是极其稳定的重低音抓拍器！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每帧 5 行代码抓出重低音鼓点（Beat Detection）！</span>
+analyser.<span class="fn">getByteFrequencyData</span>(bins);
+<span class="kw">const</span> bass = (bins[<span class="num">0</span>] + bins[<span class="num">1</span>] + bins[<span class="num">2</span>] + bins[<span class="num">3</span>]) / <span class="num">4</span>;
+bassAvg = bassAvg * <span class="num">0.94</span> + bass * <span class="num">0.06</span>;
+<span class="kw">if</span> (bass &gt; bassAvg * <span class="num">1.35</span> &amp;&amp; cd &lt;= <span class="num">0</span>) { <span class="fn">onBeatPulse</span>(); cd = <span class="num">0.2</span>; }</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：音频驱动关卡（《Audiosurf》《Beat Hazard》）、赛博夜店/Boss 战灯光音响联动、语音音量控制玩法（声控跳跃/吓唬怪物）。</li>
+        <li><strong>平滑防闪烁坑</strong>：原始 FFT 数值跳动极剧烈，直接绑在镜头缩放或亮度上会闪瞎眼。对每个频段加一个<strong>快起慢落的包络平滑（上升 ×0.6，下降 ×0.12）</strong>，画面立刻丝滑如高级音乐播放器！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《声波频率克制弹幕射击》</h3>
+      <p style="margin:0;">
+        关卡里漂浮着红/黄/蓝三种水晶，分别与当前 BGM 的低音、中音、高音 FFT 频段共振——每当低音鼓点砸下，红色水晶会突然膨胀并露出弱点；玩家听着歌踩着不同乐器声部切换目标，把听音乐变成策略核心！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-74"><span class="pill green">🎮 含交互沙盒</span><section id="demo-74" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第八卷 · 声音、节奏与感官魔法</span>
+      <span class="tag tag-diff">编号 #74 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>74. 动态时间规整（DTW 手势与画符识别）</h2>
+    <p class="chapter-lead">
+      《大神（Okami）》毛笔绘卷和魔法手势游戏里，玩家画符有时画得飞快、有时手抖画歪、有时拉得很长，怎么依然能精准认出他画的是哪道咒语？秘密就是允许时间轴像橡皮筋一样局部拉伸对齐的 <strong>DTW 算法</strong>！<strong>直接在下方画布一笔画出一个「⚡ 闪电 / 🔺 三角 / ⭕ 圆环 / ➰ 波浪」，看 DTW 瞬间连出弹性对齐线并结算施法评级！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-74.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">手绘施法识别台</span>
+        <button id="v74-demo-bolt" class="btn active-good">⚡ 演示画闪电</button>
+        <button id="v74-demo-tri" class="btn">🔺 演示画火球三角</button>
+        <button id="v74-demo-circle" class="btn">⭕ 演示画护盾圆环</button>
+        <button id="v74-clear" class="btn">🧹 清空符纸</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v74-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>按住鼠标在左侧黑色符纸区一笔画出任意符咒！</strong>松手瞬间，右侧亮起 4 个模板的 DTW 弹性匹配距离，并用<strong>金色橡皮筋连线</strong>直观展示你画的点如何与标准模板弹性对齐！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v74-box-res" class="metric-box good">
+            <div class="metric-label">🔮 识别出的法术</div>
+            <div id="v74-metric-spell" class="metric-value">等待画符</div>
+            <div id="v74-metric-grade" class="metric-sub">工整度评级：—</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📐 DTW 最小规整距离</div>
+            <div id="v74-metric-dist" class="metric-value">—</div>
+            <div id="v74-metric-pts" class="metric-sub">已重采样至 32 点</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>✨ 4 种可一笔画出的法术模板</h4>
+          <div class="bug-box">
+            • <strong>⚡ 落雷符</strong>：折线「Z」字形<br>
+            • <strong>🔺 烈焰符</strong>：一笔三角形<br>
+            • <strong>⭕ 圣盾符</strong>：一笔画圆圈<br>
+            • <strong>➰ 疾风符</strong>：左右「S / 波浪」形<br>
+            <strong>试试故意前半段画很慢、后半段画飞快：</strong>普通逐点对比直接判错，但 DTW 像拉橡皮筋一样轻松对齐！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：死板逐点对比 vs 像橡皮筋一样宽容的 DTW</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 普通欧氏距离逐点比对</strong>
+          你画闪电第一笔稍微拖长了一点，后面所有采样点就全部错位，误差爆表直接判“施法失败”，玩家气到摔鼠标。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 DTW 动态时间规整（Dynamic Time Warping）</strong>
+          通过二维动态规划矩阵寻找两条轨迹的<strong>最小代价弹性匹配路径</strong>，哪怕画得前慢后快、大小不一，归一化后照样稳稳命中！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：归一化 + 6 行动态规划矩阵</h3>
+      <ol>
+        <li>把玩家笔画重采样成固定 <code>32</code> 个等距点，平移到原点并缩放到单位框内（消除画大画小差异）。</li>
+        <li>跑经典 DTW 递推：<code>dp[i][j] = dist(A[i], B[j]) + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])</code>。</li>
+        <li>挑 <code>dp[N][M]</code> 最小的模板作为识别结果，并把距离值直接映射成 <strong>S / A / B 法术威力倍率</strong>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// DTW 核心递推：允许 (i-1,j) / (i,j-1) 局部拉伸或压缩时间轴</span>
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">1</span>; i &lt;= n; i++) {
+  <span class="kw">for</span> (<span class="kw">let</span> j = <span class="num">1</span>; j &lt;= m; j++) {
+    <span class="kw">const</span> cost = <span class="fn">hypot</span>(a[i-<span class="num">1</span>].x - b[j-<span class="num">1</span>].x, a[i-<span class="num">1</span>].y - b[j-<span class="num">1</span>].y);
+    dp[i][j] = cost + Math.<span class="fn">min</span>(dp[i-<span class="num">1</span>][j], dp[i][j-<span class="num">1</span>], dp[i-<span class="num">1</span>][j-<span class="num">1</span>]);
+  }
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：鼠标/触屏画符施法（《大神》）、VR 手柄挥剑轨迹识别、音频哼唱匹配、体感动作评分。</li>
+        <li><strong>双向笔画防误判</strong>：有的玩家习惯顺时针画圆，有的习惯逆时针画圆！给每个对称模板同时存入<strong>正序与倒序两份点列</strong>（取两者更小的 DTW 距离），立刻让左撇子和右撇子都觉得跟手到不可思议！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《越慌张画越歪的捉鬼画符》</h3>
+      <p style="margin:0;">
+        恶鬼步步逼近，你在 1.5 秒内颤抖着现场画镇魂符——DTW 不仅认出你画的是哪种符，还把规整距离直接换成暴击系数：淡定画出 <strong>S 级工整符</strong> 一发超度，手抖画出 <strong>C 级歪符</strong> 只打出个冒烟哑炮，把紧张感直接转化成戏剧性名场面！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-75"><span class="pill green">🎮 含交互沙盒</span><section id="demo-75" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第八卷 · 声音、节奏与感官魔法</span>
+      <span class="tag tag-diff">编号 #75 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>75. 隐马尔可夫/规则生成音乐（Generative Adaptive Music）</h2>
+    <p class="chapter-lead">
+      怎么告别循环 5 分钟就让人想静音的死板 BGM，让配乐像《迷你地铁》《无名大鹅》那样<strong>跟着战场紧张度实时即兴演奏，而且永远不跑调</strong>？<strong>点击“🎹 开启自适应即兴配乐”，再拖动下方“战场紧张度”滑块，亲耳听音乐从治愈大调八音盒无缝飙升为暗黑小调 Boss 战！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-75.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">自适应配乐控制台</span>
+        <button id="v75-play" class="btn active-good">🎹 开启自适应即兴配乐</button>
+        <button id="v75-mood-calm" class="btn">🌿 和平村落 (紧张 15%)</button>
+        <button id="v75-mood-adv" class="btn">🗺️ 迷雾探险 (紧张 55%)</button>
+        <button id="v75-mood-boss" class="btn btn-action">👹 Boss 决战 (紧张 92%)</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v75-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧 = 乐理马尔可夫和弦星盘（和弦之间只按和谐概率跳转，绝不乱按跑调音！）；右侧 = 实时滚动的钢琴卷帘音符瀑布——紧张度越高，节奏越密、自动切入暗黑小调与低音贝斯！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🎼 当前即兴和弦</div>
+            <div id="v75-metric-chord" class="metric-value">C 大调</div>
+            <div id="v75-metric-scale" class="metric-sub">情绪：明亮治愈</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">⚡ 动态速度 / 音符密度</div>
+            <div id="v75-metric-tempo" class="metric-value">92 BPM</div>
+            <div id="v75-metric-density" class="metric-sub">琶音密度：柔和稀疏</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 战场紧张度（直接驱动配乐情绪！）</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>游戏当前紧张度 Tension</span><b id="v75-val-tension">20%</b></span>
+            <input id="v75-tension" type="range" min="0" max="100" step="2" value="20" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么算法即兴绝不会弹出难听的“错音”？</strong><br>
+            1. <strong>和弦层</strong>用马尔可夫转移矩阵（如 <code>C → G / F / Am</code>），保证和声推进永远顺耳；<br>
+            2. <strong>旋律层</strong>强制锁在五声音阶/和弦内音里，再把紧张度映射给<strong>BPM、八分音符密度与大/小调切换</strong>！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：死板 MP3 循环切歌 vs 跟着情绪呼吸的活体配乐</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统两首 MP3 硬切（探索曲 ↔ 战斗曲）</strong>
+          玩家刚进视野音乐突兀淡入淡出，刷怪 10 分钟同一段副歌循环 8 遍，耳朵直接起茧。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 乐理马尔可夫链 + 紧张度实时编曲</strong>
+          永远不会完全重复，而且能跟着玩家血量、Boss 阶段和天气毫秒级无痕变调加速——每一局的配乐都是为你此刻量身即兴的现场演出！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：和弦转移表 + 紧张度驱动旋律密度</h3>
+      <ol>
+        <li>写一张 6 行和弦马尔可夫转移表（如 <code>C: ['G', 'F', 'Am']</code>，全都是乐理黄金进行）。</li>
+        <li>每小节按概率跳到下一个和弦；若紧张度 &gt; 65%，把主和弦矩阵切为暗黑小调（<code>Am / Dm / E7 / F</code>）。</li>
+        <li>每拍按紧张度决定是否触发分解和弦音符与低音贝斯！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 乐理马尔可夫转移表：永远只走和谐好听的和弦进行！</span>
+<span class="kw">const</span> nextChord = {
+  C:  [<span class="str">'G'</span>, <span class="str">'Am'</span>, <span class="str">'F'</span>],  Am: [<span class="str">'F'</span>, <span class="str">'Dm'</span>, <span class="str">'G'</span>],
+  F:  [<span class="str">'G'</span>, <span class="str">'C'</span>,  <span class="str">'Dm'</span>], G:  [<span class="str">'C'</span>, <span class="str">'Am'</span>, <span class="str">'Em'</span>]
+};
+<span class="kw">const</span> playNoteProb = <span class="num">0.35</span> + tension * <span class="num">0.6</span>; <span class="cm">// 越紧张音符越密集！</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：极简策略/建造（《迷你地铁》）、潜行探索、肉鸽动态层叠配乐、治愈系放置/天气沙盒。</li>
+        <li><strong>别让乐器同时挤在一起</strong>：随机即兴最怕“每拍都狂按 5 个音”糊成一团噪音。把低音贝斯锁在<strong>强拍（第 1、3 拍）</strong>、高音旋律留出 <strong>20%–30% 的休止符呼吸空间</strong>，高级感立刻拉满！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《城市就是一台巨型八音盒》</h3>
+      <p style="margin:0;">
+        在自动化工厂或交通建造游戏里，每台机器运转、每辆列车到站都会按当前小节的全局和弦内音发出清脆敲击声——玩家一边优化产能，一边不知不觉谱出了一首属于自己城市的治愈交响乐！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-76"><span class="pill green">🎮 含交互沙盒</span><section id="demo-76" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第八卷 · 声音、节奏与感官魔法</span>
+      <span class="tag tag-diff">编号 #76 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>76. 声场遮挡与射线混响（Acoustic Occlusion &amp; Ray Reverb）</h2>
+    <p class="chapter-lead">
+      为什么《彩虹六号：围攻》墙上刚炸开一个小洞，隔壁屋原本闷在墙后的脚步声瞬间变得清脆透亮？秘密就是<strong>声波射线遮挡（低通滤波）+ 墙面反弹混响</strong>！<strong>直接拖动画布里的 🔊 声源或 🎧 听者，再点击“💣 炸穿中间石墙”，亲耳听声音瞬间从沉闷低通变成通透原声！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-76.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">声学物理实验室</span>
+        <button id="v76-audio" class="btn active-good">🔊 开启实时声学试听</button>
+        <button id="v76-breach" class="btn btn-action">💣 炸穿 / 修复隔音墙！</button>
+        <button id="v76-room" class="btn">🏛️ 切换空间：空旷石殿</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v76-canvas" class="demo-canvas" width="720" height="420" style="cursor:grab;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>鼠标按住拖动 🔊 声源或 🎧 听者！</strong>青色光线 = 直达清晰声波，暗橙虚线 = 被石墙遮挡的闷声（触发低通滤波），紫色折线 = 墙壁反射形成的空间混响回声！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v76-box-occ" class="metric-box bad">
+            <div class="metric-label">🧱 声场遮挡率</div>
+            <div id="v76-metric-occ" class="metric-value">78% 闷声</div>
+            <div id="v76-metric-lpf" class="metric-sub">低通截止：420 Hz</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">🏛️ 射线估算混响 RT60</div>
+            <div id="v76-metric-rev" class="metric-value">1.25 s</div>
+            <div id="v76-metric-rays" class="metric-sub">直达射线：2 / 24 条</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 墙面吸音材质</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>墙面反射率（0.2 地毯吸音 · 0.95 教堂石壁）</span><b id="v76-val-refl">0.75</b></span>
+            <input id="v76-refl" type="range" min="0.2" max="0.95" step="0.05" value="0.75" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>破墙传声的底层原理极其简单：</strong><br>
+            从声源向四周发 24 条声波射线并计算与墙壁的碰撞；<strong>穿墙条数越多 → 低通滤波器截止频率压得越低（变闷）</strong>；射线平均飞行路程越长 → 混响延迟越长（教堂大回声）！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：只按距离衰减的“穿墙声” vs 真实物理声场</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 普通距离音量衰减</strong>
+          隔着两米厚混凝土墙听隔壁说话，居然和面对面一样清脆，玩家根本分不清敌人在屋里还是走廊里。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 射线遮挡 + 实时低通滤波（Low-Pass Filter）</strong>
+          只需往音频节点链里串一个原生 <code>BiquadFilterNode (lowpass)</code>，根据直达射线遮挡率平滑调节截止频率（<code>20000Hz → 350Hz</code>），隔墙闷响与破墙透声瞬间以假乱真！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：射线检测遮挡 + 低通滤波节点</h3>
+      <ol>
+        <li>从声源到听者发主射线（及附近 4 条偏移射线），统计被墙挡住的比例 <code>occlusion ∈ [0, 1]</code>。</li>
+        <li>用指数映射设置低通截止频率：<code>cutoff = 350 * Math.pow(50, 1 - occlusion)</code>。</li>
+        <li>同时向外发射 16 条反弹射线，把平均反射距离映射给混响湿声比例（Wet Gain）！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 3 行代码让隔墙声音瞬间变闷、炸开墙洞立刻透亮！</span>
+<span class="kw">const</span> cutoff = <span class="num">350</span> * Math.<span class="fn">pow</span>(<span class="num">50</span>, <span class="num">1</span> - occlusion); <span class="cm">// 350Hz ~ 17500Hz</span>
+lowpassFilter.frequency.<span class="fn">setTargetAtTime</span>(cutoff, now, <span class="num">0.05</span>);
+reverbGain.gain.<span class="fn">setTargetAtTime</span>(avgBounceDist / <span class="num">600</span>, now, <span class="num">0.08</span>);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：战术射击破墙听声（《彩虹六号》《塔科夫》）、恐怖潜行躲柜子听脚步、地牢/洞穴/教堂环境氛围切换。</li>
+        <li><strong>声学“跳变咔嗒声”避坑</strong>：听者刚跨过门框时遮挡率可能在一帧内从 <code>1.0</code> 跳成 <code>0.0</code>，直接改频率会产生刺耳爆音！务必用 <code>setTargetAtTime(..., 0.06)</code> 做 <strong>60ms 平滑过渡</strong>，过渡丝滑得像电影杜比全景声！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《全黑地牢“听声破壁”潜行》</h3>
+      <p style="margin:0;">
+        你在伸手不见五指的古墓里只能靠火把和声音探路——听见墙后传来极其沉闷的流水声，一镐头砸出裂缝，清脆水声与强混响立刻涌出，告诉你墙后藏着一座巨大的地下溶洞宝库！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-77"><span class="pill green">🎮 含交互沙盒</span><section id="demo-77" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第八卷 · 声音、节奏与感官魔法</span>
+      <span class="tag tag-diff">编号 #77 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>77. 多普勒效应与双耳空间音频（Doppler &amp; Stereo Pan）</h2>
+    <p class="chapter-lead">
+      为什么救护车、战斗机或飞箭从耳边呼啸掠过时，声音一定会发出“<strong>呜——（尖锐）→ 嗡——（骤降）</strong>”的戏剧性变调？这就是声波被运动挤压拉伸的<strong>多普勒效应</strong>！<strong>点击“✈️ 发射高速掠过音爆”，亲眼看声源前方被挤密的蓝色波纹与后方被拉稀的橙色波纹，并亲耳听双耳声像从左耳扫向右耳的变调快感！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-77.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">高速飞掠测试</span>
+        <button id="v77-fly" class="btn active-good">✈️ 发射战机 / 警笛飞掠！</button>
+        <button id="v77-audio" class="btn btn-action">🎧 开启双耳变调音效</button>
+        <button id="v77-mach" class="btn">⚡ 切换超音速音爆 (Mach 1.15)</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v77-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 观察声源不断扩散的同心声波圆环：<strong>迎面冲来时波纹被死死压密 → 听者接收频率飙高（音调变尖）</strong>；擦身飞离瞬间波纹被拉稀 → 音调骤降，戴耳机还能感受左耳→右耳的立体声横扫！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🎵 听者实收音调倍率</div>
+            <div id="v77-metric-pitch" class="metric-value">1.00×</div>
+            <div id="v77-metric-hz" class="metric-sub">实收频率：440 Hz</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🎧 双耳立体声声像 Pan</div>
+            <div id="v77-metric-pan" class="metric-value">居中 (0.00)</div>
+            <div id="v77-metric-mach" class="metric-sub">马赫数：0.45 Mach</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 飞行速度与擦肩距离</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>声源速度 v / 声速 c（越接近 1 变调越夸张！）</span><b id="v77-val-vel">0.45 Mach</b></span>
+            <input id="v77-vel" type="range" min="0.15" max="1.25" step="0.05" value="0.45" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>掠过听者最近距离</span><b id="v77-val-dist">48 px</b></span>
+            <input id="v77-dist" type="range" min="18" max="110" step="4" value="48" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>马赫数 &gt; 1.0 时会发生什么？</strong><br>
+            点击上方 <strong>⚡ 切换超音速</strong>：物体飞得比自己发出的声波还快，所有波前叠加成一道锋利的 <strong>V 形马赫锥（音爆激波）</strong>——战机都飞过头顶了，轰鸣才刚刚劈头盖脸砸下来！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：干瘪不变调的飞弹音效 vs 多普勒呼啸临场感</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 静态音高播放（固定 playbackRate = 1.0）</strong>
+          导弹以 300 公里时速擦着耳朵飞过，听起来像一只蚊子匀速路过，毫无速度压迫感。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 多普勒变调 + 双耳声像（StereoPanner / HRTF）</strong>
+          只需拿声源相对听者的<strong>径向接近速度 <code>v_radial</code></strong> 套入高中物理公式实时改 <code>playbackRate</code>，不用换任何音频素材，瞬间炸出大片级高速呼啸临场感！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：两行多普勒公式实时驱动音高与声像</h3>
+      <ol>
+        <li>计算声源速度向量在“声源→听者”单位方向上的投影 <code>vToward = dot(vel, dirToListener)</code>。</li>
+        <li>代入多普勒公式：<code>pitchRatio = c / (c - vToward)</code>（接近时 &gt; 1 变尖，远离时 &lt; 1 变低）。</li>
+        <li>把横向偏移 <code>clamp(dx / 240, -1, 1)</code> 喂给 <code>StereoPannerNode.pan</code> 实现左右耳横扫！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 两行代码实现战机/飞箭多普勒变调 + 双耳立体声！</span>
+<span class="kw">const</span> vToward = vx * dirX + vy * dirY; <span class="cm">// 正=飞来，负=飞走</span>
+<span class="kw">const</span> pitch = speedOfSound / Math.<span class="fn">max</span>(<span class="num">40</span>, speedOfSound - vToward);
+osc.frequency.<span class="fn">setTargetAtTime</span>(baseFreq * pitch, now, <span class="num">0.03</span>);
+panner.pan.<span class="fn">setTargetAtTime</span>(<span class="fn">clamp</span>(dx / <span class="num">220</span>, -<span class="num">1</span>, <span class="num">1</span>), now, <span class="num">0.03</span>);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：赛车竞速超车引擎声、空战/机甲飞弹呼啸、FPS 狙击子弹擦耳音效、纯听觉盲玩躲避小游戏。</li>
+        <li><strong>除以零炸耳朵红线</strong>：当声源高速直冲玩家脸部（<code>vToward ≈ speedOfSound</code>）时，分母趋近于 0 会让音高瞬间飙到刺穿耳膜的超声波！务必把 <code>pitchRatio</code> 严格钳制在 <strong><code>[0.5, 2.0]</code></strong> 之间，既震撼又绝对护耳！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《戴耳机闭眼听声格挡飞箭》</h3>
+      <p style="margin:0;">
+        屏幕漆黑一片，只有微弱风声——冷箭从左/右/正前方高速射来，玩家全凭双耳 Stereo Pan 方位 + 多普勒音调由尖变钝的“擦肩瞬间”按下格挡键，叮的一声火星四溅劈断利箭，极简却令人屏住呼吸！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-78"><span class="pill green">🎮 含交互沙盒</span><section id="demo-78" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第八卷 · 声音、节奏与感官魔法</span>
+      <span class="tag tag-diff">编号 #78 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>78. 节拍量化与宽容窗口（Beat Quantization —《完美音浪》秘诀）</h2>
+    <p class="chapter-lead">
+      为什么在《完美音浪（Hi-Fi Rush）》里，哪怕你毫无乐感随手乱按攻击键，全场斩击特效、音效和连击居然都能丝丝入扣地完美踩在鼓点上？<strong>按下 <code>空格键</code> 或狂点“⚔️ 挥刀斩击”，对比开关“🧲 节拍量化吸附”的手感天壤之别！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-78.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">踩点斩击道场</span>
+        <button id="v78-start" class="btn active-good">🥁 启动 120 BPM 鼓点节拍</button>
+        <button id="v78-hit" class="btn btn-action">⚔️ 挥刀斩击！（或按空格）</button>
+        <label class="toggle-chip"><input id="v78-quant" type="checkbox" checked /> 🧲 节拍量化吸附（善意作弊！）</label>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v78-canvas" class="demo-canvas" width="720" height="420" tabindex="0"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 试着故意<strong>稍微提前或稍微晚按</strong>空格键：开启量化时，系统悄悄把你的出刀延迟或提前吸附到最近强拍，打出金色 <code>PERFECT SNAP!</code> 暴击；关掉量化立刻满屏 <code>MISS / 走拍</code>！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v78-box-rank" class="metric-box good">
+            <div class="metric-label">⚡ 最近一次斩击判定</div>
+            <div id="v78-metric-judge" class="metric-value">准备就绪</div>
+            <div id="v78-metric-err" class="metric-sub">原始误差：— ms</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🔥 当前踩点连击 Combo</div>
+            <div id="v78-metric-combo" class="metric-value">0 连击</div>
+            <div id="v78-metric-snap" class="metric-sub">量化已救场：0 次</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 量化宽容窗口</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>吸附容错半径 (±ms)</span><b id="v78-val-win">110 ms</b></span>
+            <input id="v78-win" type="range" min="30" max="180" step="10" value="110" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>《完美音浪》如何做到“永不掉拍”？</strong><br>
+            • <strong>稍微早按（Early）</strong>：角色立刻播前摇起手，把真正的“刀光命中 + 音效爆发”延迟几十毫秒精准卡在下一拍上！<br>
+            • <strong>稍微晚按（Late）</strong>：直接宽容算作刚过去的这一拍，瞬间补放重音，玩家只觉得“我简直是节奏天才”！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：硬核音游严苛判死 vs 动作游戏“节拍吸附”</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 原始裸判定（±30ms 超窄窗口）</strong>
+          普通动作玩家平均节奏误差在 ±70ms 左右，不加量化就会一路 Miss 断连，动作爽感直接腰斩。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 节拍量化引擎（提前排队 + 滞后宽容）</strong>
+          用音乐时钟 <code>audioCtx.currentTime</code> 算距离最近强拍的差值 <code>offset</code>：早了就排队等拍爆发、晚了就宽容补救，让每个玩家都享受 MV 级踩点快感！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：以音频硬件时钟为准算拍点偏移</h3>
+      <ol>
+        <li><strong>绝不要用 <code>setInterval</code> 当节拍器</strong>（JS 定时器会漂移），必须用 <code>audioCtx.currentTime</code> 算当前拍数 <code>beatPos = (now - startTime) * (bpm / 60)</code>。</li>
+        <li>计算距离最近整数拍的毫秒差 <code>errMs = (beatPos - Math.round(beatPos)) * beatDurMs</code>。</li>
+        <li>若 <code>Math.abs(errMs) &lt;= windowMs</code>，早按则把特效/重音排期到下一个精准拍点，晚按则立刻触发！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 用音频硬件时钟计算相对最近强拍的误差（负数=早按，正数=晚按）</span>
+<span class="kw">const</span> beatPos = (audioCtx.currentTime - t0) / beatSec;
+<span class="kw">const</span> errMs = (beatPos - Math.<span class="fn">round</span>(beatPos)) * beatSec * <span class="num">1000</span>;
+<span class="kw">if</span> (Math.<span class="fn">abs</span>(errMs) &lt;= snapWindowMs) {
+  <span class="kw">const</span> delay = errMs &lt; <span class="num">0</span> ? -errMs : <span class="num">0</span>; <span class="cm">// 早按则精准延后至强拍爆发！</span>
+  <span class="fn">schedulePerfectSlash</span>(delay);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：节奏动作（《完美音浪》《节奏地牢》）、带隐藏节奏感的肉鸽射击/格斗、音乐跑酷、甚至普通游戏的换弹与技能连招。</li>
+        <li><strong>延迟反馈卡顿感避坑</strong>：早按等待吸附时，<strong>角色起手动作必须 0 毫秒立刻响应</strong>，只把“命中爆发/刀光高潮”延后到强拍！如果连角色起手都延迟 100ms，玩家会觉得按键严重延迟！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《万物隐形踩点的动作肉鸽》</h3>
+      <p style="margin:0;">
+        根本不用在屏幕上画音游判定条——只把所有敌人的攻击前摇、你的冲刺冷却和换弹咔嗒声统统悄悄量化到 BGM 的 120 BPM 拍点上！玩家打完只觉得“这游戏的手感和音乐莫名其妙怎么这么上头”！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-79"><span class="pill green">🎮 含交互沙盒</span><section id="demo-79" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第八卷 · 声音、节奏与感官魔法</span>
+      <span class="tag tag-diff">编号 #79 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>79. 感知均匀色彩空间自动配色（OKLCH / 黄金角程序配色）</h2>
+    <p class="chapter-lead">
+      为什么代码里随手 <code>rgb(rand, rand, rand)</code> 出来的随机星球和装备总是丑到辣眼睛，而《纪念碑谷》《无人深空》的随机世界每张截图都像插画大师手调？<strong>对比左右两座程序生成的奇幻星球风景，一键切换 4 套大师级和谐色环法则，亲眼见证程序配色的降维打击！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-79.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">色环和谐法则</span>
+        <button id="v79-rule-comp" class="btn active-good">🎨 互补撞色 (180°)</button>
+        <button id="v79-rule-split" class="btn">🌈 分裂互补 (150°/210°)</button>
+        <button id="v79-rule-triad" class="btn">🔺 三分色 (120°)</button>
+        <button id="v79-rule-gold" class="btn">🌀 黄金角 (137.5°)</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v79-regen" class="btn btn-action">🎲 随机换一颗新星球！</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v79-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧 = <strong>🔴 盲目 RGB 随机配色</strong>（刺眼荧光绿撞死亡芭比粉，明度乱跳看不清前景）；右侧 = <strong>🟢 感知均匀 OKLCH/LCH 自动配色</strong>（严格锁死层次明度 + 色环黄金夹角，100% 出大片！）。</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🎨 当前主色相 / 法则</div>
+            <div id="v79-metric-hue" class="metric-value">212°</div>
+            <div id="v79-metric-rule" class="metric-sub">法则：互补撞色</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">👁️ 前景-背景明度对比</div>
+            <div id="v79-metric-contrast" class="metric-value">ΔL = 56%</div>
+            <div id="v79-metric-read" class="metric-sub">可读性：极佳（不辣眼）</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 氛围色盘微调</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>主色调色相 Base Hue</span><b id="v79-val-hue">212°</b></span>
+            <input id="v79-hue" type="range" min="0" max="360" step="2" value="212" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>整体彩度 Chroma（低=莫兰迪 · 高=赛博）</span><b id="v79-val-chroma">0.13</b></span>
+            <input id="v79-chroma" type="range" min="0.04" max="0.22" step="0.01" value="0.13" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么 OKLCH 吊打 HSL？</strong><br>
+            在传统 HSL 里，同样 <code>L = 50%</code> 的纯黄亮得刺眼、纯蓝暗得发黑；而在 <strong>OKLCH 感知均匀空间</strong> 里，相同 <code>L</code> 在人眼里亮度完全一致——把背景锁低明度、主角锁高明度，随便怎么转色相都高级感拉满！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：盲目 RGB 毒药配色 vs 感知均匀大师色卡</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 直接随机 R / G / B</strong>
+          高饱和冲撞色与胡乱跳变的明度让画面像 90 年代垃圾广告页，角色和背景糊在一起根本分不清。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 OKLCH 锁明度阶梯 + 色环和谐角</strong>
+          规定天空 <code>L=0.22</code>、远山 <code>L=0.38</code>、近景 <code>L=0.14</code>、太阳与主角 <code>L=0.86</code>（且色相取互补/黄金角），哪怕生成 10000 颗星球每一颗都能当壁纸！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：浏览器 CSS 原生已支持 <code>oklch(L C H)</code>！</h3>
+      <ol>
+        <li>随机挑一个主色相 <code>h = Math.random() * 360</code>。</li>
+        <li>用<strong>固定明度阶梯</strong>控制景深（远亮近暗或暗底亮角），彩度 <code>C</code> 控制在 <code>0.08–0.16</code>（天然莫兰迪高级感）。</li>
+        <li>强调色/太阳/主角直接取 <code>(h + 150) % 360</code> 或黄金角 <code>(h + 137.5 * i) % 360</code>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 现代浏览器 Canvas / CSS 直接支持 oklch(L C H)！</span>
+<span class="kw">const</span> sky    = <span class="str">`oklch(0.24 0.08 ${baseHue})`</span>;
+<span class="kw">const</span> mount  = <span class="str">`oklch(0.36 0.10 ${(baseHue + 18) % 360})`</span>;
+<span class="kw">const</span> accent = <span class="str">`oklch(0.84 0.16 ${(baseHue + 155) % 360})`</span>; <span class="cm">// 分裂互补太阳！</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：程序化生物群系/外星球（《无人深空》）、无限装备/药水/角色换色、情绪随剧情变色的氛围独立游戏、UI 主题自动生成。</li>
+        <li><strong>60-30-10 配色黄金律</strong>：即便色相再和谐，如果把三种颜色按 33%/33%/33% 平分画面还是会眼花缭乱！让<strong>主氛围色占 60%、辅助景深占 30%、高明度互补强调色只占 10%（主角/道具/太阳）</strong>，画面立刻封神！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《用色彩替你无声讲故事的情绪冒险》</h3>
+      <p style="margin:0;">
+        随着关卡推进，把整个世界 OKLCH 的主色相从温暖琥珀（<code>70°</code>）平滑漂移到孤寂深蓝（<code>250°</code>），同时在主角陷入绝望时把彩度 <code>C</code> 抽干成近乎黑白——直到最终破局瞬间重新爆开高彩度互补金光，无需一句台词就能让玩家起一身鸡皮疙瘩！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-80"><span class="pill green">🎮 含交互沙盒</span><section id="demo-80" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第八卷 · 声音、节奏与感官魔法</span>
+      <span class="tag tag-diff">编号 #80 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>80. 创伤值屏震与顿帧曲线（Trauma Screen Shake &amp; Hitstop）</h2>
+    <p class="chapter-lead">
+      同样是“一个方块撞另一个方块”，为什么新手写的屏震像手机帕金森，而《空洞骑士》《废土之王》《蔚蓝》却能打出拳拳到肉、骨头碎裂的街机神级打击感？<strong>疯狂点击下方木桩或“💥 终极核爆”，切换对比「🔴 廉价随机晃」vs「🟢 创伤值² + 平滑噪声 + 旋转微抖 + 60ms 命中顿帧」！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-80.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">打击感实测沙袋（也可直接猛点画布木桩！）</span>
+        <button id="v80-light" class="btn">👊 轻拳 (+0.28 创伤)</button>
+        <button id="v80-heavy" class="btn active-good">🔨 重锤暴击 (+0.62 创伤)</button>
+        <button id="v80-nuke" class="btn btn-action">💥 终极核爆 (拉满 1.0！)</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v80-mode-pro" class="btn active-good">🟢 大师模式（Trauma² + 噪声 + 顿帧）</button>
+        <button id="v80-mode-bad" class="btn">🔴 廉价模式（纯随机抖像素）</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v80-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>直接用鼠标狂点右侧 Boss 木桩也能疯狂连击！</strong>底部实时绘制 <code>Trauma</code>（蓝线）与 <code>Shake = Trauma²</code>（橙线）衰减曲线——看为什么平方曲线能让“重击毁天灭地、尾震迅速收敛不晕眼”！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">💢 当前创伤值 / 实际震幅</div>
+            <div id="v80-metric-trauma" class="metric-value">0.00 / 0.00</div>
+            <div id="v80-metric-rot" class="metric-sub">镜头旋转抖动：0.0°</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">⏸️ 顿帧定格 (Hitstop)</div>
+            <div id="v80-metric-hitstop" class="metric-value">运行中</div>
+            <div id="v80-metric-dps" class="metric-sub">累计连击：0 次</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 打击感“调味料”开关</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>命中顿帧定格时长 (Hitstop)</span><b id="v80-val-hitstop">55 ms</b></span>
+            <input id="v80-hitstop" type="range" min="0" max="120" step="5" value="55" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>创伤衰减速度（越大收得越利落）</span><b id="v80-val-decay">1.8 /s</b></span>
+            <input id="v80-decay" type="range" min="0.6" max="3.5" step="0.1" value="1.8" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>GDC 名讲座《Math for Game Programmers》黄金三法则：</strong><br>
+            1. 永远只维护 <code>trauma ∈ [0, 1]</code>，实际震幅取 <strong><code>shake = trauma²</code></strong>（或立方）；<br>
+            2. 用平滑 1D 噪声代替纯随机，且一定要加 <strong>±3° 微小旋转抖动</strong>；<br>
+            3. 重击瞬间把敌人和主角<strong>全屏定格 40–70ms + 闪白</strong>，重量感直接炸裂！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：帕金森式随机抖动 vs 大师级创伤屏震 + 顿帧</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 <code>cam.x += random(-10, 10)</code> 线性乱晃</strong>
+          帧与帧之间剧烈瞬移像信号故障；而且不管轻打重打都是线性衰减，尾巴拖泥带水晃到玩家头晕想吐。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 <code>shake = trauma²</code> + 噪声位移/旋转 + Hitstop 顿帧</strong>
+          连击时创伤值自然叠加（绝不越界），平方曲线让满槽重击炸裂、尾音瞬间收干；加上 55ms 命中定格闪白，一刀下去仿佛能听见骨骼碎裂的重量！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：12 行代码直接复制进任何 2D/3D 相机</h3>
+      <ol>
+        <li>受击或暴击时累加创伤：<code>trauma = Math.min(1, trauma + amount)</code>，重击同时设 <code>hitstop = 0.055</code>。</li>
+        <li>每帧线性衰减 <code>trauma = Math.max(0, trauma - decay * dt)</code>，算出非线性强度 <code>shake = trauma * trauma</code>。</li>
+        <li>用不同相位的平滑 1D 噪声驱动 <code>offsetX</code>、<code>offsetY</code> 和 <code>angle</code>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 12 行封神打击感：Trauma² + 平滑噪声位移/旋转 + Hitstop</span>
+trauma = Math.<span class="fn">max</span>(<span class="num">0</span>, trauma - decay * dt);
+<span class="kw">const</span> shake = trauma * trauma;
+cam.x   = maxOffset * shake * <span class="fn">noise1D</span>(t * <span class="num">28</span>);
+cam.y   = maxOffset * shake * <span class="fn">noise1D</span>(t * <span class="num">28</span> + <span class="num">100</span>);
+cam.rot = maxAngle  * shake * <span class="fn">noise1D</span>(t * <span class="num">28</span> + <span class="num">200</span>);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>全品类封神必装</strong>：动作格斗、肉鸽弹幕射击、Boss 落地冲击、甚至卡牌砸向桌面与宝箱爆开！</li>
+        <li><strong>无障碍护眼红线</strong>：大约 5% 的玩家对高频屏震敏感容易晕 3D。务必在游戏设置里提供一个 <strong>“屏震强度 0%–100%”滑块</strong>——关掉屏震时依然保留 <strong>Hitstop 顿帧 + 闪白 + 粒子火花</strong>，依然打击感十足！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《连击不断就持续叠 Trauma 的狂暴割草》</h3>
+      <p style="margin:0;">
+        普通攻击只加 <code>0.15</code> 创伤（<code>0.15² = 0.02</code>，几乎微不可察）；但如果玩家打出 10 连击完美弹反，创伤瞬间叠破 <code>0.9</code>（<code>0.9² = 0.81</code>），画面随最后终结一击瞬间定格 80ms + 镜头微旋炸裂，把普通小怪清场打出史诗大片味！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-07.html">← 上一卷</a><a href="vol-09.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

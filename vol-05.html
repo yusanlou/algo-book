@@ -1,0 +1,1186 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第五卷：空间、几何与视觉奇观（41–50）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-04.html">← 上一卷</a><a href="vol-06.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第五卷：空间、几何与视觉奇观（41–50）</h1><span class="pill green">🎮 含交互沙盒</span><span class="pill red">🔗 Red Blob 延伸</span><p>核心关键词：<strong>算法即美术、几何即机制</strong>——哪怕你不会画画，极简的几何与光影算法本身就能成为惊艳全场的视觉招牌和核心玩法。</p>
+<div class="anchors"><a href="#algo-41" title="2D 光线投射与动态视野阴影（Visibility Polygon / Shadowcasting）">🎮#41</a><a href="#algo-42" title="有向距离场（SDF）与光线步进（Raymarching）">🎮#42</a><a href="#algo-43" title="空间划分家族（四叉树 / 八叉树 / 空间哈希 / BVH）">🎮#43</a><a href="#algo-44" title="非欧几里得空间与传送门（Portal &amp; Hyperbolic Geometry）">🎮#44</a><a href="#algo-45" title="引力弹弓与 N 体轨道力学（N-Body &amp; Kepler Orbits）">🎮#45</a><a href="#algo-46" title="声波多径反射与回声探路（Echolocation）">🎮#46</a><a href="#algo-47" title="贝塞尔曲线、样条线与弧长重参数化（Bézier / Catmull-Rom）">🎮#47</a><a href="#algo-48" title="泛洪填充与连通分量标记（Flood Fill &amp; Union-Find 并查集）">🎮#48</a><a href="#algo-49" title="多边形布尔运算与实时地形切割（Clipper / CSG）">🎮#49</a><a href="#algo-50" title="调色板量化与误差扩散抖动（Floyd-Steinberg / Bayer Dithering）">🎮#50</a></div><article id="algo-41"><span class="pill green">🎮 含交互沙盒</span><section id="demo-41" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第五卷 · 空间、几何与视觉奇观</span>
+      <span class="tag tag-diff">编号 #41 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>41. 2D 光线投射与动态视野阴影（Visibility Polygon）</h2>
+    <p class="chapter-lead">
+      《阴暗森林》和《Among Us》如何用最简陋的俯视角方块，瞬间拉满冷汗直流的恐怖张力？<strong>在下面漆黑的房间里移动手电筒，开启“透视墙角射线”看清多边形阴影是怎么毫秒级拼出来的！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-41.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">光照模式</span>
+        <button id="v41-mode-360" class="btn active-good">💡 360° 提灯全向光</button>
+        <button id="v41-mode-cone" class="btn">🔦 聚焦手电筒（随移动转向）</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v41-preset" class="btn">🗺️ 换房间布局</button>
+        <button id="v41-toggle-rays" class="btn active">⚡ 透视墙角射线</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v41-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>在画布里移动鼠标控制光源！</strong>黑暗里藏着几只红色幽灵，<strong>只有被光锥真正照到时才会现身</strong>——切到“⚡ 透视墙角射线”看算法为何只射向墙角就能 100% 精准无锯齿！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">本帧投射射线数</div>
+            <div id="v41-metric-rays" class="metric-value">0 条</div>
+            <div class="metric-sub">仅射向墙角，极度省算力</div>
+          </div>
+          <div class="metric-box bad">
+            <div class="metric-label">照亮发现的暗处幽灵</div>
+            <div id="v41-metric-seen" class="metric-value">0 / 4</div>
+            <div class="metric-sub">阴影内彻底不可见！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 氛围与光学旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>手电照射半径</span><b id="v41-val-rad">290 px</b></span>
+            <input id="v41-rad" type="range" min="130" max="460" step="10" value="290" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v41-opt-soft" checked />
+            <span><strong>启用 3 点微偏移软阴影（柔和半影边缘）</strong></span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>为什么要向每个墙角射 3 条射线（<code>θ - ε, θ, θ + ε</code>）？</strong>只射正中 <code>θ</code> 会被墙角挡住，阴影就会拉不到墙后面的远墙上！左右各偏 <code>0.0001 rad</code> 的两根射线刚好擦过墙角射向远方，瞬间切出刀锋般笔直的阴影边界！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：等角盲射 360 条射线 vs 只射墙角端点</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 均匀盲射 360 条射线（每 1° 一条）</strong>
+          移动光源时，墙角边缘会出现剧烈闪烁的锯齿抖动（因为射线正好跨过墙角），而且算力白白浪费在空旷直线墙面上。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 墙角端点投射（Visibility Polygon）</strong>
+          只向场景里所有墙段的端点发射 <code>θ ± 0.0001</code> 射线，求最近交点后按极角排序连成闭合多边形——<strong>零锯齿、零闪烁、丝滑 60 帧且不到 50 行代码！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3 步拼出视野多边形</h3>
+      <ol>
+        <li>把地图所有墙体存成线段数组 <code>segments</code>，提取所有端点（外加屏幕 4 个角）。</li>
+        <li>对每个端点算角度 <code>a = atan2(py - ly, px - lx)</code>，分别朝 <code>a - 0.0001, a, a + 0.0001</code> 发射射线，找出与所有线段的最近交点。</li>
+        <li>把所有交点按角度从小到大排序，用 <code>ctx.fill()</code> 填出径向渐变光区，或作为遮罩裁剪出可见敌人！</li>
+      </ol>
+      <pre class="code-block"><span class="kw">for</span> (pt <span class="kw">of</span> uniqueWallEndpoints) {
+  <span class="kw">const</span> base = Math.<span class="fn">atan2</span>(pt.y - light.y, pt.x - light.x);
+  <span class="kw">for</span> (ang <span class="kw">of</span> [base - <span class="num">1e-4</span>, base, base + <span class="num">1e-4</span>]) {
+    hits.<span class="fn">push</span>(<span class="fn">castRayClosest</span>(light, ang, segments));
+  }
+}
+hits.<span class="fn">sort</span>((a, b) =&gt; a.angle - b.angle); <span class="cm">// 按角度连成丝滑亮区多边形！</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《阴暗森林》《Among Us》2D 视野战争迷雾、俯视角潜行恐怖游戏、手电筒照妖解谜。</li>
+        <li><strong>软阴影白嫖技巧</strong>：想要电影级柔和影子？在光源周围 <code>4px</code> 半径撒 3 个子光源，各画一遍 <code>alpha = 0.35</code> 的视野多边形叠在一起，半影效果立刻炸裂！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《影子才是实体桥》</h3>
+      <p style="margin:0;">
+        颠覆常规认知：光照到的地方是虚空，<strong>只有墙体投下的黑暗阴影多边形才是能踩上去的实体地面！</strong>玩家靠搬动、旋转场景里的台灯把石柱的影子拉长、拼接，亲手用影子搭出一座跨越深渊的暗影之桥！
+      </p>
+    </div>
+  </div>
+</section>
+<a class="pill red" href="https://www.redblobgames.com/articles/visibility/" target="_blank" rel="noopener">🔗 Red Blob Games 交互延伸</a></article><article id="algo-42"><span class="pill green">🎮 含交互沙盒</span><section id="demo-42" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第五卷 · 空间、几何与视觉奇观</span>
+      <span class="tag tag-diff">编号 #42 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>42. 有向距离场（SDF）与光线步进（Raymarching）</h2>
+    <p class="chapter-lead">
+      没有一个三角形顶点！全屏每个像素只需问一句“<strong>我离最近的物体表面还有多远？</strong>”——<strong>拖曳下面的水银球靠近方块，看 <code>smoothMin</code> 液态融合魔术，再切到“光线步进透视”看安全圆一步步逼近表面！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-42.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">布尔融合操作</span>
+        <button id="v42-op-smin" class="btn active-good">💧 液态粘连（smoothMin）</button>
+        <button id="v42-op-sub" class="btn active-bad">🕳️ 实时挖洞（减法 Sub）</button>
+        <button id="v42-op-inter" class="btn">✂️ 只留交集（Intersect）</button>
+      </div>
+      <div class="toolbar-group">
+        <label class="toggle-row" style="font-size:12.5px;align-items:center;">
+          <input type="checkbox" id="v42-opt-march" checked />
+          <span>🔦 透视光线步进安全圆（Sphere Tracing）</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v42-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>移动鼠标拖动液态水银球！</strong>周围一圈圈波纹就是精确的等距线（外正内负）；左下角发射的激光展示光线如何利用 SDF 安全半径大步跳跃逼近表面！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">光线步进命中步数</div>
+            <div id="v42-metric-steps" class="metric-value">0 步</div>
+            <div class="metric-sub">通常仅需 8–20 步极速命中</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">鼠标处距离场值 d</div>
+            <div id="v42-metric-d" class="metric-value">0.0 px</div>
+            <div class="metric-sub">d&lt;0 内部 · d=0 表面 · d&gt;0 外部</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 液态融合与视角旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>粘连拉丝半径 k（0=硬拼 · 65=极软水银）</span><b id="v42-val-k">42 px</b></span>
+            <input id="v42-k" type="range" min="1" max="80" step="1" value="42" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>激光步进发射角度</span><b id="v42-val-ang">-24°</b></span>
+            <input id="v42-ang" type="range" min="-75" max="15" step="1" value="-24" />
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>看左下角那些一连串变小的青色圆圈：</strong>这就是 3D 神作《Dreams》核心的 <strong>Sphere Tracing（光线步进）</strong>——因为 SDF 告诉你“半径 <code>d</code> 以内绝对没有任何障碍物”，光线就能放心地直接往前迈一大步 <code>d</code>，绝不会穿墙！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：三角形网格建模 vs 数学公式 SDF</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统多边形网格</strong>
+          想让两只史莱姆靠近时像水银一样拉丝粘在一起，或者实时在雕像上平滑挖个圆洞，用网格拓扑重连能把程序员写到崩溃。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 有向距离场（SDF）</strong>
+          并集是 <code>min(d1, d2)</code>，挖洞是 <code>max(d1, -d2)</code>，液态拉丝融合只是一行 <code>smoothMin(d1, d2, k)</code>！无限放大零锯齿，连 2D 碰撞检测都顺手白嫖！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3 行核心公式搞定万物融合与步进</h3>
+      <ol>
+        <li>写出基本图元距离：圆 <code>length(p - c) - r</code>、方盒、胶囊体（都在 3 行以内）。</li>
+        <li>用 <code>smin(d1, d2, k)</code> 混合多个图元实现液态粘连，或 <code>max(d1, -d2)</code> 挖洞。</li>
+        <li>光线步进循环：从起点出发每次前进距离 <code>d = map(pos)</code>，当 <code>d &lt; 0.001</code> 即精准命中表面！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 经典多项式 smoothMin：让两个物体像水银一样拉丝合体！</span>
+<span class="kw">function</span> <span class="fn">smin</span>(a, b, k) {
+  <span class="kw">const</span> h = Math.<span class="fn">max</span>(k - Math.<span class="fn">abs</span>(a - b), <span class="num">0</span>) / k;
+  <span class="kw">return</span> Math.<span class="fn">min</span>(a, b) - h * h * k * <span class="num">0.25</span>;
+}
+<span class="cm">// 光线步进：每步迈出绝对安全的最大距离 d</span>
+<span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">48</span>; i++) { d = <span class="fn">sceneSDF</span>(p); <span class="kw">if</span> (d &lt; <span class="num">0.5</span>) <span class="kw">break</span>; p += dir * d; }</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《Dreams》《Claybook》泥塑/液态世界、2D 史莱姆 Metaballs、MSDF 无限清晰字体（#232）、全局光照软阴影加速。</li>
+        <li><strong>性能避坑</strong>：在 3D 全屏逐像素 Raymarching 里，图元超过 50 个就会很吃片元着色器——实战里常先把 SDF 烘焙进一张 3D 体积贴图，或配合包围盒（BVH）裁剪远处的图元！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《水银分身解谜》</h3>
+      <p style="margin:0;">
+        玩家操控一团 SDF 液态水银：遇到窄铁栏杆时一键降小融合半径 <code>k</code> 拆成 8 颗小水珠滚过去，过关后立刻拉大 <code>k</code> 丝滑吸合变回巨型重水银球，靠重量压下机关按钮推开巨石！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-43"><span class="pill green">🎮 含交互沙盒</span><section id="demo-43" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第五卷 · 空间、几何与视觉奇观</span>
+      <span class="tag tag-diff">编号 #43 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>43. 空间划分家族（四叉树 Quadtree 加速碰撞）</h2>
+    <p class="chapter-lead">
+      为什么《吸血鬼幸存者》能同屏几千只怪加满屏弹幕依然 60 帧？<strong>把 320 颗高速弹球塞进下面画布，一键切换“🔴 暴力两两检测 vs 🟢 动态四叉树”，亲眼看每帧碰撞检测次数从 51,040 次暴跌到 ~2,000 次！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-43.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">碰撞检测策略</span>
+        <button id="v43-mode-brute" class="btn">🔴 暴力 O(N²) 两两全查（Before）</button>
+        <button id="v43-mode-quad" class="btn active-good">🟢 动态四叉树 Quadtree（After）</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v43-add-balls" class="btn btn-action">➕ 再倒 80 颗球！</button>
+        <button id="v43-reset" class="btn">🔄 重置数量</button>
+        <button id="v43-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v43-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>移动鼠标在画布上划动绿色“范围查询框”！</strong>青色四叉树网格会跟着球群密度像呼吸一样动态分裂与合并——只查框内相交的叶子节点，毫秒级找出命中目标！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v43-box-checks" class="metric-box good">
+            <div class="metric-label">本帧碰撞检测次数</div>
+            <div id="v43-metric-checks" class="metric-value">0 次</div>
+            <div id="v43-metric-saved" class="metric-sub">节省 0% 算力！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">同屏球数 / 树节点数</div>
+            <div id="v43-metric-nodes" class="metric-value">240 / 0</div>
+            <div id="v43-metric-hit" class="metric-sub">鼠标框命中：0 颗</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 四叉树分裂旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>单格容量上限 Capacity（超过即一分为四！）</span><b id="v43-val-cap">6 颗</b></span>
+            <input id="v43-cap" type="range" min="2" max="16" step="1" value="6" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v43-opt-tree" checked />
+            <span><strong>显示实时动态分裂的四叉树边界线</strong></span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v43-opt-query" checked />
+            <span><strong>开启鼠标范围查询框（模拟范围爆炸/拾取磁铁）</strong></span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>四大家族怎么选？</strong><br>
+          • 物体大小差不多（割草/弹幕）→ <strong>空间哈希网格（最快最简单！）</strong><br>
+          • 分布极不均匀（城市/星系）→ <strong>四叉树 / 八叉树（自动加密）</strong><br>
+          • 3D 光线追踪与大小悬殊模型 → <strong>BVH 包围体层次树</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：N² 灾难 vs 空间划分降维</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 暴力双重循环 <code>for i .. for j</code></strong>
+          100 颗球算 4,950 次还能忍；一旦涨到 1,000 颗球，检测次数直接飙到 <strong>50 万次/帧</strong>，手机瞬间卡成 PPT。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 四叉树 / 空间哈希（只查附近抽屉）</strong>
+          每颗球只跟<strong>和自己查询框相交的叶子节点</strong>里的那几颗球做距离计算，复杂度从 <code>O(N²)</code> 降到 <code>O(N log N)</code> 甚至 <code>O(N)</code>，同屏上限瞬间暴涨 20 倍！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：四叉树插入与查询 2 个核心函数</h3>
+      <ol>
+        <li>每帧清空根节点，把所有移动物体依次 <code>insert(p)</code>：格子没满就存入；满过 <code>capacity</code> 就分裂成左上/右上/左下/右下 4 个子节点。</li>
+        <li>做碰撞或爆炸范围查询时，先测 <code>!node.bounds.intersects(range)</code>——<strong>不相交整棵子树直接一刀剪掉跳过！</strong></li>
+      </ol>
+      <pre class="code-block"><span class="kw">function</span> <span class="fn">query</span>(node, range, out) {
+  <span class="kw">if</span> (!<span class="fn">intersects</span>(node.bounds, range)) <span class="kw">return</span>; <span class="cm">// 一刀剪掉整片空区！</span>
+  <span class="kw">for</span> (p <span class="kw">of</span> node.points) <span class="kw">if</span> (<span class="fn">contains</span>(range, p)) out.<span class="fn">push</span>(p);
+  <span class="kw">if</span> (node.divided) <span class="kw">for</span> (c <span class="kw">of</span> node.children) <span class="fn">query</span>(c, range, out);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《吸血鬼幸存者》千怪碰撞、弹幕射击判定、RTS 框选部队、Boids/SPH 邻居查询、技能 AOE 范围命中检测。</li>
+        <li><strong>递归死循环暗坑</strong>：如果恰好有 10 颗球完全重叠在<strong>同一个像素坐标</strong>，四叉树会无限分裂直到栈溢出崩溃！务必设定一个<strong>最大深度上限（如 <code>maxDepth = 6</code>）</strong>。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《万军割草与数量级爽感》</h3>
+      <p style="margin:0;">
+        很多时候，<strong>“数量级本身就是核心玩法”</strong>——用几十行四叉树或空间哈希把同屏上限从 80 只拉到 3,000 只，玩家一发冰霜新星瞬间冻结满屏几千只怪物、再用磁铁一口气吸干漫天经验宝石的解压感，根本不需要复杂剧情就能卖爆！
+      </p>
+    </div>
+  </div>
+</section>
+<a class="pill red" href="https://www.redblobgames.com/grids/parts/" target="_blank" rel="noopener">🔗 Red Blob Games 交互延伸</a></article><article id="algo-44"><span class="pill green">🎮 含交互沙盒</span><section id="demo-44" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第五卷 · 空间、几何与视觉奇观</span>
+      <span class="tag tag-diff">编号 #44 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>44. 非欧几里得空间与传送门（Portal Physics）</h2>
+    <p class="chapter-lead">
+      “飞进蓝门、以完全保留的动量从橙门飙射而出”——<strong>点击下方预设体验《传送门》最经典的“无限自由落体加速循环”，或者亲手拖曳并旋转蓝橙两扇门，把子弹拐个 90° 弯射穿厚墙！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-44.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">《传送门》经典物理实验</span>
+        <button id="v44-preset-loop" class="btn active-good">♾️ 无限自由落体加速！</button>
+        <button id="v44-preset-fling" class="btn">🚀 借势飞跃天堑（Fling）</button>
+        <button id="v44-preset-ricochet" class="btn">🎯 90° 拐弯绕墙狙击</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v44-shoot" class="btn btn-action">⚡ 发射测试能量球</button>
+        <button id="v44-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v44-canvas" class="demo-canvas" width="720" height="420" style="cursor:grab;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>拖曳蓝色/橙色传送门改变位置</strong>，右侧滑块旋转两扇门朝向！注意观察小球穿过传送门时<strong>虚影无缝跨越 + 速度矢量精确旋转</strong>的极致物理快感！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">累计穿越传送门次数</div>
+            <div id="v44-metric-jumps" class="metric-value">0 次</div>
+            <div class="metric-sub">动量 100% 守恒旋转！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">当前最高球速</div>
+            <div id="v44-metric-spd" class="metric-value">0 px/s</div>
+            <div class="metric-sub">无限循环可加速至终端极速</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 蓝橙双门朝向与重力</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🔵 蓝门法线朝向</span><b id="v44-val-angA">-90°</b></span>
+            <input id="v44-angA" type="range" min="-180" max="180" step="5" value="-90" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>🟠 橙门法线朝向</span><b id="v44-val-angB">90°</b></span>
+            <input id="v44-angB" type="range" min="-180" max="180" step="5" value="90" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v44-opt-grav" checked />
+            <span><strong>开启真实重力加速度</strong>（关掉可做纯零重力激光弹射）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>《传送门》核心名言：“Speedy thing goes in, speedy thing comes out.”</strong><br>
+          数学上只需算两扇门法线的角度差 <code>Δθ = angOut - (angIn + π)</code>：进入蓝门时的位置偏移和速度向量统统旋转 <code>Δθ</code> 贴到橙门上，无论两扇门歪成什么奇葩角度都 100% 丝滑！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：廉价“闪现传送点”vs 动量守恒非欧传送门</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统 RPG 传送阵</strong>
+          走进去黑屏 1 秒、出来时速度清零原地站定，完全没有空间拼接的震撼感和物理连招潜力。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 真·非欧传送门（坐标 + 速度矢量矩阵变换）</strong>
+          把两扇门缝合成同一块连续空间！垂直下坠的恐怖动能可以瞬间旋转 90° 变成水平音爆弹射（Fling），甚至还能在门口同时画出“半个身子在蓝门、半个身子在橙门”的无缝双影！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3 步精准矢量传送变换</h3>
+      <ol>
+        <li>检测物体从<strong>门正面</strong>穿越线段（用上一帧到本帧线段交点，防止高速瞬移穿漏！）。</li>
+        <li>计算从入口门反法线到出口门正法线的旋转角 <code>dAngle = outNormal - (inNormal + PI)</code>。</li>
+        <li>把物体相对入口中心的偏移和速度向量同步旋转 <code>dAngle</code>，加到出口中心并稍微往前推 <code>1px</code> 防抖动回弹！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 入口法线 nIn，出口法线 nOut：旋转角度差实现动量 100% 守恒</span>
+<span class="kw">const</span> dAng = portalOut.angle - (portalIn.angle + Math.PI);
+ball.pos = portalOut.pos + <span class="fn">rotate</span>(ball.pos - portalIn.pos, dAng);
+ball.vel = <span class="fn">rotate</span>(ball.vel, dAng); <span class="cm">// 下坠速度瞬间变水平弹射！</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《传送门（Portal）》解谜、2D 弹幕/动作传送枪、《Splitgate》传送门 FPS 对战、非欧无限循环走廊恐怖游戏。</li>
+        <li><strong>头号物理暗坑——门口鬼畜来回横跳</strong>：如果刚从橙门出来又立刻被判定撞到橙门，物体会在两扇门之间每帧来回传送 60 次卡死！务必判定<strong>“只有沿着门法线反方向（从正面穿入）”</strong>才触发传送！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《传送门保龄球 / 弹幕折返》</h3>
+      <p style="margin:0;">
+        Boss 发射全屏毁灭激光？你直接在自己面前拍一扇蓝门、在 Boss 背后拍一扇橙门，不仅丝滑无伤吞掉 Boss 的激光，还顺手把它原封不动旋转 180° 灌进 Boss 后脑勺！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-45"><span class="pill green">🎮 含交互沙盒</span><section id="demo-45" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第五卷 · 空间、几何与视觉奇观</span>
+      <span class="tag tag-diff">编号 #45 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>45. 引力弹弓与 N 体轨道力学（Gravity Slingshot）</h2>
+    <p class="chapter-lead">
+      《愤怒的小鸟：太空版》和《星际拓荒》最让人拍桌叫绝的物理浪漫！<strong>在下面星海里像拉弹弓一样拖拽瞄准</strong>，利用两颗行星的引力把炮弹拉出华丽 S 型弧线，绕过星球背面一击命中红色靶星！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-45.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">星系关卡预设</span>
+        <button id="v45-lvl-1" class="btn active-good">🪐 单星弯道狙击</button>
+        <button id="v45-lvl-2" class="btn">🌌 双星 8 字引力弹弓</button>
+        <button id="v45-lvl-3" class="btn">🕳️ 黑洞极限贴边</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v45-clear-trails" class="btn">🧹 清除轨迹</button>
+        <button id="v45-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v45-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>在左侧蓝色发射站附近按住鼠标向后拉弓瞄准！</strong>白色虚线实时预演未来 220 帧的引力弯曲轨道，松手开炮尝试用弧线击中藏在行星背后的红色靶星！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v45-box-hits" class="metric-box good">
+            <div class="metric-label">弯道命中靶星次数</div>
+            <div id="v45-metric-hits" class="metric-value">0 次</div>
+            <div id="v45-metric-msg" class="metric-sub">拖动发射站拉弓开火！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">炮弹当前实时速率</div>
+            <div id="v45-metric-spd" class="metric-value">0 km/s</div>
+            <div class="metric-sub">贴近星球瞬间飙升加速！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 宇宙引力常数与预测</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>万有引力常数 G（引力弯曲强度）</span><b id="v45-val-g">1.0×</b></span>
+            <input id="v45-g" type="range" min="0.2" max="2.4" step="0.1" value="1.0" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v45-opt-pred" checked />
+            <span><strong>开启实时未来轨道虚线预测</strong>（让玩家像打台球一样精准算引力弹弓！）</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v45-opt-wells" checked />
+            <span><strong>显示行星引力等势圈</strong>（直观看到每颗星球的引力抓捕范围）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>游戏手感必加的“软化因子 ε”：</strong>万有引力公式分母是 <code>r²</code>——如果炮弹极贴近星心 <code>r → 0</code>，引力会飙到无穷大把炮弹一帧弹飞出屏幕！在分母加上软化项 <code>r² + ε²</code>，轨道瞬间丝滑稳健！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：死板直线子弹 vs 牛顿引力弯曲弹道</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 普通直线弹道</strong>
+          敌人躲在掩体或星球背面就彻底打不着，只能笨重地绕过去正面硬拼。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 引力弹弓 + 实时轨道预演</strong>
+          只需 5 行 <code>F = G·M / (r² + ε²)</code>，一发炮弹就能借助行星引力甩出疯狂 S 型弧线、甚至绕星公转一圈从敌方屁股后面一发入魂，爽感直接拉满！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：半隐式欧拉 + 未来轨迹预演循环</h3>
+      <ol>
+        <li>每帧遍历所有星球，把每个星球的引力加速度累加到炮弹速度 <code>vx, vy</code> 上。</li>
+        <li>用<strong>半隐式欧拉</strong>（先更新速度，再用新速度更新位置）保证长期绕轨不发散。</li>
+        <li>玩家拉弓瞄准时，拿一颗“幽灵虚拟弹”用完全相同的函数原地空跑 200 步画成虚线，零误差所见即所得！</li>
+      </ol>
+      <pre class="code-block"><span class="kw">for</span> (planet <span class="kw">of</span> planets) {
+  <span class="kw">const</span> dx = planet.x - b.x, dy = planet.y - b.y;
+  <span class="kw">const</span> distSq = dx * dx + dy * dy + <span class="num">180</span>; <span class="cm">// +180 软化防除零飞天！</span>
+  <span class="kw">const</span> acc = (G * planet.mass) / distSq;
+  <span class="kw">const</span> d = Math.<span class="fn">sqrt</span>(distSq);
+  b.vx += (dx / d) * acc; b.vy += (dy / d) * acc;
+}
+b.x += b.vx; b.y += b.vy;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《愤怒的小鸟：太空版》、星际引力高尔夫、太空轨道对狙、黑洞吸积盘解谜、48 小时 Game Jam 必杀技。</li>
+        <li><strong>体验暗坑</strong>：没有轨道预演虚线时，引力弹道对普通玩家太难盲猜；哪怕只预演前 1/3 段的短虚线，玩家的“我居然打出神仙球了！”爽感也会瞬间翻十倍！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《星际引力高尔夫》</h3>
+      <p style="margin:0;">
+        每一洞是一片布满旋转双星、排斥白洞和引力黑洞的微型星系，你只有 3 杆机会——利用巨行星的引力弹弓把高尔夫球甩出三圈螺旋弧线，精准拐进藏在星球背面的虫洞球洞，一杆进洞时慢动作回放全场轨道！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-46"><span class="pill green">🎮 含交互沙盒</span><section id="demo-46" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第五卷 · 空间、几何与视觉奇观</span>
+      <span class="tag tag-diff">编号 #46 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>46. 声波多径反射与回声探路（Echolocation）</h2>
+    <p class="chapter-lead">
+      《Dark Echo》如何做到<strong>“全屏一片漆黑、几乎零美术成本”</strong>却让人屏住呼吸心跳加速？<strong>点击下面漆黑迷宫发出脚步声波，看着几十道白色声波射线遇墙多次反弹、短暂勾勒出暗影迷宫与潜伏红怪！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-46.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">发出声波动作</span>
+        <button id="v46-pulse-step" class="btn active-good">👣 轻步试探（小圈安全）</button>
+        <button id="v46-pulse-shout" class="btn active-bad">📢 放声大喊（全图回声但惊动红怪！）</button>
+        <button id="v46-clear" class="btn">🌑 熄灭回声</button>
+      </div>
+      <div class="toolbar-group">
+        <label class="toggle-row" style="font-size:12.5px;align-items:center;">
+          <input type="checkbox" id="v46-opt-reveal" />
+          <span>💡 上帝开灯视角（偷看真实隐藏墙壁）</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v46-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>直接点击漆黑画布任意位置扔石子/踩步！</strong>白线=普通墙壁反弹，<strong>🔴 红波=声波打中了藏在黑暗里的掠食者（还会把它吸引过来！）</strong>，🟢 绿波=通往出口的大门！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">空中活跃声波射线</div>
+            <div id="v46-metric-rays" class="metric-value">0 条</div>
+            <div class="metric-sub">支持墙面镜面多次反弹</div>
+          </div>
+          <div id="v46-box-danger" class="metric-box">
+            <div class="metric-label">红怪警觉度</div>
+            <div id="v46-metric-alert" class="metric-value" style="font-size:16px;">潜伏静默</div>
+            <div class="metric-sub">大喊会引来黑暗掠食者！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 声学反射旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>单次发射声波密度</span><b id="v46-val-rays">96 条</b></span>
+            <input id="v46-rays" type="range" min="36" max="160" step="8" value="96" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>声波最大反射次数（回音余韵）</span><b id="v46-val-bounce">4 次</b></span>
+            <input id="v46-bounce" type="range" min="1" max="7" step="1" value="4" />
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>《Dark Echo》的氛围密码：</strong>每一帧把画布盖上一层极淡的黑色半透明幕布（<code>rgba(6,8,12,0.08)</code>）——声波划过时留下明亮的激光尾巴，撞到墙面会瞬间点亮墙面微光并镜面折射，几秒后又重新归于死寂漆黑！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：手绘黑暗迷宫 vs 声波镜面反射渲染</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统手电筒圆圈遮罩</strong>
+          只是一圈单调的半透明圆洞，美术简陋时立刻暴露出廉价感，也没有“声波拐弯探测墙后死角”的惊喜。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 多径反射声波（射线弹跳 + 余晖拖尾）</strong>
+          不需要任何墙壁贴图！几十颗带拖尾的声波粒子在墙角之间来回镜面反射，<strong>连拐弯走廊深处的轮廓都能靠二次回声“听”出来</strong>，一分钱美术不花直接封神！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：直线运动 + 镜面反射公式 <code>R = V - 2(V·N)N</code></h3>
+      <ol>
+        <li>点击发声时，沿 <code>0..2π</code> 均匀生成 <code>N</code> 颗带生命值与颜色的声波粒子。</li>
+        <li>每帧推进声波粒子，检测与迷宫墙段相交；一旦撞墙，用向量反射公式 <code>v' = v - 2·dot(v, n)·n</code> 弹出新方向，并把撞击点高亮一瞬！</li>
+        <li>若声波击中“敌人”或“出口”，把该条声波染成骇人红色或希望绿色反弹回来！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 撞墙镜面反射：一行矢量公式搞定！</span>
+<span class="kw">const</span> dot = ray.vx * wall.nx + ray.vy * wall.ny;
+ray.vx -= <span class="num">2</span> * dot * wall.nx;
+ray.vy -= <span class="num">2</span> * dot * wall.ny;
+ray.bouncesLeft--;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《Dark Echo》《Perception》盲人/听声辨位恐怖潜行、深海潜艇/鲸鱼声呐探路、极简主义 48 小时 Game Jam 爆款。</li>
+        <li><strong>玩法张力设计</strong>：一定要给“发声”绑定风险收益博弈——<strong>声音越大看越远，但同时越容易把黑暗里的红色掠食者引过来</strong>，瞬间把视觉特效变成顶级核心玩法！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《深海失明巨鲸》</h3>
+      <p style="margin:0;">
+        你是一头在漆黑马里亚纳海沟游弋的失明巨鲸，只能靠发出低频声呐回声摸清海底峡谷与银色鱼群的位置；但要小心——每发出一次强声呐，潜伏在深渊里的巨型红色克拉肯也会顺着你的回声锁定你的坐标！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-47"><span class="pill green">🎮 含交互沙盒</span><section id="demo-47" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第五卷 · 空间、几何与视觉奇观</span>
+      <span class="tag tag-diff">编号 #47 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>47. 贝塞尔曲线与弧长重参数化（Bézier &amp; Arc-Length）</h2>
+    <p class="chapter-lead">
+      拖曳 4 个控制点就能拉出《天际线》和《过山车之星》的丝滑弯道——但 90% 新手都会踩一个巨坑：<strong>直接按参数 <code>t</code> 匀速移动小车，小车会在弯道处莫名卡顿忽快忽慢！看下面红绿双车同屏竞速秒懂原因！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-47.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">经典轨道预设</span>
+        <button id="v47-preset-s" class="btn active-good">🐍 极度不均 S 弯（最明显对比！）</button>
+        <button id="v47-preset-loop" class="btn">🎢 过山车大回环</button>
+        <button id="v47-preset-arch" class="btn">🌉 优雅拱桥弹道</button>
+      </div>
+      <div class="toolbar-group">
+        <label class="toggle-row" style="font-size:12.5px;align-items:center;">
+          <input type="checkbox" id="v47-opt-ticks" checked />
+          <span>📏 对比等 t 刻度（红点扎堆！）vs 等弧长刻度（绿点匀称！）</span>
+        </label>
+        <button id="v47-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v47-canvas" class="demo-canvas" width="720" height="420" style="cursor:grab;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>拖曳画布上 4 个彩色控制点 P0–P3！</strong>把中间两个控制点拉得极远或极近，观察 <strong>🔴 红车（朴素参数 t）</strong> 忽快忽慢的抽搐感 vs <strong>🟢 绿车（弧长查表 LUT）</strong> 绝对丝滑的匀速！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box bad">
+            <div class="metric-label">🔴 朴素 t 车实时速率</div>
+            <div id="v47-metric-vred" class="metric-value">0 px/s</div>
+            <div class="metric-sub">随曲率剧烈忽快忽慢！</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">🟢 弧长重参数车速率</div>
+            <div id="v47-metric-vgreen" class="metric-value">0 px/s</div>
+            <div class="metric-sub">全程恒定如高铁！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 几何透视与速度</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>小车行驶速度</span><b id="v47-val-spd">1.0×</b></span>
+            <input id="v47-spd" type="range" min="0.3" max="2.2" step="0.1" value="1.0" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v47-opt-decast" />
+            <span><strong>透视“德卡斯特里奥（De Casteljau）递归插值线”</strong>（看懂贝塞尔曲线的几何诞生！）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>看曲线上的红点和绿点间距：</strong>同样把曲线切成 20 份，红点（<code>t = 0.05, 0.10...</code>）在急弯处严重挤在一起、直道处拉得很疏；而绿点（<strong>弧长重参数化 LUT</strong>）每一段物理长度完全相等，摆铁轨枕木、做火车/飞剑匀速移动必备！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：直接喂 `t` vs 弧长查找表（LUT）</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 朴素贝塞尔采样 `B(t)`</strong>
+          参数 <code>t</code> 的变化率并不等于物理距离变化率——拿它做过山车、地铁或导弹路径，小车走到一半突然慢如蜗牛、过弯又突然瞬移飙车。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 弧长重参数化（Arc-Length LUT + 二分查表）</strong>
+          只需提前把曲线采 100 个点累加出一张“物理长度表 <code>lut[i]</code>”，想要行驶到距离 <code>s</code> 处，用二分法一查反推出精确 <code>t</code>——<strong>小车匀速如丝，枕木间距严丝合缝！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：建立 100 项弧长查表只要 10 行代码</h3>
+      <ol>
+        <li>控制点变更时，按 <code>t = 0 .. 1</code> 均匀采样 100 次，累加相邻点欧氏距离得到 <code>arcTable[0..100]</code>。</li>
+        <li>每帧给小车加上真实物理位移 <code>dist = (dist + speed * dt) % totalLen</code>。</li>
+        <li>在 <code>arcTable</code> 里二分查找 <code>dist</code> 落在哪两项之间并线性插值，算出真正的 <code>t</code> 再调 <code>bezier(t)</code>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 1. 预建弧长表（仅控制点变化时算 1 次）</span>
+<span class="kw">for</span> (i = <span class="num">1</span>; i &lt;= <span class="num">100</span>; i++) {
+  <span class="kw">const</span> p = <span class="fn">bezier</span>(i / <span class="num">100</span>);
+  arcLen[i] = arcLen[i - <span class="num">1</span>] + <span class="fn">hypot</span>(p.x - prev.x, p.y - prev.y);
+}
+<span class="cm">// 2. 想要走距离 s → 查表反推真实 t（永远绝对匀速！）</span>
+<span class="kw">const</span> realT = <span class="fn">binarySearchLerpT</span>(arcLen, targetDist);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《城市：天际线》修路与车流、《迷你地铁》弯道列车、魔法飞剑/回旋镖弧线弹道、贪吃蛇/巨龙身体多节匀速跟随。</li>
+        <li><strong>多段拼接选 Catmull-Rom</strong>：三次贝塞尔曲线不经过中间控制点 <code>P1/P2</code>；如果你需要一条曲线<strong>精确穿过玩家点击的所有路点</strong>，请换用 <strong>Catmull-Rom 样条</strong>（同样配弧长表即可匀速）！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《手绘弧线御剑斩》</h3>
+      <p style="margin:0;">
+        手指在屏幕上随手一挥，自动拟合出一条优雅的贝塞尔曲线；你的 5 把灵剑立刻按弧长重参数化以等距、绝对匀速沿着你的笔迹呼啸穿花，绕过盾兵正面精准削掉后排弓箭手！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-48"><span class="pill green">🎮 含交互沙盒</span><section id="demo-48" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第五卷 · 空间、几何与视觉奇观</span>
+      <span class="tag tag-diff">编号 #48 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>48. 泛洪填充与并查集（Flood Fill &amp; Union-Find）</h2>
+    <p class="chapter-lead">
+      《缺氧》怎么瞬间判断一间屋子有没有漏气？《红警/异星工厂》怎么秒知哪片基地断了电？<strong>点击下面海岛上的桥梁炸断它，亲眼看并查集 0.05ms 把岛屿切成不同连通色块，孤立城市立刻闪红断电！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-48.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">交互工具</span>
+        <button id="v48-tool-cut" class="btn active-bad">💣 炸断桥梁 / 挖断路</button>
+        <button id="v48-tool-build" class="btn active-good">🌉 铺设桥梁 / 接通电网</button>
+        <button id="v48-tool-flood" class="btn">🪣 慢放 BFS 油漆桶泛洪</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v48-reset" class="btn">🔄 恢复连通群岛</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v48-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧有 <strong>⚡ 发电站</strong>，东边岛屿有 <strong>🏙️ 3 座城市</strong>！用 <strong>💣 炸断桥梁</strong> 切断最后一条通路，城市立刻变灰报警断电；切 <strong>🪣 油漆桶</strong> 点任意陆地观看 BFS 波浪蔓延染色！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v48-box-power" class="metric-box good">
+            <div class="metric-label">通电城市 / 总城市</div>
+            <div id="v48-metric-power" class="metric-value">3 / 3</div>
+            <div id="v48-metric-status" class="metric-sub">全岛电网畅通！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">独立连通陆地块数</div>
+            <div id="v48-metric-comp" class="metric-value">1 块</div>
+            <div id="v48-metric-ms" class="metric-sub">并查集耗时：0.05 ms</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 连通性透视</h4>
+          <label class="toggle-row">
+            <input type="checkbox" id="v48-opt-color" checked />
+            <span><strong>按连通分量自动着色</strong>（连在一起的陆地同色，一刀切开立刻变色！）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>什么时候用 Flood Fill vs Union-Find（并查集）？</strong><br>
+          • <strong>Flood Fill（BFS 队列）</strong>：适合一次性染色、三消连击数数、判断房间面积、围棋提子；<br>
+          • <strong>Union-Find（路径压缩并查集）</strong>：不断加边时 <code>O(α(N)) ≈ O(1)</code> 秒答“A 和 B 连不连通”，是 Kruskal 最小生成树与动态电网的绝配！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：每帧盲扫全图 vs 连通分量实时追踪</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 手写一堆 <code>isBridgeAlive</code> 布尔变量</strong>
+          只要地图能由玩家自由建路、炸桥、砌墙，写死哪座桥连哪座城会彻底失效，两座桥修成环路就全乱套。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 泛洪标记 + 路径压缩并查集</strong>
+          玩家无论怎么狂建环路或乱炸桥梁，只需判断 <code>find(发电站) === find(城市)</code>，一微秒内 100% 精准判定通电、通水、房间密封与孤岛断粮！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：带路径压缩的 6 行并查集</h3>
+      <ol>
+        <li>每个格子初始认自己当老大：<code>parent[i] = i</code>。</li>
+        <li>两个相邻陆地/电线格子调 <code>union(a, b)</code> 合并阵营。</li>
+        <li>查两处是否连通只需 <code>find(a) === find(b)</code>（递归查询时顺手把沿途节点直接挂到根老大下，快到近乎 O(1)！）。</li>
+      </ol>
+      <pre class="code-block"><span class="kw">function</span> <span class="fn">find</span>(x) {
+  <span class="kw">return</span> parent[x] === x ? x : (parent[x] = <span class="fn">find</span>(parent[x]));
+}
+<span class="kw">function</span> <span class="fn">union</span>(a, b) {
+  <span class="kw">const</span> ra = <span class="fn">find</span>(a), rb = <span class="fn">find</span>(b);
+  <span class="kw">if</span> (ra !== rb) parent[ra] = rb;
+}
+<span class="kw">const</span> hasPower = <span class="fn">find</span>(cityCell) === <span class="fn">find</span>(powerPlantCell);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《缺氧》密封房间识别、三消/消除类连锁检测、《异星工厂》电网与管道分组、战棋“切断补给线”、围棋气数与提子。</li>
+        <li><strong>千万别用递归写 Flood Fill！</strong>在大地图（如 500×500）上用递归 DFS 泛洪，分分钟 <code>Maximum call stack size exceeded</code> 栈溢出闪退！永远用<strong>数组队列（BFS）或显式栈</strong>写迭代版！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《拆桥断粮奇袭战》</h3>
+      <p style="margin:0;">
+        敌军前线装甲师火力太猛正面打不过？你派一支工兵小队潜入敌后，专门炸毁连接敌方大本营和前线的最后两座补给桥！连通分量一断开，敌军前线瞬间全员变灰进入“断粮瘫痪”状态，轻松一锅端！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-49"><span class="pill green">🎮 含交互沙盒</span><section id="demo-49" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第五卷 · 空间、几何与视觉奇观</span>
+      <span class="tag tag-diff">编号 #49 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>49. 多边形布尔运算与实时地形切割（CSG / 矢量破坏）</h2>
+    <p class="chapter-lead">
+      《百战天虫（Worms）》一发手雷炸出完美焦黑圆坑、一发冰霜枪凭空架出冰桥、一把激光刀把整座浮空岛一劈两半的顶级解压！<strong>在下面岛屿上自由扔雷、造冰桥、挥激光切岛试试！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-49.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">布尔武器库（CSG）</span>
+        <button id="v49-tool-bomb" class="btn active-bad">💣 高爆手雷（差集 A − B）</button>
+        <button id="v49-tool-ice" class="btn active-good">🧊 冰霜建造枪（并集 A ∪ B）</button>
+        <button id="v49-tool-laser" class="btn">⚡ 激光一刀切（多边形劈裂）</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v49-reset" class="btn btn-action">🏝️ 复原浮空岛</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v49-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 选 <strong>💣 手雷</strong> 点击岛屿炸出带焦痕的圆坑看小虫滚落；选 <strong>🧊 冰霜枪</strong> 填补深坑搭桥；选 <strong>⚡ 激光一刀切</strong> 按住拖一条线把地形劈成两半！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">剩余地形完整度</div>
+            <div id="v49-metric-area" class="metric-value">100%</div>
+            <div class="metric-sub">实时矢量/SDF 布尔运算</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">累计爆破 / 建造次数</div>
+            <div id="v49-metric-ops" class="metric-value">0 次</div>
+            <div class="metric-sub">小虫子实时踩在轮廓上！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 爆炸与建造尺寸</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>手雷弹坑 / 冰球半径</span><b id="v49-val-rad">38 px</b></span>
+            <input id="v49-rad" type="range" min="16" max="72" step="2" value="38" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v49-opt-wire" />
+            <span><strong>透视实时生成的碰撞表面轮廓线</strong>（看清无锯齿边界与草皮自动重生！）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>《百战天虫》炸坑不显假的小细节：</strong>每次差集挖洞后，不只把洞抠空——顺手把洞口边缘向内 <code>4px</code> 的岩土染成<strong>焦黑烧痕</strong>、同时只给朝上的表面自动铺一层亮绿青草，破坏瞬间高级十倍！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：死板静态碰撞体 vs 实时布尔可破坏地形</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统不可破坏平台</strong>
+          火箭筒轰在土墙上只冒一团黑烟，墙皮连个印子都不掉，玩家立刻觉得这是画在纸上的假背景。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 CSG 多边形布尔运算（差集 / 并集 / 切割）</strong>
+          每发炸弹都是真实的几何减法，每次搭桥都是几何加法，被炸穿的悬崖还能实时分离掉落——<strong>彻底把“改造地形本身”变成无限战术的游乐场！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：工业级 Clipper2 vs 轻量高精位图/SDF 布尔</h3>
+      <ol>
+        <li><strong>纯矢量方案（Clipper2）</strong>：把地形和爆炸圆都存成顶点数组，直接调 <code>Clipper.Difference(terrain, circle)</code> 输出精准新多边形，再三角化送去渲染和物理引擎。</li>
+        <li><strong>轻量 2D 混合方案</strong>：用高精标量场/掩码做 <code>A - B</code> / <code>A ∪ B</code>，再用 Marching Squares（#29）只重算爆炸局部的平滑轮廓与碰撞边，速度飞快且永不出现自相交退化 Bug！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 爆炸 = 差集 (Difference)，造冰桥 = 并集 (Union)</span>
+<span class="kw">if</span> (tool === <span class="num">'bomb'</span>) terrain = <span class="fn">csgSubtract</span>(terrain, <span class="fn">circle</span>(x, y, r));
+<span class="kw">if</span> (tool === <span class="num">'ice'</span>)  terrain = <span class="fn">csgUnion</span>(terrain, <span class="fn">circle</span>(x, y, r));
+<span class="fn">rebuildLocalColliderAndScorchEdge</span>(x, y, r);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《百战天虫》炮弹炸坑、2D 激光切碎刚体解谜、太空挖矿/冰桥建造动作游戏。</li>
+        <li><strong>矢量自相交暗坑</strong>：自己手写纯多边形布尔极其容易在“共线/重合顶点”上崩溃！真用纯矢量请直接上开源神器 <strong>Clipper2</strong>；或者用本沙盒演示的“高精标量场布尔 + 局部轮廓提取”，100% 永不崩溃！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《激光切片机解谜》</h3>
+      <p style="margin:0;">
+        你手里有一把能把任何 2D 刚体一刀劈开的激光切割刀！把高台一角精准切下，让这块三角形石块因重心偏移滚落下去压住机关，或者把追兵脚下的吊桥斜着一刀劈成滑梯把它滑进深渊！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-50"><span class="pill green">🎮 含交互沙盒</span><section id="demo-50" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第五卷 · 空间、几何与视觉奇观</span>
+      <span class="tag tag-diff">编号 #50 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>50. 调色板量化与误差扩散抖动（Floyd-Steinberg / Bayer）</h2>
+    <p class="chapter-lead">
+      《奥伯拉丁的回归》仅凭一人开发、全屏只用 <strong>2 种颜色（1-bit 黑白）</strong> 却拿下 TGA 最佳艺术指导的秘诀！<strong>在下面拖动太阳光照角度，实时对比“粗暴黑白 vs 误差扩散 vs Bayer 抖动”有多震撼！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-50.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">抖动算法对比</span>
+        <button id="v50-algo-raw" class="btn">🎨 原图真彩（对照）</button>
+        <button id="v50-algo-thresh" class="btn">🔴 粗暴阈值（死黑死白！）</button>
+        <button id="v50-algo-fs" class="btn active-good">🟢 Floyd-Steinberg 误差扩散</button>
+        <button id="v50-algo-bayer" class="btn">✨ 4×4 Bayer 复古矩阵</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="toolbar-label">神作调色板</span>
+        <button class="btn active" data-v50-pal="obra">🟢 奥伯拉丁 1-bit</button>
+        <button class="btn" data-v50-pal="gb">🕹️ GameBoy 4色</button>
+        <button class="btn" data-v50-pal="amber">🖥️ 琥珀终端 2色</button>
+        <button class="btn" data-v50-pal="cyber">🌸 赛博粉青 4色</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v50-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>在画布里移动鼠标拖曳太阳光源！</strong>看看实时 3D 球体、海面波光与灯塔阴影在区区 <strong>2 种颜色</strong> 下是如何呈现出惊艳的铜版画层次感的！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">当前屏幕仅用颜色数</div>
+            <div id="v50-metric-cols" class="metric-value">2 色 (1-bit)</div>
+            <div class="metric-sub">少颜色反而更有高级感！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">像素颗粒缩放倍</div>
+            <div id="v50-metric-px" class="metric-value">3× 复古像素</div>
+            <div class="metric-sub">零美术白嫖独特画风</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 复古版画质感旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>像素粗细倍率（1×细腻版画 · 5×硬核像素）</span><b id="v50-val-px">3×</b></span>
+            <input id="v50-px" type="range" min="1" max="5" step="1" value="3" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>抖动强度 / 对比度</span><b id="v50-val-str">1.0×</b></span>
+            <input id="v50-str" type="range" min="0.3" max="1.6" step="0.1" value="1.0" />
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>两种抖动怎么选？</strong><br>
+          • <strong>Floyd-Steinberg（误差扩散）</strong>：静态画面细腻度封神，但画面动起来容易像电视雪花“闪烁蠕动”；<br>
+          • <strong>Bayer 矩阵（有序抖动）</strong>：纯查表、并行度极高（5 行 GPU Shader！）、<strong>动态游戏画面绝不闪烁</strong>，3D 动作与《奥伯拉丁》全靠它！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：没有美术的独立开发者，如何 10 分钟拥有顶级视觉辨识度？</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 简陋灰模直接硬上线</strong>
+          几个基础球体、立方体和海面直接渲染出来，一眼廉价“Unity 默认新建工程味”，根本吸引不到玩家点进商店页。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 4 色限定调色板 + Bayer / 误差扩散抖动</strong>
+          套上一层后处理抖动，平平无奇的 3D 几何体瞬间变成极具艺术气息的<strong>复古木刻版画 / 掌机像素神作</strong>——玩家一眼记住你的游戏！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：Floyd-Steinberg 误差扩散 vs Bayer 4×4 查表</h3>
+      <ol>
+        <li><strong>Floyd-Steinberg</strong>：把当前像素找最接近的调色板色，算出误差 <code>err = old - new</code>，按 <code>7/16(右) · 3/16(左下) · 5/16(下) · 1/16(右下)</code> 悄悄分摊给邻居！</li>
+        <li><strong>Bayer 有序抖动（GPU Shader 首选）</strong>：只需在量化前把亮度加上 <code>(BAYER4x4[y%4][x%4] / 16 - 0.5)</code> 即可，零邻居依赖、全屏 0.1ms！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// GPU Shader 里只需 3 行就能白嫖《奥伯拉丁》级 Bayer 抖动！</span>
+<span class="kw">const</span> threshold = (BAYER_4x4[y &amp; <span class="num">3</span>][x &amp; <span class="num">3</span>] / <span class="num">16.0</span> - <span class="num">0.5</span>) * strength;
+<span class="kw">const</span> quantized = <span class="fn">nearestPaletteColor</span>(pixelLuma + threshold);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《奥伯拉丁的回归》《恐怖的世界》复古悬疑、没有专职美术的独立程序员个人作品、半透明模型低成本“筛网透明（Screen-Door Transparency）”。</li>
+        <li><strong>动态防闪烁秘诀</strong>：《奥伯拉丁》最绝的细节是把 Bayer 抖动网格<strong>钉在 3D 球面坐标（相机旋转补偿）</strong>上而不是死贴屏幕，这样转视角时版画纹理不会像纱窗一样晃眼！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《调色板进化史》元冒险</h3>
+      <p style="margin:0;">
+        游戏开局世界只有极简 1-bit 黑白抖动（像古老的 1984 年 Macintosh），每击败一位色彩守护者，你就解锁一个新的调色板色槽（2 色 → GameBoy 4 色 → 16 色 → 全彩），亲眼见证世界随剧情一步步绽放出绚丽色彩！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-04.html">← 上一卷</a><a href="vol-06.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

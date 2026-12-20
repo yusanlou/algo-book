@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第十四卷：跨学科奇思妙想核弹（131–140）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-13.html">← 上一卷</a><a href="vol-15.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第十四卷：跨学科奇思妙想核弹（131–140）</h1><span class="pill green">🎮 含交互沙盒</span><p>核心关键词：<strong>“卧槽，这也能做成游戏？！”</strong>——当别的团队还在卷画质和换皮时，直接去量子物理、密码学、拓扑学、光学和语言学里顺一个原理出来，就能诞生全网独一份的降维创意黑马。</p>
+<div class="anchors"><a href="#algo-131" title="量子叠加态与观测坍缩（Quantum Superposition &amp; Entanglement）">🎮#131</a><a href="#algo-132" title="遗传编程与代码自进化（Genetic Programming）">🎮#132</a><a href="#algo-133" title="密码学与频率分析破译（Cipher &amp; Frequency Analysis）">🎮#133</a><a href="#algo-134" title="数据压缩算法即玩法（RLE / 哈夫曼 / LZ77 折叠思维）">🎮#134</a><a href="#algo-135" title="折纸几何与多面体展开图（Origami Folding &amp; Nets）">🎮#135</a><a href="#algo-136" title="拓扑编织群与绳结缠绕检测（Braid Theory &amp; Winding Number）">🎮#136</a><a href="#algo-137" title="真实光学：色散棱镜、偏振与薄膜干涉（Optics &amp; Polarization）">🎮#137</a><a href="#algo-138" title="混沌系统与双摆动力学（Double Pendulum &amp; Lorenz Attractor）">🎮#138</a><a href="#algo-139" title="历史语言学音变演化（Diachronic Sound Change Rules）">🎮#139</a><a href="#algo-140" title="反事实因果图与历史改写（Causal Graph / Do-Calculus）">🎮#140</a></div><article id="algo-131"><span class="pill green">🎮 含交互沙盒</span><section id="demo-131" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-wild">第十四卷 · 跨学科奇思妙想核弹</span>
+      <span class="tag tag-diff">编号 #131 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>131. 量子叠加态与观测坍缩（《星际拓荒》Quantum Observation）</h2>
+    <p class="chapter-lead">
+      《星际拓荒（Outer Wilds）》里那块只要你<strong>一转身或眨一下眼就会凭空瞬移</strong>的量子巨石，凭什么让人头皮发麻又拍案叫绝？它的代码竟然只有一条判断：<strong>“我此刻在玩家的视野锥里吗？”</strong><strong>移动鼠标转动你的手电筒视线，或者点“👁️ 眨眼（关灯 0.3 秒）”，亲眼看量子石像与纠缠开关在你视野盲区里鬼魅瞬移！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-131.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">量子观测实验室（移动鼠标转手电筒！）</span>
+        <button id="v131-blink" class="btn active-good">👁️ 眨眼关灯（触发量子坍缩！）</button>
+        <button id="v131-photo" class="btn btn-action">📷 拍一张量子照片（强行锁死！）</button>
+        <button id="v131-entangle" class="btn">🔗 拨动纠缠开关 A ↔ B</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v131-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>转动鼠标控制中心探险家的手电筒视野扇区！</strong>只要量子石像（🗿）离开你的光束（或你眨眼），它会瞬间在 5 个幽灵量子锚点之间坍缩瞬移；按下 <strong>📷 拍照片</strong> 即可像《星际拓荒》侦察兵相机一样把它死死锁住！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v131-box-obs" class="metric-box good">
+            <div class="metric-label">👁️ 量子石像观测状态</div>
+            <div id="v131-metric-obs" class="metric-value">🔒 被视线锁定</div>
+            <div id="v131-metric-jumps" class="metric-sub">已瞬移次数：0 次</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🔗 量子纠缠开关状态</div>
+            <div id="v131-metric-ent" class="metric-value">A:开 · B:关</div>
+            <div id="v131-metric-photo" class="metric-sub">相机锁死：未激活</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🌌 《星际拓荒》两大核心量子定律</h4>
+          <div class="bug-box">
+            1. <strong>宏观观测成像定律</strong>：看物体本身，和看一张拍下它的<strong>照片</strong>，在量子力学上等价——所以对着石像拍张照就能背转身倒着走过它！<br>
+            2. <strong>量子纠缠定律</strong>：隔着半张图的开关 A 与 B 反向纠缠，拨动 A 的瞬间 B 零延迟同步翻转！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：老套的触发器开门 vs 令人头皮发麻的观测坍缩</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统固定静态场景</strong>
+          石像永远死死钉在原地，你转 100 圈回头它还是那块石头。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 视野锥判定 + 盲区候选点重采样</strong>
+          只需每帧检测石像是否从 <code>inView = true</code> 变成 <code>false</code>——瞬间把它瞬移到另一个同样<strong>不在视野内</strong>的量子锚点上，连玩家都怀疑是不是撞鬼了！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：视野锥点积检测 + 盲区锚点瞬移</h3>
+      <ol>
+        <li>计算视线方向 <code>viewDir</code> 与石像方向 <code>toObj</code> 的点积，判断是否在视锥半角内（且没闭眼/没被拍照锁死）。</li>
+        <li>若石像刚离开视野（<code>wasObserved &amp;&amp; !isObserved</code>），从所有当前<strong>不在视野内</strong>的候选锚点中随机挑一个瞬移过去！</li>
+        <li>纠缠开关只需共享同一个布尔变量 <code>B.state = !A.state</code>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 《星际拓荒》量子石像核心：一离开视野就瞬移到另一个盲区锚点！</span>
+<span class="kw">const</span> observed = !blinking &amp;&amp; (<span class="fn">inViewCone</span>(stone) || photoLocked);
+<span class="kw">if</span> (wasObserved &amp;&amp; !observed) {
+  <span class="kw">const</span> hiddenSpots = anchors.<span class="fn">filter</span>(p =&gt; !<span class="fn">inViewCone</span>(p));
+  stone.pos = <span class="fn">pickRandom</span>(hiddenSpots);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：太空/哲学解谜（《星际拓荒》）、心理恐怖（《神秘博士》哭泣天使 / SCP-173）、视角错觉空间谜题。</li>
+        <li><strong>千万别瞬移到玩家脸上穿帮！</strong>：筛选盲区候选锚点时，必须同时检查<strong>“不在玩家视野内” AND “距离玩家 &gt; 安全半径”</strong>，绝不能凭空在玩家视野边缘闪现穿帮！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《只有 3 张拍立得底片的量子迷宫》</h3>
+      <p style="margin:0;">
+        迷宫里的桥、楼梯和出口全是量子态——你一转身桥就瞬移消失！你手里只有一台 3 张底片的拍立得相机：先拍下桥梁把它锁死在现实里，再闭眼把挡路的巨石“眨”走，靠 3 张照片亲手拼出通关路线！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-132"><span class="pill green">🎮 含交互沙盒</span><section id="demo-132" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-wild">第十四卷 · 跨学科奇思妙想核弹</span>
+      <span class="tag tag-diff">编号 #132 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>132. 遗传编程与代码自进化（Genetic Programming — 语法树自我变异）</h2>
+    <p class="chapter-lead">
+      普通遗传算法只能微调“血量、速度”几个数字；而<strong>遗传编程（GP）</strong>直接把 AI 的行为逻辑写成一棵可拼接的<strong>代码语法树（<code>IF 敌近 THEN 瞬移 ELSE 发射</code>）</strong>，让优胜者互相交换子树繁衍后代！<strong>点击“🧬 进化下一代”，亲眼看一群蠢萌纳米机器人自己改写代码，几代后进化出走位风筝神级脚本！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-132.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">代码自进化培养皿</span>
+        <button id="v132-step" class="btn active-good">🧬 淘汰弱者 &amp; 交叉变异下一代</button>
+        <button id="v132-auto" class="btn btn-action">⏩ 自动连续进化 15 代！</button>
+        <button id="v132-reset" class="btn">🔄 重置第 1 代随机代码</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v132-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧 = 实时演练的 <strong>当前冠军 AI 语法树（AST）</strong>（每次进化都在随机交换条件/动作子树！）；右侧 = 培养皿里纳米机甲吃能量豆、躲红雷的实时适应度攀升折线！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🧬 当前进化代数</div>
+            <div id="v132-metric-gen" class="metric-value">第 1 代</div>
+            <div id="v132-metric-best" class="metric-sub">冠军适应度：0 分</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🌳 冠军代码复杂度</div>
+            <div id="v132-metric-nodes" class="metric-value">5 节点</div>
+            <div id="v132-metric-mut" class="metric-sub">子树交叉率：70%</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>💻 本代冠军自己进化出的伪代码</h4>
+          <div id="v132-code" style="font-size:11.5px;background:var(--paper-soft);border:1px solid var(--border);border-radius:8px;padding:8px 10px;line-height:1.6;min-height:92px;font-family:ui-monospace,monospace;">
+            IF (红雷靠近) THEN 闪避 ELSE 追能量豆
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：人工微调数值参数 vs 机器自己改写程序结构</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统参数调优（只改 <code>speed = 1.2</code>）</strong>
+          AI 的思考结构永远被策划写死，不可能长出“先诱敌再绕后”的新逻辑分支。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 遗传编程（AST 抽象语法树交叉 + 变异）</strong>
+          把 <code>IF / AND / OR</code> 当树干、把传感器和动作当树叶，两棵高分树互相剪接子树生出下一代——<strong>真的能长出你从没写过的神仙脚本策略！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：把行为写成纯 JSON 树，剪接子树即可繁衍</h3>
+      <ol>
+        <li>定义条件节点（<code>NEAR_MINE / NEAR_ORB / LOW_HP</code>）与动作叶子（<code>CHASE / FLEE / DASH / ORBIT</code>）。</li>
+        <li>随机生成 24 棵深度 ≤ 3 的决策树，在无头竞技场里跑 3 秒打分。</li>
+        <li>保留 Top 4 精英，其余通过<strong>随机交换两棵父树的一条子树（Crossover）</strong>+ <strong>15% 节点变异</strong>生成下一代！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 极简语法树节点：既是可执行代码，又是可自由剪接的基因！</span>
+<span class="kw">const</span> ast = { op: <span class="str">'IF'</span>, cond: <span class="str">'MINE_NEAR'</span>,
+  then: { act: <span class="str">'FLEE_MINE'</span> },
+  else: { act: <span class="str">'SEEK_ORB'</span> } };
+<span class="kw">function</span> <span class="fn">evalAST</span>(node, bot) {
+  <span class="kw">return</span> node.act ? node.act : (<span class="fn">sense</span>(node.cond, bot) ? <span class="fn">evalAST</span>(node.then, bot) : <span class="fn">evalAST</span>(node.else, bot));
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：编程对战游戏（《Core War》）、外星纳米虫群进化沙盒、自适应反制玩家套路的 Boss 脑核。</li>
+        <li><strong>代码膨胀（Bloat）必防坑</strong>：如果不限制树高，交叉 20 代后语法树会膨胀成 500 层的垃圾废代码！务必加上<strong>最大深度限制（如 <code>maxDepth = 4</code>）+ 简约惩罚（<code>score -= nodeCount * 0.5</code>）</strong>，逼着算法进化出又短又狠的极简神代码！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《会自己长出杀招的赛博病毒培养皿》</h3>
+      <p style="margin:0;">
+        玩家不写一行代码，只负责给培养皿里的纳米机器人们“投放激光陷阱、调整奖惩规则”当自然选择的上帝——看着它们从原地打转一路自我编程，进化出分工配合的刺客与坦克流派！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-133"><span class="pill green">🎮 含交互沙盒</span><section id="demo-133" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-wild">第十四卷 · 跨学科奇思妙想核弹</span>
+      <span class="tag tag-diff">编号 #133 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>133. 密码学与频率分析破译（《巴别塔圣歌》Cipher &amp; Frequency Analysis）</h2>
+    <p class="chapter-lead">
+      《巴别塔圣歌（Chants of Sennaar）》《Tunic》最让人浑身通电的“顿悟时刻（Aha! Moment）”，莫过于从满墙鬼画符里靠<strong>出现频次与词根规律</strong>硬生生破译出一门失落文字！<strong>看着右侧密文字母频率柱状图，点击下方“🔍 破译最高频符文”或亲手把外星符号映射回英文明文，体验二战密码破译员的极客高潮！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-133.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">外星无线电破译台</span>
+        <button id="v133-hint" class="btn active-good">🔍 用频率分析自动破译下 1 个符文！</button>
+        <button id="v133-solve" class="btn btn-action">⚡ 全部破译揭晓完整电报</button>
+        <button id="v133-regen" class="btn">🎲 生成全新随机加密密码本</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v133-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 上半区 = 神秘外星符号电报（点击任意已破译/未破译符文高亮全部同源出现位置！）；下半区 = <strong>密文符号实测频次（紫柱） vs 标准英语字母频率 E-T-A-O-I-N（金线）</strong>，一眼锁定高频符文！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v133-box-prog" class="metric-box good">
+            <div class="metric-label">🔓 语言破译进度</div>
+            <div id="v133-metric-prog" class="metric-value">0 / 12 符文</div>
+            <div id="v133-metric-pct" class="metric-sub">电报可读度：0%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📊 最高频密文符文</div>
+            <div id="v133-metric-top" class="metric-value">◈ (18%)</div>
+            <div id="v133-metric-guess" class="metric-sub">频率直指字母：E / T</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>📖 破译笔记对照表</h4>
+          <div id="v133-dict" style="font-size:12px;background:var(--paper-soft);border:1px solid var(--border);border-radius:8px;padding:8px 10px;line-height:1.65;min-height:94px;font-family:ui-monospace,monospace;">
+            点击“🔍 自动破译下 1 个符文”或点击画布符文查看分布规律！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：随便乱画的装饰乱码 vs 遵守真实频率统计的活文字</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 毫无规律的假乱码贴图</strong>
+          外星石碑上的符号纯属美术随手涂鸦，玩家多看一眼都是在浪费生命。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 单表替换密码 + 词根语法统计</strong>
+          只要保证每个外星符文严格对应真实字母/词根，英语里 <code>E (12.7%) / T (9.1%) / A (8.2%)</code> 的铁律和单字母词 <code>A / I</code> 就会成为天然线索——<strong>把“读懂一段话”本身变成全场最高级的解谜奖励！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：洗牌生成替换表 + 统计频率直方图</h3>
+      <ol>
+        <li>把 26 个字母（或 30 个核心语义词根）随机洗牌映射到一套自创几何符文。</li>
+        <li>用替换表把游戏里的石碑、路牌、电报全部实时加密显示。</li>
+        <li>一旦玩家在笔记本里填对某个符文含义，全游戏所有石碑上的该符文同步翻转为明文——瞬间引爆通电级顿悟爽感！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每局随机洗牌生成全新替换密码本，统计密文频次辅助破译！</span>
+<span class="kw">const</span> cipher = plainText.<span class="fn">replace</span>(<span class="str">/[A-Z]/g</span>, ch =&gt; runeMap[ch]);
+<span class="kw">const</span> freq = <span class="fn">countRuneFrequencies</span>(cipher); <span class="cm">// 最高频大概率是 E / T！</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：语言破译神作（《巴别塔圣歌》《天堂之穹》《Tunic》）、星际无线电谍战、古代遗迹考古解谜。</li>
+        <li><strong>别做“纯密码学考试”</strong>：如果只给一段 20 字密文让玩家干算频率，90% 的玩家会直接关游戏！一定要配<strong>场景视觉锚点</strong>（比如画着太阳的门旁边写着“☀”，门口守卫指着自己喊“我”），让频率分析变成锦上添花的破译神助！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《每局新加密的 5 分钟星际电报破译》</h3>
+      <p style="margin:0;">
+        外星舰队正在逼近，雷达每秒截获一条新加密电报！每局自动洗牌一套全新符文密码，你必须结合星图坐标和字母频次在 3 分钟内破译出对方发的是“请求补给”还是“准备开火”，决定按下建交还是开炮按钮！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-134"><span class="pill green">🎮 含交互沙盒</span><section id="demo-134" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-wild">第十四卷 · 跨学科奇思妙想核弹</span>
+      <span class="tag tag-diff">编号 #134 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>134. 数据压缩算法即玩法（RLE / LZ77 折叠施法内存）</h2>
+    <p class="chapter-lead">
+      如果你的魔法法杖只有 <strong>6 格极简内存槽</strong>，却要释放一条长达 <strong>32 步的毁天灭地连击禁咒</strong>，怎么办？把信息论里的 <strong>RLE 游程编码（<code>×4</code>）</strong> 和 <strong>LZ77 字典回溯引用（<code>[复制前3步]</code>）</strong> 变成施法积木！<strong>点击下方切换原版暴力 vs RLE/LZ77 极限压缩，亲眼看 6 个符文如何像折扇一样展开成 32 步满屏禁咒！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-134.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">6 格法杖内存压缩挑战</span>
+        <button id="v134-mode-raw" class="btn">🔴 无压缩直写（32 格爆内存！）</button>
+        <button id="v134-mode-rle" class="btn">🟡 RLE 游程折叠（14 格）</button>
+        <button id="v134-mode-lz" class="btn active-good">🟢 LZ77 嵌套回溯引用（仅 6 格通关！）</button>
+        <button id="v134-cast" class="btn btn-action">🪄 解压展开释放 32 步禁咒！</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v134-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 上半区 = 你的 <strong>6 格法杖内存槽</strong>（超额立刻红框溢出！）；下半区 = <strong>实时 LZ77 回溯指针弧线 + 32 步展开连击施法轨道</strong>，亲眼见证压缩率飙到 533% 的极客浪漫！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v134-box-mem" class="metric-box good">
+            <div class="metric-label">💾 法杖内存槽占用</div>
+            <div id="v134-metric-mem" class="metric-value">6 / 6 格</div>
+            <div id="v134-metric-fit" class="metric-sub">✅ 完美塞进内存！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🗜️ 展开连击 / 压缩比</div>
+            <div id="v134-metric-len" class="metric-value">32 步禁咒</div>
+            <div id="v134-metric-ratio" class="metric-sub">折叠放大倍率：5.3×</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🧩 LZ77 折叠施法指令编码</h4>
+          <div id="v134-tokens" style="font-size:12px;background:var(--paper-soft);border:1px solid var(--border);border-radius:8px;padding:8px 10px;line-height:1.65;min-height:92px;font-family:ui-monospace,monospace;">
+            [🔥] [⚡] [LZ(-2, len=6)] [❄️] [LZ(-8, len=8)] [LZ(-16, len=16)]
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：平铺直叙 32 个格子 vs 极客压缩折叠的智力高潮</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 逐个手摆 32 步动作指令</strong>
+          单调枯燥，既塞不进有限的技能槽，也毫无动脑找规律的乐趣。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 RLE + LZ77 滑动窗口回溯引用</strong>
+          给玩家一个极度苛刻的“6 格内存上限”，逼着玩家用 <code>LZ(回退 d 步, 复制 L 步)</code> 甚至自引用折叠出惊天动地的 32 步连击——<strong>这就是 zip/gzip 压缩背后的神级思维！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：LZ77 解压器只需 6 行循环！</h3>
+      <ol>
+        <li>遍历法杖里的压缩 Token：遇到基础符文（🔥/⚡/❄️）直接追加进输出数组。</li>
+        <li>遇到 RLE <code>{ repeat: k, sym }</code>：循环追加 <code>k</code> 次。</li>
+        <li>遇到 LZ77 <code>{ back: d, len: L }</code>：逐个拷贝 <code>out[out.length - d]</code>——<strong>允许 <code>L &gt; d</code> 实现边写边读的指数级自复制！</strong></li>
+      </ol>
+      <pre class="code-block"><span class="cm">// LZ77 解压核心（支持 len &gt; back 自引用指数展开，仅 6 行！）</span>
+<span class="kw">for</span> (<span class="kw">const</span> tok <span class="kw">of</span> wandSlots) {
+  <span class="kw">if</span> (tok.sym) out.<span class="fn">push</span>(tok.sym);
+  <span class="kw">else for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; tok.len; i++) {
+    out.<span class="fn">push</span>(out[out.length - tok.back]); <span class="cm">// 回溯指针实时展开！</span>
+  }
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：自动化编程解谜（《Human Resource Machine》《深圳 I/O》）、有限槽位法杖构筑（《Noita》多重释放）、音游/音乐宏编曲。</li>
+        <li><strong>防“压缩炸弹（Zip Bomb）”卡死</strong>：如果允许嵌套调用，玩家 6 个格子就能炸出 <code>2^30</code> 条指令把游戏直接 OOM 干崩！务必给解压输出加上硬上限（如 <code>MAX_STEPS = 64</code>），超出自动熔断！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《比拼谁用更少字节造出图案的“极客压缩锦标赛”》</h3>
+      <p style="margin:0;">
+        每一关给出一幅 64×64 的像素城堡目标图，全服玩家用 RLE 重复块和 LZ77 引用指针去“压缩生成”它——谁写出的压缩指令字节数最少，谁就登顶全服“信息论之神”排行榜！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-135"><span class="pill green">🎮 含交互沙盒</span><section id="demo-135" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-wild">第十四卷 · 跨学科奇思妙想核弹</span>
+      <span class="tag tag-diff">编号 #135 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>135. 折纸几何与空间翻折（《纸间行者 Paper Trail》平面反射魔法）</h2>
+    <p class="chapter-lead">
+      高分独立解谜神作《纸间行者（Paper Trail）》里，正面明明是一道过不去的深渊断桥，玩家却能直接<strong>抓住地图纸角往里一折，把纸背面藏着的隐藏石桥严丝合缝折到面前连成通途！</strong><strong>直接拖动下方“📄 折纸进度”滑块（或鼠标拖拽右侧纸角），亲眼看平面反射矩阵如何把背面道路折叠拼通！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-135.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">《纸间行者》空间翻折实验</span>
+        <button id="v135-fold" class="btn active-good">📄 一键翻折右半边纸页（接通断桥！）</button>
+        <button id="v135-walk" class="btn btn-action">🏃 让旅人过桥通关！</button>
+        <button id="v135-peek" class="btn">🔄 透视纸张背面隐藏地图</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v135-canvas" class="demo-canvas" width="720" height="420" style="cursor:ew-resize;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>左右拖动右侧折角（或下方滑块）实时翻折地图！</strong>蓝色正面中间是一片无法跨越的深渊河，但翻折 50% 后，暖金色纸背上的石桥经由<strong>折痕镜面反射</strong>正好无缝架在河面上！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v135-box-conn" class="metric-box bad">
+            <div class="metric-label">🌉 路径连通性判定</div>
+            <div id="v135-metric-conn" class="metric-value">❌ 深渊阻断</div>
+            <div id="v135-metric-fold" class="metric-sub">翻折进度：0%</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">📐 折痕对称反射公式</div>
+            <div id="v135-metric-eq" class="metric-value">x' = 2·foldX − x</div>
+            <div id="v135-metric-side" class="metric-sub">当前露出：正面地图</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 手动揉搓折纸进度</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>右侧纸角向内翻折进度</span><b id="v135-val-fold">0%</b></span>
+            <input id="v135-slider" type="range" min="0" max="100" step="1" value="0" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>惊艳全世界的视觉，背后只是高中对称反射：</strong><br>
+            给定一条折痕线 <code>L</code>，原纸上越过折痕的区域直接用 <strong>裁剪区（Clip）</strong> 隐藏，同时把背面贴图按折痕做<strong>镜面反射变换</strong>画在折痕内侧，再加一道柔和折痕阴影——2D 纸面立刻拥有不可思议的 3D 立体翻折感！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：平面硬走死路 vs 双面纸张空间折叠</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 普通单面 2D 关卡地图</strong>
+          起点和终点中间隔着一条河，没有船就绝对过不去。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 双面折纸反射（Origami Spatial Folding）</strong>
+          一张纸自带正反两套地貌！只要沿折痕线 <code>L</code> 翻折过去，<strong>把空间本身折短并拼出原本不存在的新道路</strong>——零复杂 3D 引擎也能做出拿奖拿到手软的视觉神作！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：半平面裁剪 + 镜面反射矩阵</h3>
+      <ol>
+        <li>计算折痕线位置 <code>foldX</code>（由拖拽纸角位置的中垂线决定）。</li>
+        <li>绘制正面地图时，只裁剪显示 <code>x &lt;= foldX</code> 的区域。</li>
+        <li>绘制翻折过来的背面页：沿 <code>foldX</code> 做水平镜面反射 <code>ctx.translate(2*foldX, 0); ctx.scale(-1, 1);</code> 并叠加纸张折痕投影！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 2D 折纸镜面反射核心：关于垂直折痕 x = foldX 对称翻折！</span>
+<span class="kw">const</span> reflectedX = <span class="num">2</span> * foldX - backPoint.x;
+ctx.<span class="fn">save</span>();
+ctx.<span class="fn">translate</span>(<span class="num">2</span> * foldX, <span class="num">0</span>); ctx.<span class="fn">scale</span>(-<span class="num">1</span>, <span class="num">1</span>);
+<span class="fn">drawBacksideMap</span>(ctx);
+ctx.<span class="fn">restore</span>();</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：空间错觉解谜（《纸间行者》《纸境 Tengami》）、立体书互动绘本、脑洞战棋潜行。</li>
+        <li><strong>“别把主角自己折进去夹死”</strong>：玩家拖拽折纸时，如果折痕快压到主角站立的格子，必须温柔地<strong>阻挡折痕继续推进并发出纸张紧绷回弹反馈</strong>（《纸间行者》核心规则），彻底杜绝穿模卡死！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《把巡逻守卫直接“折”进悬崖的折纸潜行》</h3>
+      <p style="margin:0;">
+        高塔守卫正站在纸页背面得意巡逻——你抓住右下角斜着往里一折，把背面守卫脚下的地板瞬间折过来拼到正面悬崖边，守卫一脚踩空直接掉出纸面，把空间几何变成最优雅的暗杀工具！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-136"><span class="pill green">🎮 含交互沙盒</span><section id="demo-136" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-wild">第十四卷 · 跨学科奇思妙想核弹</span>
+      <span class="tag tag-diff">编号 #136 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>136. 拓扑编织群与绳结缠绕检测（绕巨型机甲腿转 2 圈绊倒它！）</h2>
+    <p class="chapter-lead">
+      《星球大战》里雪地战机用拖曳缆绳绕着 AT-AT 巨型机甲的双腿飞两圈就能把它绊倒——程序怎么判断你的绳子到底“真绕了两圈”，还是只是晃了一圈半又绕回来了？答案就是拓扑学神器 <strong>缠绕数（Winding Number）</strong>！<strong>用鼠标拖着飞船绕着屏幕中央的巨型机甲柱子转圈，亲眼看角度累加器如何精准识别顺时针缠绕、逆时针解开，绕满 2 圈直接放倒 Boss！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-136.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">拓扑缠绕绊倒机甲实验</span>
+        <button id="v136-auto" class="btn active-good">✈️ 自动演示绕腿 2 圈绊倒！</button>
+        <button id="v136-mode" class="btn">🪢 切换模式：单腿柱子 / 双腿 8 字缠绕</button>
+        <button id="v136-reset" class="btn btn-action">🔄 重置缆绳与机甲</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v136-canvas" class="demo-canvas" width="720" height="420" style="cursor:grab;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>按住并拖动滑翔机（或点自动演示）绕着机甲核心转圈！</strong>顺时针转一圈 <code>W +1</code>，逆时针反绕会实时抵消回退；一旦绝对缠绕数 <code>|W| ≥ 2.0</code>，缆绳瞬间收紧，巨型机甲轰然倒塌！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v136-box-wind" class="metric-box">
+            <div class="metric-label">🌀 拓扑缠绕数 W</div>
+            <div id="v136-metric-wind" class="metric-value">0.00 圈</div>
+            <div id="v136-metric-deg" class="metric-sub">累计有向转角：0°</div>
+          </div>
+          <div id="v136-box-state" class="metric-box bad">
+            <div class="metric-label">🤖 机甲平衡状态</div>
+            <div id="v136-metric-state" class="metric-value">⚡ 稳如泰山</div>
+            <div id="v136-metric-need" class="metric-sub">绊倒阈值：|W| ≥ 2.00</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 缠绕判定参数</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>绊倒所需圈数阈值</span><b id="v136-val-target">2 圈</b></span>
+            <input id="v136-slider-target" type="range" min="1" max="4" step="1" value="2" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>绝不用碰撞盒数“撞了几次柱子”：</strong><br>
+            传统做法在柱子四周放 4 个触发器，玩家稍微抖一下就疯狂误触发。而 <strong>Winding Number</strong> 只要累加每帧 <code>Δθ = atan2(cross, dot)</code> 再除以 <code>2π</code>：无论怎么来回晃荡，<strong>只有真正首尾相接绕过 360° 才算 +1 圈，反绕立刻精准归零！</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：脆弱的触发器判定 vs 拓扑不变量缠绕数</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 4 个隐形触发器按顺序踩点</strong>
+          玩家在一条边上来回抖两下、或者逆向绕半圈再折返，顺序状态机直接乱套，要么永远不触发，要么莫名其妙秒杀 Boss。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 有向转角积分（Winding Number）</strong>
+          每帧用向量叉积与点积求出相对目标的微小有向转角 <code>Δθ ∈ (-π, π]</code> 并累加。<strong>它是严格的拓扑不变量</strong>——不管路径歪歪扭扭还是蛇皮走位，真绕几圈就是几圈！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3 行向量公式精准数圈</h3>
+      <ol>
+        <li>每帧计算飞船上一帧与当前帧相对柱子中心的向量 <code>v1</code>、<code>v2</code>。</li>
+        <li>用 <code>atan2(v1 × v2, v1 · v2)</code> 算出带正负号的微小转角 <code>Δθ</code>（顺时针为正、逆时针为负，自动避开 ±180° 跳变坑！）。</li>
+        <li>累加 <code>totalAngle += Δθ</code>，实时缠绕数就是 <code>W = totalAngle / (2π)</code>。多根柱子则分别记录各自的 <code>W</code> 或生成编织字（Braid Word）！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每帧累加有向转角：天然免疫 ±π 角度跳变，反绕自动抵消！</span>
+<span class="kw">const</span> cross = v1.x * v2.y - v1.y * v2.x;
+<span class="kw">const</span> dot   = v1.x * v2.x + v1.y * v2.y;
+totalAngle += Math.<span class="fn">atan2</span>(cross, dot);
+<span class="kw">const</span> winding = totalAngle / (<span class="num">2</span> * Math.PI);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：钩索/缆绳绊倒巨兽 Boss、双人协作牵绳解谜（《毛线小精灵》《双人成行》）、“圈地围杀”类肉鸽玩法（像《宝可梦保育家》画圈捕宠）。</li>
+        <li><strong>避坑：别用 <code>atan2(y,x)</code> 直接相减！</strong> 当物体越过负 X 轴（从 <code>+179°</code> 跨到 <code>-179°</code>）时，直接相减会瞬间跳出 <code>-358°</code> 导致假缠绕！务必用上面的 <code>atan2(cross, dot)</code> 算相对夹角。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《织毛衣驱魔人：编织结印术》</h3>
+      <p style="margin:0;">
+        双人动作肉鸽里，两位玩家手拉一根发光红线在怪物群里穿梭：<strong>顺时针绕一圈</strong>触发“束缚冻结”，<strong>绕两只怪走出 ∞ 字交叉编织</strong>则触发“同生共死”链接，把高等数学里的编织群（Braid Group）变成爽到爆的连招系统！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-137"><span class="pill green">🎮 含交互沙盒</span><section id="demo-137" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-wild">第十四卷 · 跨学科奇思妙想核弹</span>
+      <span class="tag tag-diff">编号 #137 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>137. 真实光学：色散棱镜、偏振片与马吕斯定律（白光解谜神作）</h2>
+    <p class="chapter-lead">
+      普通激光解谜游戏只会“红光开红门、蓝光开蓝门”，但只要引入中学物理里的 <strong>斯涅尔色散定律（Snell's Law）</strong> 与 <strong>偏振马吕斯定律（Malus's Law: I = I₀·cos²θ）</strong>，一束普通白光打进玻璃棱镜瞬间炸开七色彩虹，再穿过可旋转偏振片精准调暗或熄灭特定光路，<strong>整个关卡立刻拥有极致的科学质感与“原来如此”的顿悟爽感！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-137.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">光学棱镜 &amp; 偏振解谜台</span>
+        <button id="v137-preset-solve" class="btn active-good">✨ 一键对齐通关角度（点亮双传感器！）</button>
+        <button id="v137-preset-dark" class="btn">🕶️ 演示 90° 正交全灭（偏振黑障）</button>
+        <button id="v137-reset" class="btn btn-action">🔄 重置光学实验台</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v137-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>拖动右侧滑块（或直接在画布拖动白光角度 / 旋转偏振片）！</strong>白光经三角玻璃棱镜按波长折射率 <code>n(λ)</code> 分离出红/绿/蓝光谱，穿过下方偏振滤镜时，光强严格按 <code>cos²θ</code> 连续衰减——同时满足红光命中靶心与蓝光调至目标亮度即可通关！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v137-box-malus" class="metric-box">
+            <div class="metric-label">🕶️ 偏振透光率 cos²θ</div>
+            <div id="v137-metric-malus" class="metric-value">100%</div>
+            <div id="v137-metric-angle" class="metric-sub">偏振夹角 θ = 0°</div>
+          </div>
+          <div id="v137-box-goal" class="metric-box bad">
+            <div class="metric-label">🎯 光学机关解谜状态</div>
+            <div id="v137-metric-goal" class="metric-value">🔒 未解锁</div>
+            <div id="v137-metric-hits" class="metric-sub">红靶：未命中 · 偏振靶：未达标</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 精密光学旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🔦 白光入射倾角</span><b id="v137-val-beam">-8°</b></span>
+            <input id="v137-slider-beam" type="range" min="-28" max="22" step="0.5" value="-8" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>🔺 棱镜色散材质（折射率差）</span><b id="v137-val-ior">火石玻璃 1.62</b></span>
+            <input id="v137-slider-ior" type="range" min="1.35" max="1.95" step="0.01" value="1.62" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>🕶️ 偏振片旋转角 θ</span><b id="v137-val-pol">0°</b></span>
+            <input id="v137-slider-pol" type="range" min="0" max="180" step="1" value="0" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么彩虹会分开？</strong><br>
+            玻璃对不同波长光的折射率不同：<strong>蓝紫光波长短、折射率大、拐弯最狠</strong>；红光波长长、拐弯最平缓。哪怕只模拟 5~7 条代表波长射线，就能实时算出逼真的棱镜色散扇面！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：假“变色激光” vs 真实物理光学规则</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 写死的染色开关</strong>
+          射线碰到棱镜贴图就硬编码刷出 3 条固定夹角的彩线，玩家旋转入射角也不动，更感受不到材质折射率与光强偏振。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 斯涅尔定律 + 柯西色散 + 马吕斯偏振</strong>
+          白光携带 <code>N</code> 条不同波长子射线，每次穿过界面按 <code>n₁·sinθ₁ = n₂(λ)·sinθ₂</code> 真实弯折，遇偏振片乘以 <code>cos²(θ_beam - θ_filter)</code>。<strong>只需 20 行几何代码，就能诞生整套自洽的光学解谜宇宙！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：多波长射线追踪 + 偏振态传递</h3>
+      <ol>
+        <li>每条光线携带 <code>{ origin, dir, wavelength, iorOffset, polAngle, intensity }</code>。</li>
+        <li>命中玻璃棱镜表面时，用该波长对应的折射率 <code>n = baseIOR + dispersion(λ)</code> 执行 2D 向量折射（若全反射则改为镜面反射）。</li>
+        <li>命中偏振片时，把光强乘以 <code>Math.cos(Δθ)²</code>，并将出射光的偏振角同步更新为偏振片角度！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 2D 折射向量 (Snell's Law) + 马吕斯定律偏振衰减</span>
+<span class="kw">const</span> eta = n1 / n2;
+<span class="kw">const</span> k = <span class="num">1</span> - eta * eta * (<span class="num">1</span> - cosI * cosI);
+<span class="kw">const</span> refracted = k &lt; <span class="num">0</span> ? <span class="fn">reflect</span>(I, N) : <span class="fn">snellVec</span>(I, N, eta, cosI, k);
+<span class="kw">const</span> nextIntensity = intensity * Math.<span class="fn">pow</span>(Math.<span class="fn">cos</span>(rayPol - filterPol), <span class="num">2</span>);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：光学机关解谜（《光之实验室》《塔罗斯的法则》升级版）、赛博朋克潜行（用偏振眼镜看穿隐形激光网）、科幻视觉特效。</li>
+        <li><strong>避坑：别用物理上极小的真实色散差！</strong> 现实玻璃红蓝折射率只差 <code>0.02</code>，彩虹会挤成细缝看不清；做游戏时把色散夸张放大 <strong>3~5 倍</strong>，视觉和手感才爽！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《偏振墨镜侦探：歪头看破隐身凶手》</h3>
+      <p style="margin:0;">
+        潜行侦探游戏里，主角戴着一副可旋转角度的偏振眼镜：<strong>平视时</strong>只能看到正常房间，把偏振片旋到 <code>90°</code> 后，玻璃反光和全息伪装瞬间被马吕斯定律消光归零，藏在镜面后的秘密保险箱与红外警戒线瞬间原形毕露！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-138"><span class="pill green">🎮 含交互沙盒</span><section id="demo-138" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-wild">第十四卷 · 跨学科奇思妙想核弹</span>
+      <span class="tag tag-diff">编号 #138 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>138. 混沌系统与双摆动力学（0.01° 蝴蝶效应：看似随机却 100% 确定）</h2>
+    <p class="chapter-lead">
+      把一根摆锤接在另一根摆锤末端，就诞生了宇宙中最迷人的物理玩具——<strong>双摆（Double Pendulum）</strong>。它的运动方程完全确定、<strong>不含一丝一毫的 <code>Math.random()</code></strong>，但只要把两条双摆的初始角度错开肉眼根本看不出的 <code>0.01°</code>，几秒后它们就会彻底分道扬镳、各自划出狂野绚丽的霓虹混沌轨迹！<strong>点下方按钮同时释放 3 条几乎完全重合的双摆，亲眼见证“蝴蝶效应”在眼前炸裂！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-138.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">双摆混沌蝴蝶效应实验室</span>
+        <button id="v138-launch" class="btn active-good">🦋 同起点释放 3 条双摆（仅差 0.01°！）</button>
+        <button id="v138-low" class="btn">🕊️ 对比低能量小摆幅（有序周期运动）</button>
+        <button id="v138-clear" class="btn btn-action">🧹 清空霓虹轨迹</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v138-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>刚释放的前 2 秒，红/青/金 3 条双摆严丝合缝叠成一条线；</strong>一旦越过临界能量，<code>0.01°</code> 的微小误差呈指数级放大，瞬间分裂成三条完全不可预测的狂暴轨迹！点击画布任意位置可按该高度重新放飞！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v138-box-div" class="metric-box">
+            <div class="metric-label">🦋 轨迹发散度（蝴蝶效应）</div>
+            <div id="v138-metric-div" class="metric-value">0.0°</div>
+            <div id="v138-metric-phase" class="metric-sub">阶段：几乎完全重合</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">⚡ 系统总机械能守恒</div>
+            <div id="v138-metric-energy" class="metric-value">RK4 积分</div>
+            <div id="v138-metric-time" class="metric-sub">已演化：0.0 s</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 混沌初始条件调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>初始微小角度差 Δθ</span><b id="v138-val-delta">0.01°</b></span>
+            <input id="v138-slider-delta" type="range" min="0.001" max="1.0" step="0.001" value="0.01" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>重力加速度 g</span><b id="v138-val-g">9.8</b></span>
+            <input id="v138-slider-g" type="range" min="3" max="20" step="0.2" value="9.8" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么游戏里要用混沌系统，而不是随机数？</strong><br>
+            随机数甩出来的攻击毫无物理惯性、玩家无法预判；而双摆混沌运动<strong>短时间（0.5秒内）完全可预判、长时间又绝不重复</strong>——它是“不可预测但又合情合理”的 Boss 锁链流星锤、魔法光球与生态天气的绝佳引擎！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：僵硬的周期动画 vs 确定性混沌动力学</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 死板的正弦波 / 随机数摆动</strong>
+          用 <code>sin(t)</code> 摆来摆去 3 秒就被玩家背完板；用随机数硬拽又显得鬼畜穿模、毫无重量感。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 拉格朗日双摆 + RK4 数值积分</strong>
+          能量在两节摆臂间疯狂甩动传递，时而轻缓蓄力、时而突然反甩 360° 暴击。<strong>每次重开几乎完全一致，却又因玩家极微小的蹭碰彻底改写未来！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：四阶龙格-库塔（RK4）解拉格朗日方程</h3>
+      <ol>
+        <li>双摆状态由 4 个量完整描述：两节杆的夹角与角速度 <code>(θ₁, θ₂, ω₁, ω₂)</code>。</li>
+        <li>套用标准拉格朗日力学公式算出瞬时角加速度 <code>(α₁, α₂)</code>。</li>
+        <li><strong>千万别用粗糙的欧拉积分</strong>（能量会越算越爆炸直到飞出屏幕），必须用 <strong>RK4（四阶龙格-库塔）</strong> 推进时间步，双摆能丝滑狂舞几小时不炸能量！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 双摆 RK4 单步推进：高阶数值积分稳稳守住机械能！</span>
+<span class="kw">const</span> k1 = <span class="fn">deriv</span>(state);
+<span class="kw">const</span> k2 = <span class="fn">deriv</span>(<span class="fn">add</span>(state, k1, dt * <span class="num">0.5</span>));
+<span class="kw">const</span> k3 = <span class="fn">deriv</span>(<span class="fn">add</span>(state, k2, dt * <span class="num">0.5</span>));
+<span class="kw">const</span> k4 = <span class="fn">deriv</span>(<span class="fn">add</span>(state, k3, dt));
+state = <span class="fn">combineRK4</span>(state, k1, k2, k3, k4, dt);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：物理动作游戏里的双节棍/流星锤/钩索摆荡、抽象几何艺术屏保、Roguelike 动态天气与“蝴蝶效应”时间回溯解谜。</li>
+        <li><strong>避坑：多人联机千万别各算各的混沌物理！</strong> 因为浮点误差只要差 <code>1e-7</code>，几秒后两台机器上的双摆就会完全南辕北辙！联机场景必须由权威端同步状态或使用定点数。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《链锤狂战士：用微操撬动蝴蝶效应》</h3>
+      <p style="margin:0;">
+        做一个 2D 横版动作游戏，主角武器是一把两节式重型链锤。玩家无需搓复杂技能表，<strong>只需在最高点轻轻点一下冲刺改变 5° 摆角</strong>，就能借助双摆混沌甩尾把末端铁球加速到超音速，一锤把满屏杂兵连带 Boss 盾牌砸个粉碎！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-139"><span class="pill green">🎮 含交互沙盒</span><section id="demo-139" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-wild">第十四卷 · 跨学科奇思妙想核弹</span>
+      <span class="tag tag-diff">编号 #139 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>139. 历史语言学音变演化（《魔戒》托尔金级架空地名生成器）</h2>
+    <p class="chapter-lead">
+      为什么《魔戒》《上古卷轴》的架空地名听起来自带千年历史厚重感，而普通随机拼字母像键盘滚出来的乱码？因为人类语言的演变遵循严格的<strong>历史语言学音变规则（Diachronic Sound Change）</strong>：例如清辅音 <code>p→f, t→θ, k→h</code>（格林定律）、词尾元音脱落、软化腭化！<strong>拖动下方“⏳ 历史演进年代”滑块，亲眼看一套古祖语如何在 1500 年里裂变成“北境寒霜语”与“南海帝国语”两大截然不同却隐隐同源的语系！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-139.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">架空语系千年音变演化台</span>
+        <button id="v139-play" class="btn active-good">⏳ 播放 1500 年语系分裂动画</button>
+        <button id="v139-reroll" class="btn">🎲 换一批古祖语词根（山/城/龙/王）</button>
+        <button id="v139-reset" class="btn btn-action">🔄 回到公元 0 年古祖语</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v139-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>拖动右侧年代滑块（0年 → 1500年）并勾选音变定律！</strong>顶部是统一的古祖语地名，向左分化为经历“辅音清化与元音脱落”的硬核<strong>北境语</strong>，向右分化为经历“浊化与软化连读”的优雅<strong>南境语</strong>——每一个拼写变化都高亮可追溯！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">⏳ 当前历史年代</div>
+            <div id="v139-metric-year" class="metric-value">0 年</div>
+            <div id="v139-metric-era" class="metric-sub">古帝国统一时期</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">🧬 语系分歧度</div>
+            <div id="v139-metric-div" class="metric-value">0%</div>
+            <div id="v139-metric-rules" class="metric-sub">已触发音变律：0 条</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 时间轴 &amp; 音变律开关</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>历史演进时间</span><b id="v139-val-year">0 年</b></span>
+            <input id="v139-slider-year" type="range" min="0" max="1500" step="50" value="0" />
+          </label>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;font-size:12.5px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input id="v139-rule-grimm" type="checkbox" checked /> 北境：格林清辅音擦化 (p→f, t→th, k→kh)
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input id="v139-rule-drop" type="checkbox" checked /> 北境：词尾元音脱落 (-a/-o → ∅)
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input id="v139-rule-voice" type="checkbox" checked /> 南境：元音间辅音浊化 (p→v, t→d, k→g)
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input id="v139-rule-shift" type="checkbox" checked /> 南境：元音大推移与软化 (a→ae, s→sh)
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：随机滚键盘起名 vs 同源演化语系世界观</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 马尔可夫随机拼字母</strong>
+          <code>Xzq'tlor</code>、<code>Mnbvka</code>——毫无规律、拗口难记，东西两个邻国的名字之间没有任何文化渊源。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 规则驱动的历时音变管线（Sound Change Applier）</strong>
+          古语“圣山之城” <code>Patar-Kalo</code> 历经千年，在北境变成冷峻的 <strong>Fathar-Khal</strong>，在南境变成温润的 <strong>Vadaer-Gal</strong>——玩家甚至不用看设定集，光读地名就能隐约猜出两国千年前同出一脉！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：有序正则重写管线（SCA）</h3>
+      <ol>
+        <li>先设计 30~50 个可读性极佳的“古祖语基础词根”（山、水、堡、金、火、王）。</li>
+        <li>按时间先后顺序排列音变规则数组 <code>rules = [{ year, pattern, replace }]</code>（<strong>顺序极其重要</strong>：先发生的音变会喂给后发生的音变！）。</li>
+        <li>为大地图上的每个文明分支配置不同规则链，几毫秒即可批量生成成百上千个自带历史考据感的城镇、人名与神明名！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 历时音变管线：按历史年代顺序依次重写音素</span>
+<span class="kw">const</span> northRules = [
+  [<span class="str">/p/g</span>, <span class="str">'f'</span>], [<span class="str">/t/g</span>, <span class="str">'th'</span>], [<span class="str">/k/g</span>, <span class="str">'kh'</span>], <span class="cm">// 格林定律</span>
+  [<span class="str">/[ao]\b/g</span>, <span class="str">''</span>]                           <span class="cm">// 词尾元音脱落</span>
+];
+<span class="kw">const</span> evolve = (word, rules) =&gt; rules.<span class="fn">reduce</span>((w, [re, rep]) =&gt; w.<span class="fn">replace</span>(re, rep), word);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：4X 战略大地图程序化世界（《矮人要塞》《文明》风格）、语言考古解谜（《巴别塔圣歌》《天堂之穹》）、开放世界 RPG 批量地名与典籍生成。</li>
+        <li><strong>避坑：别忘了加“可读性过滤”！</strong> 连续脱落元音很容易造出 <code>Khthrg</code> 这种人类根本念不出来的辅音堆砌，务必在音变后加上“双辅音插入过渡元音”的平滑规则。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《语言考古侦探：听口音找失落古都》</h3>
+      <p style="margin:0;">
+        解谜 RPG 里，玩家拿到一张残破古地图，上面写着古语地名 <code>Karo-Tepa</code>。如今千年过去，大陆地图上根本没有这个名字——但你只要掌握北境 <code>k→kh, t→th</code> 的音变规律，就能在荒原里一眼认出改名后的 <strong>Khar-Thep</strong> 废墟，成就感炸裂！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-140"><span class="pill green">🎮 含交互沙盒</span><section id="demo-140" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-wild">第十四卷 · 跨学科奇思妙想核弹</span>
+      <span class="tag tag-diff">编号 #140 · 上手难度 ★★★★☆</span>
+    </div>
+    <h2>140. 反事实因果图与历史改写（《命运石之门》世界线收束引擎）</h2>
+    <p class="chapter-lead">
+      想做一款像《命运石之门》或《底特律：变人》那样的时空穿越叙事神作，如果用传统 <code>if/else</code> 穷举所有选择组合，10 个事件就会爆炸出 1024 条分支脚本！而图灵奖得主朱迪亚·珀尔的 <strong>因果有向无环图（Causal DAG + do-演算）</strong> 彻底解决了这个难题：<strong>直接点击下方 2099 末日时间网里的任意历史节点执行“时间干预 do(阻止)”，亲眼看下游因果链如何瞬间动态重算，避开末日结局，同时让无关支线纹丝不动！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-140.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">反事实因果网络 · 世界线改写</span>
+        <button id="v140-demo-fail" class="btn">⚠️ 演示：单点干预仍被世界线收束</button>
+        <button id="v140-demo-save" class="btn active-good">🌟 演示：精准切断双源头拯救 2099！</button>
+        <button id="v140-reset" class="btn btn-action">🔄 重置原初 α 世界线</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v140-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>点击图中的任意历史节点施加/取消 <code>do(阻止)</code> 干预！</strong>注意看红色 <code>OR</code> 汇聚节点（任意上游成立就会触发“世界线收束”）与紫色 <code>AND</code> 汇聚节点——你必须像真正的时空侦探一样找到最小干预集，把 2099 末日翻转成“黄金未来”！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v140-box-world" class="metric-box bad">
+            <div class="metric-label">🌌 2099 最终世界线</div>
+            <div id="v140-metric-world" class="metric-value">☠️ α 末日线</div>
+            <div id="v140-metric-div" class="metric-sub">世界线变动率：0.000%</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">✂️ 已执行 do() 干预</div>
+            <div id="v140-metric-cuts" class="metric-value">0 处</div>
+            <div id="v140-metric-affected" class="metric-sub">下游重算节点：0 个</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>📜 因果推演日志</h4>
+          <div id="v140-log" class="bug-box" style="margin-top:0;min-height:112px;font-size:12px;line-height:1.6;">
+            原初时间线：AI 算力泄露与核电失控双线汇聚，导致 2099 文明终结。<br>
+            👉 试着点击画布中的历史事件节点，执行 <code>do(阻止)</code> 看看会发生什么！
+          </div>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么叫“do-演算”而不是普通开关？</strong><br>
+            当你对节点 <code>X</code> 执行 <code>do(X = false)</code>，算法会<strong>剪断指向 X 的所有历史入边</strong>（抹除原本导致它的旧因），然后按拓扑排序重算所有下游节点——<strong>所有无关的平行历史完全不受污染！</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：指数爆炸的分支树 vs 自动推演的因果图</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统剧情分支树（2ⁿ 组合爆炸）</strong>
+          10 个历史抉择就有 1024 种组合，编剧写到吐血还到处是“主角明明救了 A，后面 NPC 却还哭着说 A 死了”的逻辑穿帮！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 结构因果模型（SCM / Causal DAG）</strong>
+          只需定义每个事件节点的 <code>AND / OR</code> 局部因果公式。<strong>无论玩家穿越到哪个年代、改动哪几个节点，系统都能瞬间自动算出唯一自洽的平行宇宙！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：拓扑排序 + do() 剪边重算</h3>
+      <ol>
+        <li>把世界观重大事件建成一张有向无环图（DAG），每个节点存 <code>parents</code> 和逻辑门（<code>AND</code> / <code>OR</code> / <code>NOT</code>）。</li>
+        <li>当玩家在节点 <code>u</code> 触发干预 <code>do(u = val)</code> 时，忽略 <code>u</code> 的所有父节点，强行锁定其真值。</li>
+        <li>按<strong>拓扑顺序</strong>从早到晚遍历全图，逐个重算下游节点状态，并对比“干预前 vs 干预后”高亮展示历史蝴蝶效应！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Pearl do-演算核心：干预剪断入边，拓扑重算整个平行宇宙！</span>
+<span class="kw">for</span> (<span class="kw">const</span> node <span class="kw">of</span> topoOrder) {
+  <span class="kw">if</span> (interventions.<span class="fn">has</span>(node.id)) {
+    state[node.id] = interventions.<span class="fn">get</span>(node.id); <span class="cm">// do(X = x)</span>
+  } <span class="kw">else</span> {
+    state[node.id] = node.<span class="fn">evalFromParents</span>(state); <span class="cm">// 因果传播</span>
+  }
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：时间循环侦探解谜（《遗忘之城》《12分钟》《命运石之门》）、多势力蝴蝶效应 CRPG（《博德之门3》式全局状态网）、阴谋论推演沙盒。</li>
+        <li><strong>避坑：严禁在因果图里出现“祖父悖论环”！</strong> 如果 A 导致 B、B 又反过来否定 A，拓扑排序会直接死循环；建模时必须把不同时间点的同一人物拆成 <code>A@2025 → A@2030</code>，确保严格无环（DAG）。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《最小代价时空特工：只许改 1 件事》</h3>
+      <p style="margin:0;">
+        给玩家一张横跨 100 年的 15 节点因果网，但时空能量只够执行 <strong>2 次 <code>do()</code> 干预</strong>！玩家必须看穿哪些事件是“改了也会被 OR 门收束救不回来”的假关键点，直击真正的因果咽喉，把统计学前沿变成顶级烧脑神作！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-13.html">← 上一卷</a><a href="vol-15.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

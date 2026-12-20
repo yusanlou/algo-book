@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第十一卷：Shader 视觉特效与程序化渲染魔法（101–110）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-10.html">← 上一卷</a><a href="vol-12.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第十一卷：Shader 视觉特效与程序化渲染魔法（101–110）</h1><span class="pill green">🎮 含交互沙盒</span><p>核心关键词：<strong>几行数学顶十个特效美术</strong>——哪怕你的素材只是简陋的白模或色块，套上对味的 Shader 算法，画面一秒就能拥有让人忍不住截图传播的高级辨识度。</p>
+<div class="anchors"><a href="#algo-101" title="沃利 / 细胞噪声（Worley / Cellular Noise）">🎮#101</a><a href="#algo-102" title="域扭曲（Domain Warping）">🎮#102</a><a href="#algo-103" title="菲涅尔边缘光与卡通阶梯着色（Fresnel &amp; Cel/Toon Shading）">🎮#103</a><a href="#algo-104" title="跳跃洪水算法（Jump Flooding Algorithm, JFA）">🎮#104</a><a href="#algo-105" title="辐射级联全局光照（Radiance Cascades）">🎮#105</a><a href="#algo-106" title="噪声消融与灼烧边缘（Dissolve Shader &amp; Burn Edge）">🎮#106</a><a href="#algo-107" title="屏幕空间扭曲与引力透镜（Shockwave &amp; Refraction）">🎮#107</a><a href="#algo-108" title="边缘检测与 3D 转像素稳像（Sobel Outline &amp; Subpixel Lock）">🎮#108</a><a href="#algo-109" title="GPU 实例化与顶点风场草海（GPU Instancing &amp; Vertex Wind）">🎮#109</a><a href="#algo-110" title="色彩查找表与色差泛光（LUT / Bloom / Chromatic Aberration）">🎮#110</a></div><article id="algo-101"><span class="pill green">🎮 含交互沙盒</span><section id="demo-101" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-shader">第十一卷 · Shader 视觉特效与渲染魔法</span>
+      <span class="tag tag-diff">编号 #101 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>101. 沃利 / 细胞噪声（Worley / Cellular Noise）</h2>
+    <p class="chapter-lead">
+      一张贴图都不用画，只靠算出每个像素离“最近特征点”的距离 <code>F1</code>（或 <code>F2 - F1</code>），就能瞬间变出<strong>摇曳的水下焦散光斑、干裂岩浆缝、甚至科幻蜂窝能量盾</strong>！<strong>一键切换三大材质预设，拖动网格密度，亲眼见证同一套 8 行公式变出三种绝美贴图！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-101.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">实时像素着色器模式</span>
+        <button id="v101-mode-water" class="btn active-good">🌊 水下焦散光斑 (F1)</button>
+        <button id="v101-mode-lava" class="btn">🌋 干裂岩浆缝 (F2 - F1)</button>
+        <button id="v101-mode-shield" class="btn">🛡️ 蜂窝能量盾 (边缘高亮)</button>
+        <label class="toggle-chip"><input id="v101-dots" type="checkbox" /> 📍 显示底层随机特征点</label>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v101-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 勾选 <strong>📍 显示底层随机特征点</strong> 就能瞬间看穿魔术：每个网格里只有 1 个缓慢游动的白点，像素颜色仅仅由“离最近白点有多远（<code>F1</code>）”决定！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🧪 当前距离公式</div>
+            <div id="v101-metric-fn" class="metric-value">pow(F1, 2.2)</div>
+            <div id="v101-metric-look" class="metric-sub">效果：明亮焦散水波网</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🔢 特征点晶胞密度</div>
+            <div id="v101-metric-cells" class="metric-value">6 × 4 晶胞</div>
+            <div id="v101-metric-cost" class="metric-sub">每像素仅查 3×3 邻居！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ Shader 参数调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>晶胞缩放密度 Scale</span><b id="v101-val-scale">6</b></span>
+            <input id="v101-scale" type="range" min="3" max="11" step="1" value="6" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>流动动画速度 Speed</span><b id="v101-val-speed">1.0×</b></span>
+            <input id="v101-speed" type="range" min="0" max="2.5" step="0.1" value="1.0" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么只查 3×3 邻居就能精确算全屏？</strong><br>
+            因为每个单位网格里强制只放 1 个特征点，任何像素离得最近的点<strong>100% 落在自己或紧挨着的 8 个邻居格里</strong>——复杂度直接锁定常数 <code>O(9)</code>，在手机 GPU 上都能跑 120 帧！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：手画循环贴图（肉眼可见重复）vs 永不重复的 Worley 着色器</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统平铺 PNG 水波/裂纹贴图</strong>
+          铺满整个海面或大厅后一眼看出拼贴接缝，而且无法随时间有机流动变形。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Worley 细胞噪声（<code>F1</code> 与 <code>F2 - F1</code>）</strong>
+          只需给特征点加上 <code>sin(t + phase)</code> 轻微漂移：取 <code>F1²</code> 立刻是波光粼粼的水下焦散；取 <code>F2 - F1</code> 精确锁定两块晶胞的交界缝隙，秒出炙热熔岩裂纹与细胞壁！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3×3 邻域找最近点 F1 与次近点 F2</h3>
+      <ol>
+        <li>把像素 UV 乘以缩放系数拆成整数格 <code>cell = floor(uv)</code> 和格内小数 <code>f = fract(uv)</code>。</li>
+        <li>循环 <code>dx, dy ∈ [-1, 0, 1]</code>，用坐标哈希算出每格里那颗特征点的位置。</li>
+        <li>记录最小距离 <code>F1</code> 和第二小距离 <code>F2</code>，即可自由调制水波、裂纹与护盾！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// GLSL Worley 核心：3x3 邻域找最近特征点 F1 与次近 F2</span>
+<span class="kw">for</span> (<span class="kw">int</span> y = -<span class="num">1</span>; y &lt;= <span class="num">1</span>; y++)
+  <span class="kw">for</span> (<span class="kw">int</span> x = -<span class="num">1</span>; x &lt;= <span class="num">1</span>; x++) {
+    vec2 pt = vec2(x, y) + <span class="fn">hash2</span>(cell + vec2(x, y)) - f;
+    <span class="kw">float</span> d = <span class="fn">length</span>(pt);
+    <span class="kw">if</span> (d &lt; f1) { f2 = f1; f1 = d; } <span class="kw">else if</span> (d &lt; f2) f2 = d;
+  }
+<span class="kw">float</span> crack = <span class="fn">smoothstep</span>(<span class="num">0.08</span>, <span class="num">0.0</span>, f2 - f1); <span class="cm">// 精准提取裂纹缝！</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：水下焦散光斑（《风之旅人》《潜水员戴夫》）、熔岩干裂地表、能量护盾受击裂纹、有机细胞/爬行动物鳞片。</li>
+        <li><strong>手机端省电技巧</strong>：3D Worley 要查 <code>3×3×3 = 27</code> 个邻居开销略高；如果只是做静态裂纹或水面，直接用 <strong>2D Worley（仅 9 次循环）</strong> 或启动时烘焙进一张 256×256 无缝灰度图，性能飙升 10 倍！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《越挨打裂纹越亮的能量护盾》</h3>
+      <p style="margin:0;">
+        护盾满血时把 <code>F2 - F1</code> 阈值压得很窄，几乎透明不可见；随着护盾值从 100% 掉到 10%，顺着 Worley 晶胞缝隙不断拓宽并爆出刺眼电弧——彻底不用画 5 套破损贴图，玩家一眼就能看清护盾快碎了！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-102"><span class="pill green">🎮 含交互沙盒</span><section id="demo-102" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-shader">第十一卷 · Shader 视觉特效与渲染魔法</span>
+      <span class="tag tag-diff">编号 #102 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>102. 域扭曲（Domain Warping — 梵高星空套娃公式）</h2>
+    <p class="chapter-lead">
+      怎么用仅仅 <strong>5 行代码</strong>，把平平无奇的灰白柏林烟雾瞬间扭曲成梵高《星空》般的流体漩涡、克苏鲁不可名状虚空或沸腾熔岩？答案是一个极其偷懒却封神的套娃公式：<code>f(p) = fbm(p + k·fbm(p + k·fbm(p)))</code>！<strong>把下方“扭曲强度”从 <code>0</code> 拉到 <code>2.4</code>，亲眼见证平庸云雾瞬间成画！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-102.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">异界视觉主题</span>
+        <button id="v102-pal-starry" class="btn active-good">🌌 梵高星云漩涡</button>
+        <button id="v102-pal-void" class="btn">👁️ 克苏鲁腐化虚空</button>
+        <button id="v102-pal-lava" class="btn">🔥 沸腾岩浆大理石</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v102-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 试试先把下方<strong>“扭曲强度 Warp”拖到 0.0</strong>（看原本平平无奇的普通噪声），再缓缓拉到 <strong>1.8–2.4</strong>——看第一层噪声如何把第二层噪声揉出丝绸般的流体涡旋！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🌀 当前套娃层数</div>
+            <div id="v102-metric-lvl" class="metric-value">2 层域扭曲</div>
+            <div id="v102-metric-san" class="metric-sub">视觉冲击：流体艺术级</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🎛️ 扭曲系数 k</div>
+            <div id="v102-metric-k" class="metric-value">k = 1.60</div>
+            <div id="v102-metric-eq" class="metric-sub">fbm(p + k·q)</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 理智腐蚀 / 扭曲旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>域扭曲强度 k（0=普通烟雾 · 2.4=狂暴漩涡）</span><b id="v102-val-warp">1.60</b></span>
+            <input id="v102-warp" type="range" min="0" max="2.5" step="0.1" value="1.6" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>流体漂移速度</span><b id="v102-val-spd">0.8×</b></span>
+            <input id="v102-spd" type="range" min="0" max="2.0" step="0.1" value="0.8" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>大师秘诀（Inigo Quilez 经典技法）：</strong><br>
+            不仅用最终值 <code>f</code> 决定明暗，还可以把中间算出来的两个偏移向量 <code>q</code> 和 <code>r</code> 直接拿来混合 3 种颜色——色彩层次瞬间从“单色烟雾”升维成油画大师手笔！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：平淡无奇的普通 FBM 噪声 vs 坐标套娃域扭曲</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 单层普通噪声 <code>fbm(p)</code></strong>
+          看起来就是一团糊糊的电视雪花云雾，毫无方向感与生命力。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 二次域扭曲 <code>fbm(p + k·fbm(p + k·fbm(p)))</code></strong>
+          不需要写复杂的纳维-斯托克斯流体物理模拟，短短 3 行坐标偏移套娃，就能骗过人眼呈现出<strong>丝绸、大理石、星云与液态火焰般的流动漩涡</strong>！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3 行套娃代码直接塞进片元着色器</h3>
+      <ol>
+        <li>先算第一层二维偏移向量 <code>q = vec2(fbm(p), fbm(p + vec2(5.2, 1.3)))</code>。</li>
+        <li>再用 <code>q</code> 去扭曲坐标算第二层 <code>r = vec2(fbm(p + k*q + t), ...)</code>。</li>
+        <li>最后取 <code>val = fbm(p + k*r)</code>，并拿 <code>q, r</code> 的大小去插值调色板！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Inigo Quilez 封神 4 行域扭曲（Domain Warping）！</span>
+vec2 q = vec2(<span class="fn">fbm</span>(p), <span class="fn">fbm</span>(p + vec2(<span class="num">5.2</span>, <span class="num">1.3</span>)));
+vec2 r = vec2(<span class="fn">fbm</span>(p + <span class="num">1.6</span> * q + t), <span class="fn">fbm</span>(p + <span class="num">1.6</span> * q + vec2(<span class="num">8.3</span>, <span class="num">2.8</span>)));
+<span class="kw">float</span> f = <span class="fn">fbm</span>(p + <span class="num">1.6</span> * r);
+vec3 col = <span class="fn">mix</span>(deepCol, accentCol, <span class="fn">clamp</span>(<span class="fn">length</span>(q), <span class="num">0.0</span>, <span class="num">1.0</span>));</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：Boss 战异界/虚空背景（《控制》《空洞骑士》梦境）、魔法传送门漩涡、熔岩与毒沼地表、角色理智值（SAN）视觉腐蚀特效。</li>
+        <li><strong>别贪心套 4 层</strong>：每多套 1 层 FBM，采样次数就翻倍！实战中 <strong>2 层套娃（<code>q</code> 和 <code>r</code>）</strong> 就已经达到艺术级流体效果，且单层 FBM 用 3 个八度（Octaves）即可丝滑 60 帧！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《随理智值（SAN）活过来的房间墙纸》</h3>
+      <p style="margin:0;">
+        克苏鲁探索游戏里，满理智时把域扭曲系数 <code>k = 0</code>，房间墙纸看起来完全规整正常；随着主角撞见不可名状的真相，<code>k</code> 从 <code>0</code> 悄悄滑升到 <code>1.8</code>，整间屋子的墙壁和地板开始像活物一样缓缓漩涡流动！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-103"><span class="pill green">🎮 含交互沙盒</span><section id="demo-103" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-shader">第十一卷 · Shader 视觉特效与渲染魔法</span>
+      <span class="tag tag-diff">编号 #103 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>103. 菲涅尔边缘光与卡通阶梯着色（Fresnel &amp; Cel/Toon Shading）</h2>
+    <p class="chapter-lead">
+      哪怕你只有一个最简陋的 3D 圆球白模，只要把平滑光影<strong>一刀切成 3 级卡通色阶（Toon）</strong>，再往轮廓边刷上一层<strong>菲涅尔边缘光（Fresnel）</strong>，一秒就能化身《塞尔达：旷野之息》动漫质感或科幻能量体！<strong>在画布上移动鼠标拖动 3D 光源，一键切换三种渲染材质对比质感！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-103.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">实时 3D 着色模型</span>
+        <button id="v103-mode-toon" class="btn active-good">🎨 塞尔达卡通 + 菲涅尔边缘光</button>
+        <button id="v103-mode-fresnel" class="btn">👻 纯菲涅尔幽灵 / 科幻力场</button>
+        <button id="v103-mode-phong" class="btn">🔴 普通平滑塑料 (Phong 对比)</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v103-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>移动鼠标实时拖动 3D 太阳光源方向！</strong>右侧同步画出光照响应曲线：普通 Phong 是平淡斜坡，卡通着色是干脆利落的<strong>阶梯断层</strong>，菲涅尔 <code>(1 - N·V)^p</code> 则专门点亮物体轮廓边缘！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">✨ 菲涅尔指数 p</div>
+            <div id="v103-metric-pow" class="metric-value">p = 3.0</div>
+            <div id="v103-metric-mode" class="metric-sub">模式：卡通阶梯 + 边缘光</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🪜 卡通明暗色阶数</div>
+            <div id="v103-metric-bands" class="metric-value">3 级阶梯</div>
+            <div id="v103-metric-light" class="metric-sub">光源角：(0.5, 0.6)</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 动漫光影微调</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>菲涅尔轮廓锐度 Power (越大边越细亮)</span><b id="v103-val-pow">3.0</b></span>
+            <input id="v103-pow" type="range" min="1.0" max="6.0" step="0.2" value="3.0" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>卡通色阶档位数 (2=极简漫画 · 5=柔动画)</span><b id="v103-val-bands">3 档</b></span>
+            <input id="v103-bands" type="range" min="2" max="5" step="1" value="3" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>菲涅尔的物理直觉只需 1 行点积：</strong><br>
+            表面法线 <code>N</code> 和视线 <code>V</code> 的点积 <code>N·V</code> 在球正中心等于 <code>1</code>、在轮廓边缘等于 <code>0</code>——所以 <strong><code>pow(1.0 - N·V, 3.0)</code></strong> 天然只在物体最外圈亮起一道绝美轮廓光！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：廉价平滑塑料球 vs 动漫阶梯 + 菲涅尔轮廓光</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 默认 Lambert / Phong 平滑着色</strong>
+          没有昂贵 PBR 贴图加持时，平滑渐变的 3D 白模看起来像廉价石膏或塑料玩具，在暗色背景里极易糊成一团。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Toon 阶梯量化 + Fresnel 边缘轮廓光</strong>
+          干脆的色阶块自带手绘动画感，轮廓边缘的菲涅尔亮边瞬间把角色从复杂背景中“抠”出来——<strong>独立团队省下百万美术预算的头号法宝！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：两行点积代码同时搞定卡通与菲涅尔</h3>
+      <ol>
+        <li>算受光强度 <code>ndotl = max(0, dot(N, L))</code>，用 <code>floor(ndotl * bands) / bands</code> 切成干脆阶梯！</li>
+        <li>算菲涅尔边缘光 <code>rim = pow(1.0 - max(0, dot(N, V)), power)</code>。</li>
+        <li>把 <code>rim * rimColor</code> 叠加到最终颜色上，立刻高级感爆棚！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 两行 GLSL 让 3D 白模秒变《塞尔达》动漫神级质感！</span>
+<span class="kw">float</span> toon = <span class="fn">floor</span>(<span class="fn">max</span>(<span class="num">0.0</span>, <span class="fn">dot</span>(N, L)) * <span class="num">3.0</span>) / <span class="num">3.0</span>;
+<span class="kw">float</span> rim  = <span class="fn">pow</span>(<span class="num">1.0</span> - <span class="fn">max</span>(<span class="num">0.0</span>, <span class="fn">dot</span>(N, V)), <span class="num">3.0</span>);
+vec3 finalColor = baseCol * (<span class="num">0.25</span> + <span class="num">0.75</span> * toon) + rimCol * rim;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：三渲二动漫游戏（《塞尔达：旷野之息》《罪恶装备》）、科幻力场/幽灵半透明体、暗黑地牢可互动道具高亮提示。</li>
+        <li><strong>阴影别用纯黑变脏</strong>：卡通着色最忌讳把暗部直接乘以 <code>0.2</code> 变脏灰！给暗部阴影乘上一个偏冷的<strong>深紫蓝色调（如 <code>rgb(0.28, 0.25, 0.48)</code>）</strong>，再把亮部略偏暖黄，画面立刻有了吉卜力手绘色彩感！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《用菲涅尔边缘光当“无 UI 血条与弹反提示”》</h3>
+      <p style="margin:0;">
+        干脆关掉怪物头顶丑陋的血条——平时敌人身上只有微弱冷色轮廓光；随着血量见底，菲涅尔轮廓光逐渐燃成刺眼猩红；而敌人出招可弹反的那 0.2 秒，全身轮廓瞬间炸开一圈耀眼金边，纯粹靠光影驱动战斗直觉！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-104"><span class="pill green">🎮 含交互沙盒</span><section id="demo-104" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-shader">第十一卷 · Shader 视觉特效与渲染魔法</span>
+      <span class="tag tag-diff">编号 #104 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>104. 跳跃洪水算法（Jump Flooding Algorithm, JFA）</h2>
+    <p class="chapter-lead">
+      想给玩家随手画的任意涂鸦瞬间算出全屏每个像素到它的<strong>精确距离场（SDF）</strong>、生成丝滑魔法波纹与粗描边？暴力算要跑几千步，而 <strong>JFA 像二分查找一样步长每次减半（<code>64 → 32 → 16 → 8 → 4 → 2 → 1</code>）</strong>，只需 <strong>7 步</strong>就扫完整个屏幕！<strong>在画布上随便画几笔，点击“▶ 逐步演进 JFA”，亲眼看 7 步如何把全屏距离场瞬间铺满！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-104.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">JFA 极速距离场实验</span>
+        <button id="v104-step" class="btn active-good">▶ 下一步 JFA（步长减半！）</button>
+        <button id="v104-run" class="btn btn-action">⚡ 7 步一键算出全屏 SDF！</button>
+        <button id="v104-preset" class="btn">⭐ 生成星形结界图案</button>
+        <button id="v104-clear" class="btn">🧹 清空自己画</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v104-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>按住鼠标在画布上随便涂鸦（任意形状/文字）！</strong>点击“▶ 下一步 JFA”观察步长从 <code>64 → 32 → 16 → 8 → 4 → 2 → 1</code> 递减：最初只有稀疏方块，第 7 步瞬间蜕变成完美丝滑的发光等距波纹与粗描边！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">⚡ 当前 JFA 跳跃步长</div>
+            <div id="v104-metric-step" class="metric-value">已完成 (step=1)</div>
+            <div id="v104-metric-pass" class="metric-sub">总迭代：7 / 7 步</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🚀 相比暴力算法提速</div>
+            <div id="v104-metric-speed" class="metric-value">O(log N)</div>
+            <div id="v104-metric-res" class="metric-sub">180×105 全屏仅 7 次传递</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎨 SDF 距离场可视模式</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>渲染模式</span><b id="v104-val-view">发光结界波纹 + 粗描边</b></span>
+            <input id="v104-view" type="range" min="0" max="2" step="1" value="0" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么 JFA 是现代 2D 光影与描边的隐藏核武器？</strong><br>
+            传统 1 像素步进（洪水填充）传遍 512 宽屏幕要 <strong>512 趟 Shader</strong>；JFA 从 <code>256 → 128 → … → 1</code> 只要 <strong>9 趟</strong>就能把全屏任意涂鸦的精确距离场算完，直接喂给下一步的 <strong>#105 2D 全局光照</strong>！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：逐像素龟速扩散（512 步）vs JFA 指数级跳跃（9 步）</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 普通卷积模糊描边 / 暴力最近点搜索</strong>
+          粗描边超过 10 像素就卡死或出现丑陋方角，且无法拿到每个像素精确的欧氏距离值。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Jump Flooding Algorithm（仅 <code>log₂(W)</code> 趟 Ping-Pong）</strong>
+          每个像素只存“我目前知道的最近种子坐标 <code>(sx, sy)</code>”，每趟只看周围间隔 <code>step</code> 的 8 个邻居有没有更近的种子——7 趟跑完，全屏无锯齿粗描边、水岸波纹和光线步进距离场一次全齐！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：Ping-Pong 双缓冲 + 9 点步长采样</h3>
+      <ol>
+        <li>初始化：凡是图案本身的像素，把自己的坐标 <code>(x, y)</code> 写入缓冲，其余留空。</li>
+        <li>令 <code>step = 64, 32, 16, 8, 4, 2, 1</code> 逐趟执行：每个像素检查周围 <code>(x + dx*step, y + dy*step)</code> 的 9 个格子，挑出离自己欧氏距离最近的种子坐标！</li>
+        <li>全部跑完后，<code>dist = length(pos - nearestSeed)</code> 就是全屏精确距离场！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// JFA 单趟核心（step 从 W/2 每次除以 2 降到 1）</span>
+<span class="kw">for</span> (<span class="kw">int</span> dy = -<span class="num">1</span>; dy &lt;= <span class="num">1</span>; dy++)
+  <span class="kw">for</span> (<span class="kw">int</span> dx = -<span class="num">1</span>; dx &lt;= <span class="num">1</span>; dx++) {
+    vec2 seed = <span class="fn">samplePrev</span>(uv + vec2(dx, dy) * step);
+    <span class="kw">if</span> (<span class="fn">dist</span>(uv, seed) &lt; bestDist) { bestDist = d; bestSeed = seed; }
+  }</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：任意像素角色/涂鸦的超粗丝滑外发光描边、2D 全局光照（加速 Raymarching）、水岸动态泡沫波纹、Voronoi 实时领地分割。</li>
+        <li><strong>JFA+1 零误差小秘诀</strong>：极少数尖锐拐角处，标准 JFA 可能会有 1 像素微小误差——只需在 <code>step = 1</code> 结束后再补跑 <strong>1 趟额外的 <code>step = 1</code>（俗称 JFA+1）</strong>，误差立刻清零达到 99.99% 完美精确！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《随手画结界弹飞怪物的法阵塔防》</h3>
+      <p style="margin:0;">
+        玩家用鼠标直接在地图上涂鸦画出任何奇形怪状的防御符文，JFA 每帧 0.3ms 算出全图结界距离场——怪物离结界波纹越近减速越狠，距离场梯度方向直接当反弹法线，把怪物沿着你手绘的任意曲线丝滑弹飞！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-105"><span class="pill green">🎮 含交互沙盒</span><section id="demo-105" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-shader">第十一卷 · Shader 视觉特效与渲染魔法</span>
+      <span class="tag tag-diff">编号 #105 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>105. 辐射级联全局光照（Radiance Cascades 2D GI）</h2>
+    <p class="chapter-lead">
+      2024 年引爆独立游戏圈的 2D 全局光照黑科技！不用昂贵的硬件光追、也没有满屏闪烁噪点，就能让 2D 地牢里的<strong>火把、蓝水晶和发光墙面实时投射出丝滑软阴影与彩色漫反射混光</strong>！<strong>直接拖动火把 🔥 和蓝水晶 💎，点击空地增删石柱障碍，看红蓝双光如何在阴影交汇处自然融出绝美紫光！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-105.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">2D 全局光影实验台</span>
+        <button id="v105-mode-rc" class="btn active-good">✨ 开启软阴影全局光照 (GI)</button>
+        <button id="v105-mode-flat" class="btn">🔴 关闭遮挡对比（穿墙假光晕）</button>
+        <button id="v105-reset" class="btn">🔄 重置石柱与光源</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v105-canvas" class="demo-canvas" width="720" height="420" style="cursor:grab;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>拖拽 🟠 橙红火把 或 🔵 青蓝水晶 移动光源！点击任意石柱可开关障碍，或点空地新增遮光柱！</strong>观察多角度射线采样如何自然产生丝滑的半影（软阴影）与真实的色彩混合！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🌟 采样角度 / 级联精度</div>
+            <div id="v105-metric-rays" class="metric-value">16 角度/像素</div>
+            <div id="v105-metric-noise" class="metric-sub">噪点：0%（无闪烁）</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🧱 场景遮光石柱</div>
+            <div id="v105-metric-obs" class="metric-value">5 根石柱</div>
+            <div id="v105-metric-mix" class="metric-sub">红 + 蓝光自动混出紫光！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 光源尺寸与衰减调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>光源半径（越大软阴影半影越丝滑！）</span><b id="v105-val-rad">18 px</b></span>
+            <input id="v105-rad" type="range" min="6" max="34" step="2" value="18" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>光照能量强度</span><b id="v105-val-pow">1.25×</b></span>
+            <input id="v105-pow" type="range" min="0.6" max="2.0" step="0.05" value="1.25" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>Radiance Cascades 天才在哪？</strong><br>
+            它发现了一个物理规律：<strong>离光源越近，需要高空间分辨率但很少的角度就能算准；离光源越远，空间变化平缓但需要更多角度！</strong>按“近密远疏”分 4 级级联合并后，算力暴降几十倍且彻底消灭蒙特卡洛噪点！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：穿墙假圆光贴图 vs 真实 2D 辐射全局光照</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统 2D 加法圆形光晕贴图</strong>
+          光晕直接穿墙而过，完全没有阴影遮挡，画面扁平得像贴纸，放 10 个光源就惨白过曝。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Radiance Cascades（级联全局光）</strong>
+          不论场景里有 2 根火把还是 500 颗发光蘑菇、发光子弹和霓虹墙，<strong>计算耗时几乎恒定 O(1)</strong>——全部自带丝滑软阴影与自然混色！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：把场景画进发射/遮挡贴图 → 分级联向上合并</h3>
+      <ol>
+        <li>把所有自发光物体（火把、子弹、岩浆）和遮光墙渲染到一张场景图，并用 <strong>#104 JFA</strong> 算出距离场加速步进。</li>
+        <li>建立 4–5 级级联缓冲：<code>Cascade 0</code> 探针最密（每 2px）但只打 4 条短射线；<code>Cascade 3</code> 探针稀疏但打 64 条长射线。</li>
+        <li>从最远级联往最近级联逐层双线性插值合并，最后直接叠回主画面！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Radiance Cascades 核心思想：近处短射线 + 远处上级联插值合并</span>
+vec4 nearLight = <span class="fn">raymarchShort</span>(probePos, rayAngle, nearDist);
+<span class="kw">if</span> (!nearLight.hitWall) {
+  <span class="cm">// 没撞墙？直接叠加更远一级级联的平滑光强！</span>
+  nearLight.rgb += <span class="fn">sampleUpperCascade</span>(probePos, rayAngle);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：像素/2D 地牢探险（《泰拉瑞亚》《Noita》式魔法洞窟）、霓虹赛博横版动作、光影解谜游戏。</li>
+        <li><strong>薄墙漏光（Light Leaking）避坑</strong>：当遮挡墙只有 1 像素细时，级联探针跨墙插值容易漏出一丝光斑。保证地牢实心墙厚度 ≥ <strong>2 个 Cascade 0 探针间距</strong>，或开启双线性修复（Bilinear Fix），阴影边缘立刻严丝合缝！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《红蓝混光显形地牢》</h3>
+      <p style="margin:0;">
+        地牢里藏着只有被“紫光”照到才会变成实体的暗影桥梁——玩家必须把一根橙红火把扔在河左岸，再举着蓝水晶绕过石柱，利用实时全局光照在两道光影交汇处投出一片紫色光区搭桥过河！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-106"><span class="pill green">🎮 含交互沙盒</span><section id="demo-106" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-shader">第十一卷 · Shader 视觉特效与渲染魔法</span>
+      <span class="tag tag-diff">编号 #106 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>106. 噪声消融与灼烧边缘（Dissolve Shader &amp; Burn Edge）</h2>
+    <p class="chapter-lead">
+      《黑暗之魂》《艾尔登法环》里 Boss 战败后化作金色余烬随风消散、或是魔法阵把圣剑凭空凝结成型，根本不是美术一帧帧画的——全靠 <strong>1 张灰度噪声图 + 1 个 <code>t</code> 阈值判断 + 窄边火焰发光</strong>！<strong>拖动“消融进度”滑块或点“🔥 播放灰烬消散”，看右侧噪声图如何一像素一像素把骑士徽章烧成漫天星火！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-106.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">消融动画控制</span>
+        <button id="v106-burn" class="btn active-good">🔥 播放灰烬消融</button>
+        <button id="v106-summon" class="btn btn-action">✨ 逆向星尘召唤！</button>
+        <button id="v106-theme" class="btn">🎨 切换边缘色：烈焰余烬</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v106-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧 = 实时消融的圣骑士盾徽（边缘不断冒出上升火星粒子！）；右侧 = <strong>底层灰度噪声图对照</strong>——凡是灰度值 <code>&lt; t</code> 的暗区被直接抠透，刚好卡在 <code>[t, t + 0.08]</code> 缝隙里的像素燃起灼烧亮边！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🔥 当前消融阈值 t</div>
+            <div id="v106-metric-t" class="metric-value">t = 0.35</div>
+            <div id="v106-metric-rem" class="metric-sub">剩余实体像素：65%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">✨ 灼烧边缘带宽度</div>
+            <div id="v106-metric-edge" class="metric-value">0.08</div>
+            <div id="v106-metric-cost" class="metric-sub">仅需 1 次贴图采样！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 手动搓动消融时间轴</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>消融进度 t (0=完整 · 1=彻底化灰)</span><b id="v106-val-t">35%</b></span>
+            <input id="v106-t" type="range" min="0" max="100" step="1" value="35" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>火焰灼烧边缘宽度</span><b id="v106-val-edge">0.08</b></span>
+            <input id="v106-edge" type="range" min="0.02" max="0.18" step="0.01" value="0.08" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>一招两用的性价比之王：</strong><br>
+            • <code>t</code> 从 <code>0 → 1</code> + 橙红亮边 = <strong>Boss 化灰死亡 / 纸张焚毁</strong>；<br>
+            • <code>t</code> 从 <code>1 → 0</code> + 幽蓝亮边 = <strong>科幻传送 / 魔法召唤降临</strong>！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：廉价整体透明度淡出 vs 噪声灼烧消融</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统 <code>alpha</code> 从 1.0 渐变到 0.0</strong>
+          敌人死后像半透明幽灵一样匀速变淡消失，廉价感扑面而来。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Dissolve Shader（<code>discard</code> + 灼烧亮边）</strong>
+          只需 5 行片元代码，就能让任何 2D 精灵或 3D 模型从不规则孔洞开始寸寸燃烧瓦解，换张噪声图还能瞬间变出<strong>像素化解体、电子故障消散、冰霜蔓延</strong>！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：5 行 GLSL 经典消融核心</h3>
+      <ol>
+        <li>采样灰度噪声图 <code>n = texture(noiseTex, uv).r</code>（范围 <code>0..1</code>）。</li>
+        <li>若 <code>n &lt; threshold</code>，直接 <code>discard;</code> 扔掉该像素（变透明洞！）。</li>
+        <li>若 <code>n &lt; threshold + edgeWidth</code>，把颜色替换成刺眼的 HDR 火焰发光色！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 5 行 GLSL 搞定《黑魂》同款灰烬消融特效！</span>
+<span class="kw">float</span> n = <span class="fn">texture</span>(noiseTex, uv).r;
+<span class="kw">if</span> (n &lt; threshold) <span class="kw">discard</span>;
+<span class="kw">float</span> isEdge = <span class="fn">step</span>(n, threshold + edgeWidth);
+vec3 col = <span class="fn">mix</span>(albedo, burnGlowColor * <span class="num">2.5</span>, isEdge);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：敌人死亡化灰（《黑魂》《法环》）、卡牌/装备分解、角色瞬移与复活、正在崩塌的跑酷地板。</li>
+        <li><strong>边界清零小坑</strong>：当 <code>threshold = 0.0</code> 时，噪声图里恰好等于 <code>0.0</code> 的像素可能已经露出火焰边！把进度映射到 <strong><code>[-edgeWidth, 1.0 + edgeWidth]</code></strong>，确保开头 100% 干净完整、结尾 100% 彻底消失！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《地板按噪声图燃烧塌陷的极限跑酷》</h3>
+      <p style="margin:0;">
+        整张竞技场地面共用同一张巨型噪声图：屏幕里所有冒着刺眼橙红灼烧边的区块，都代表“<strong>还有 0.8 秒就会彻底烧穿掉进深渊</strong>”！玩家在不断蔓延缩小的孤岛间极限跳跃求生，视觉与玩法 100% 合一！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-107"><span class="pill green">🎮 含交互沙盒</span><section id="demo-107" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-shader">第十一卷 · Shader 视觉特效与渲染魔法</span>
+      <span class="tag tag-diff">编号 #107 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>107. 屏幕空间扭曲与引力透镜（Shockwave &amp; Gravitational Lensing）</h2>
+    <p class="chapter-lead">
+      《星际拓荒》里黑洞把背后星空拉成弯弧的爱因斯坦环、《空洞骑士》蓄力斩爆开空气的透明震荡波，竟然只需要在后处理阶段<strong>按距离轻轻拉扯一下采样坐标 UV</strong>！<strong>直接点击画布引爆空气冲击波，或切换“🕳️ 黑洞引力透镜”用鼠标拖着黑洞扭曲整片星海！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-107.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">屏幕空间 UV 折射实验室</span>
+        <button id="v107-mode-wave" class="btn active-good">💥 点击引爆震荡波 (Shockwave)</button>
+        <button id="v107-mode-bh" class="btn btn-action">🕳️ 黑洞引力透镜 (拖拽扭曲星空!)</button>
+        <button id="v107-fire" class="btn">⚡ 中心爆一发超级冲击波</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v107-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>冲击波模式：点击画布任意处引爆透明空气震荡波！黑洞模式：移动鼠标带着黑洞漫游星海</strong>——亲眼看背后规整的赛博网格与璀璨星云如何被 UV 偏移公式实时弯折成爱因斯坦环！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🌀 当前折射模式</div>
+            <div id="v107-metric-mode" class="metric-value">冲击波折射</div>
+            <div id="v107-metric-waves" class="metric-sub">活跃波环：1 个</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📐 最大 UV 偏移量</div>
+            <div id="v107-metric-str" class="metric-value">24 px</div>
+            <div id="v107-metric-eq" class="metric-sub">sample(uv + dir·offset)</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 空间折射强度</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>折射扭曲力度 Strength</span><b id="v107-val-str">24 px</b></span>
+            <input id="v107-str" type="range" min="6" max="46" step="2" value="24" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>所有折射特效都是同一行数学：</strong><br>
+            原本像素 <code>(x, y)</code> 该去读原画的 <code>(x, y)</code>；现在让它改去偷读 <strong><code>(x + dx, y + dy)</code></strong>！<br>
+            • 偏移沿圆环向外脉冲 = <strong>爆炸冲击波</strong>；<br>
+            • 偏移按 <code>1 / r</code> 朝圆心拉扯 = <strong>黑洞引力透镜</strong>！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：干画一个白色圆圈 vs 真实折射背景的空气震荡波</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 普通贴图圆环扩散</strong>
+          只是在画面上盖了一张半透明白圈图片，背后的墙壁、敌人和文字纹丝不动，缺乏物理冲击力。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 屏幕空间 UV 偏移折射（Screen-Space Refraction）</strong>
+          震荡波扫过之处，背后的砖墙、网格与星空瞬间被物理放大弯折再回弹——<strong>大脑会立刻把它感知成“极高能量的空气压缩激波”！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：4 行后处理 UV 偏移代码</h3>
+      <ol>
+        <li>计算当前像素到爆炸中心/黑洞的向量 <code>dir = uv - center</code> 和距离 <code>d = length(dir)</code>。</li>
+        <li>只在波环厚度内 <code>abs(d - radius) &lt; band</code> 计算正弦鼓包偏移量 <code>offset</code>。</li>
+        <li>用偏移后的坐标 <code>uv + normalize(dir) * offset</code> 重新采样屏幕画面！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 4 行 GLSL 屏幕空间爆炸冲击波折射！</span>
+vec2 diff = uv - center;
+<span class="kw">float</span> d = <span class="fn">length</span>(diff);
+<span class="kw">float</span> wave = <span class="fn">exp</span>(-<span class="fn">pow</span>((d - radius) / band, <span class="num">2.0</span>)) * strength;
+vec3 col = <span class="fn">texture</span>(screenTex, uv - <span class="fn">normalize</span>(diff) * wave).rgb;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：重击/爆炸冲击波（《空洞骑士》《死亡细胞》）、黑洞引力透镜（《星际拓荒》）、水下/岩浆热浪畸变、隐形刺客折射轮廓。</li>
+        <li><strong>UI 别被一起扭曲！</strong>：一定要在<strong>渲染完游戏世界之后、渲染 HUD 血条文字之前</strong>执行屏幕折射后处理！否则爆炸时连血条和字幕一起扭成麻花，玩家会觉得显卡花屏了！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《完全透明的“空气折射幽灵刺客”》</h3>
+      <p style="margin:0;">
+        Boss 房间里有一名 100% 透明的隐形刺客，不画任何贴图颜色——它唯一的视觉存在就是一个跟着它奔跑的<strong>微弱 UV 水波折射球</strong>！玩家必须瞪大眼睛盯着背景地砖的细微扭曲轨迹预判出刀弹反！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-108"><span class="pill green">🎮 含交互沙盒</span><section id="demo-108" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-shader">第十一卷 · Shader 视觉特效与渲染魔法</span>
+      <span class="tag tag-diff">编号 #108 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>108. 边缘检测与 3D 转像素稳像（Sobel Outline &amp; Subpixel Lock）</h2>
+    <p class="chapter-lead">
+      《死亡细胞》和《短途旅行（A Short Hike）》怎么做到用 3D 模型做丝滑动作，却一键渲染出<strong>法式漫画墨线</strong>或<strong>绝不闪烁的顶级像素画</strong>？<strong>一键切换「🖋️ Sobel 漫画描边」与「👾 3D 转像素」，亲眼看 3×3 卷积核如何自动勾出所有立体棱角！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-108.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">实时 3D 风格化后处理</span>
+        <button id="v108-mode-sobel" class="btn active-good">🖋️ Sobel 卷积漫画墨线</button>
+        <button id="v108-mode-pixel" class="btn btn-action">👾 3D 转像素 + 限色调色板</button>
+        <button id="v108-mode-raw" class="btn">🧊 原始 3D 渲染白模</button>
+        <label class="toggle-chip"><input id="v108-lock" type="checkbox" checked /> 🔒 像素网格对齐稳像</label>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v108-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 旋转的 3D 立方体与晶体在低清画布上实时光栅化：切到 <strong>🖋️ Sobel 墨线</strong> 看 3×3 卷积核自动勾勒外轮廓与内部折棱；切到 <strong>👾 3D 转像素</strong> 再拖动像素颗粒大小，瞬间变身《死亡细胞》复古像素风！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🎨 当前后处理管线</div>
+            <div id="v108-metric-pipe" class="metric-value">Sobel 漫画描边</div>
+            <div id="v108-metric-res" class="metric-sub">虚拟分辨率：180×105</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📐 Sobel 边缘阈值</div>
+            <div id="v108-metric-th" class="metric-value">阈值 0.22</div>
+            <div id="v108-metric-lock" class="metric-sub">网格稳像：已锁定</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 像素颗粒度与墨线灵敏度</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>像素缩放倍数（越大越复古块感）</span><b id="v108-val-px">4×</b></span>
+            <input id="v108-px" type="range" min="2" max="8" step="1" value="4" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>Sobel 墨线检测阈值</span><b id="v108-val-th">0.22</b></span>
+            <input id="v108-th" type="range" min="0.08" max="0.50" step="0.02" value="0.22" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>3D 转像素为什么常出现“边缘爬虫闪烁”？</strong><br>
+            当 3D 相机平滑移动 0.3 个像素时，斜边锯齿会疯狂跳动！把摄像机坐标强制对齐到虚拟像素步长 <code>Math.round(cam / pixelWorldSize) * pixelWorldSize</code>，整屏瞬间稳如手绘像素大师！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：手绘 60 帧像素动画（累到秃头）vs 3D 转像素 + Sobel 描边</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 逐帧手画 8 方向像素动画</strong>
+          主角换一把武器、加一套翻滚动作，美术就要重画几百张像素帧，独立开发者根本耗不起。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 3D 骨骼动画 + 低分辨率渲染 + Sobel 卷积描边</strong>
+          用 3D 骨骼轻松做丝滑 60 帧动作、随时换装备，最后过一遍 <strong>Sobel 边缘检测 + 最近邻放大 + 限色调色板</strong>，一人开发也能拥有《死亡细胞》级像素表现力！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3×3 Sobel 水平/垂直梯度卷积核</h3>
+      <ol>
+        <li>取当前像素周围 3×3 的亮度（或深度/法线）值。</li>
+        <li>用水平核 <code>[-1,0,1; -2,0,2; -1,0,1]</code> 算 <code>Gx</code>，垂直核算 <code>Gy</code>。</li>
+        <li>若梯度模长 <code>Math.hypot(Gx, Gy) &gt; threshold</code>，直接涂黑画上漫画墨线！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Sobel 3x3 边缘检测：算出水平 Gx 与垂直 Gy 梯度</span>
+<span class="kw">const</span> gx = -tl - <span class="num">2</span>*ml - bl + tr + <span class="num">2</span>*mr + br;
+<span class="kw">const</span> gy = -tl - <span class="num">2</span>*tm - tr + bl + <span class="num">2</span>*bm + br;
+<span class="kw">if</span> (Math.<span class="fn">hypot</span>(gx, gy) &gt; threshold) pixel = INK_BLACK;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：3D 转像素独立神作（《死亡细胞》《短途旅行》）、法式漫画风（《无主之地》《Tunic》）、极简白模快速出高辨识度画风。</li>
+        <li><strong>抗锯齿必须关闭！</strong>：做 3D 转像素时，渲染目标必须设为 <strong><code>imageSmoothingEnabled = false</code>（Nearest-Neighbor 最近邻采样）</strong> 并关闭 MSAA，否则边缘发虚糊成低清马赛克，彻底失去利落像素味！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《镜头越近像素越细腻的“分辨率解谜”》</h3>
+      <p style="margin:0;">
+        平时探索世界保持复古 4× 粗像素风；当你掏出“侦探放大镜”聚焦某个机关时，局部镜头内的虚拟分辨率瞬间提升到高清 1× 并切出 Sobel 精细蓝图线稿，让你在细微处发现肉眼看不见的密码刻痕！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-109"><span class="pill green">🎮 含交互沙盒</span><section id="demo-109" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-shader">第十一卷 · Shader 视觉特效与渲染魔法</span>
+      <span class="tag tag-diff">编号 #109 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>109. GPU 实例化与顶点风场草海（GPU Instancing &amp; Vertex Wind）</h2>
+    <p class="chapter-lead">
+      《对马岛之魂》和《塞尔达》那种风吹麦浪、主角走过草叶丝滑向两边分开的治愈系草原，难道 CPU 在给 30 万根草逐一算物理吗？才怪——全靠 <strong>1 次 DrawCall 实例化 + 顶点着色器采样滚动风场噪声 + 脚底排斥弯曲</strong>！<strong>把鼠标划过下面这片 1,200 根动态草原，或点“🐺 放出隐形潜行狼”，看草浪波纹如何暴露猛兽行踪！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-109.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">风场草原互动</span>
+        <button id="v109-gust" class="btn active-good">🌬️ 吹一阵狂风麦浪！</button>
+        <button id="v109-wolf" class="btn btn-action">🐺 放出草海隐形猛兽！</button>
+        <button id="v109-palette" class="btn">🌾 切换季节：盛夏青草</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v109-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>鼠标直接划过草原就能亲手拨开草浪！</strong>注意看远近草叶如何随着滚动的 2D 风场波浪成片伏倒、再按弹性回弹；放出隐形猛兽后，盯紧草海被拨开的移动轨迹！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🌿 实时渲染草叶数</div>
+            <div id="v109-metric-count" class="metric-value">1,120 根</div>
+            <div id="v109-metric-dc" class="metric-sub">GPU 实例化：仅 1 DrawCall</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🌬️ 当前风速 / 阵风</div>
+            <div id="v109-metric-wind" class="metric-value">1.2× 微风</div>
+            <div id="v109-metric-wolf" class="metric-sub">隐形猎手：未激活</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 顶点风场参数</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>风场强度 Wind Strength</span><b id="v109-val-wind">1.2×</b></span>
+            <input id="v109-wind" type="range" min="0.2" max="2.8" step="0.1" value="1.2" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>顶点弯曲的“二次方权重”小秘诀：</strong><br>
+            草叶的根部（<code>uv.y = 0</code>）必须死死扎在土里纹丝不动，草尖（<code>uv.y = 1</code>）摆幅最大——把风力偏移乘以 <strong><code>uv.y * uv.y</code></strong>，直挺挺的三角形瞬间变成优雅柔韧的弧形草叶！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：僵硬纸片贴图草 vs 顶点风场 + 角色踩踏互动草海</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 静态十字纸片草（每丛单独 DrawCall）</strong>
+          风吹不动、人踩穿模，画 5000 丛就把 CPU DrawCall 打满直接掉帧。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 GPU Instancing + 滚动风场噪声 + 交互压弯</strong>
+          CPU 只需把主角/猛兽坐标传成 1 个 <code>uniform vec2 playerPos</code>，显卡并行给 30 万根草同时算风浪和压弯，<strong>氛围感直接封神！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：顶点着色器 5 行风浪 + 脚底排斥</h3>
+      <ol>
+        <li>按草根世界坐标 + 时间采样滚动风场：<code>wind = sin(worldX * 0.02 + worldY * 0.01 - time * 3.0)</code>。</li>
+        <li>算草根到主角的向量 <code>away = grassPos - playerPos</code>，若距离 &lt; 半径就往外推弯。</li>
+        <li>所有水平位移乘以高度平方 <code>h * h</code>，草根稳如泰山、草尖丝滑摇曳！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 顶点着色器：滚动风场波浪 + 主角走过压弯草叶！</span>
+<span class="kw">float</span> wind = <span class="fn">sin</span>(pos.x * <span class="num">0.02</span> - time * <span class="num">3.2</span>) * windStrength;
+vec2  away = pos.xz - playerPos;
+<span class="kw">float</span> push = <span class="fn">smoothstep</span>(radius, <span class="num">0.0</span>, <span class="fn">length</span>(away)) * <span class="num">18.0</span>;
+vertex.x  += (wind + <span class="fn">normalize</span>(away).x * push) * (uv.y * uv.y);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：开放世界草原/麦田（《对马岛之魂》《塞尔达》）、水下海草与珊瑚、治愈系田园模拟、潜行草丛追逐战。</li>
+        <li><strong>草色别涂成荧光纯绿！</strong>：把草根颜色设成与土地相近的<strong>深褐/暗绿（模拟环境光遮蔽 AO）</strong>，草尖渐变到被阳光打亮的暖黄绿，整片草原立刻浑然一体、像电影实拍一样高级！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《只能看草浪波纹追踪的草原狩猎》</h3>
+      <p style="margin:0;">
+        一人高的金色芦苇荡里潜伏着敏捷的幽灵狼，你完全看不见它的身体——只能靠远处风吹草浪中逆风分开的那一道诡异波纹，预判它的扑击方向拉弓盲射！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-110"><span class="pill green">🎮 含交互沙盒</span><section id="demo-110" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-shader">第十一卷 · Shader 视觉特效与渲染魔法</span>
+      <span class="tag tag-diff">编号 #110 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>110. 色彩查找表与色差泛光（LUT / Bloom / Chromatic Aberration）</h2>
+    <p class="chapter-lead">
+      怎么在不重画一张原画的前提下，让同一张普通街景一秒变成<strong>《赛博朋克 2077》霓虹夜</strong>、<strong>《黑客帝国》数字绿</strong>或<strong>复古暖橙胶片</strong>，再给受击瞬间加上痛感拉满的 RGB 色差撕裂？<strong>自由勾选下方三大后处理特效开关，猛点“💥 模拟受重击 RGB 撕裂”，亲眼看后处理管线如何给画面整容！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-110.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">电影级后处理管线</span>
+        <label class="toggle-chip"><input id="v110-bloom" type="checkbox" checked /> ✨ Bloom 霓虹泛光</label>
+        <label class="toggle-chip"><input id="v110-ca" type="checkbox" checked /> 🌈 RGB 色差撕裂</label>
+        <label class="toggle-chip"><input id="v110-vig" type="checkbox" checked /> 🎞️ 电影暗角 + 扫描线</label>
+      </div>
+      <div class="toolbar-group">
+        <button id="v110-lut-cyber" class="btn active-good">🌃 赛博霓虹 LUT</button>
+        <button id="v110-lut-matrix" class="btn">🟩 矩阵数字绿</button>
+        <button id="v110-lut-warm" class="btn">🌅 复古胶片暖橙</button>
+        <button id="v110-lut-raw" class="btn">⬜ 原片无调色</button>
+        <button id="v110-hit" class="btn btn-action">💥 受重击色差撕裂！</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v110-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 试着把 <strong>✨ Bloom + 🌈 色差 + 🌃 LUT</strong> 全部关掉对比“⬜ 原片”——同样一组简陋几何霓虹招牌与街道，套上 3 层后处理瞬间变成电影海报级氛围！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🎞️ 当前 LUT 电影调色</div>
+            <div id="v110-metric-lut" class="metric-value">赛博霓虹</div>
+            <div id="v110-metric-stack" class="metric-sub">已开启：3 / 3 层后处理</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🌈 RGB 通道错位距离</div>
+            <div id="v110-metric-ca" class="metric-value">3.0 px</div>
+            <div id="v110-metric-cost" class="metric-sub">零美术返工 · 全屏实时</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 泛光与色差强度微调</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>Bloom 霓虹泛光亮度</span><b id="v110-val-bloom">1.0×</b></span>
+            <input id="v110-bloom-str" type="range" min="0" max="2.0" step="0.1" value="1.0" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>常驻 RGB 色差偏移 (px)</span><b id="v110-val-ca">3 px</b></span>
+            <input id="v110-ca-str" type="range" min="0" max="12" step="1" value="3" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>LUT（色彩查找表）为什么快到离谱？</strong><br>
+            不管你在 Photoshop / 达芬奇里叠了 20 层复杂曲线和色调分离，最终都能烘焙进一张极小的 <strong>32×32×32 映射表（LUT）</strong>——游戏里每像素只需 <code>O(1)</code> 查表一次，就能 100% 复现大师级电影调色！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：干瘪原始渲染图 vs 电影级后处理三件套</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 裸奔直接输出（No Post-Processing）</strong>
+          发光招牌只是平平无奇的粉红色矩形，暗部灰蒙蒙一片，角色挨重击也缺乏视觉痛感冲击。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Bloom 泛光 + LUT 统一色调 + 动态 RGB 色差</strong>
+          超亮像素溢出梦幻辉光、LUT 一秒把杂乱配色收束进统一电影色域、挨打瞬间 0.15 秒的 RGB 通道撕裂让痛感直冲天灵盖！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3 行代码实现受击 RGB 色差撕裂</h3>
+      <ol>
+        <li><strong>色差（Chromatic Aberration）</strong>：把红通道向左偏 <code>-shift</code> 采样、蓝通道向右偏 <code>+shift</code> 采样，绿通道不动！</li>
+        <li><strong>Bloom 泛光</strong>：提取亮度 &gt; 0.85 的像素做高斯模糊，再用加法（<code>lighter</code>）叠回原图。</li>
+        <li><strong>LUT 调色</strong>：把每个像素的 <code>(r, g, b)</code> 映射到目标调色曲线即可！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 3 行 GLSL 实现《赛博朋克/武士零》受击 RGB 色差撕裂！</span>
+<span class="kw">float</span> r = <span class="fn">texture</span>(screenTex, uv + vec2( shift, <span class="num">0.0</span>)).r;
+<span class="kw">float</span> g = <span class="fn">texture</span>(screenTex, uv).g;
+<span class="kw">float</span> b = <span class="fn">texture</span>(screenTex, uv + vec2(-shift, <span class="num">0.0</span>)).b;
+fragColor = vec4(r, g, b, <span class="num">1.0</span>);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>全品类封神收尾</strong>：几乎所有现代独立神作（《武士零》《迈阿密热线》《Inside》《空洞骑士》）的最后一道点睛之笔。</li>
+        <li><strong>过度 Bloom 与常驻大色差警告</strong>：很多新手把 Bloom 开到整屏雾蒙蒙一片发白、常驻色差开到 8px 让文字全重影！记住：<strong>Bloom 只给真正的高光发光源（阈值 &gt; 0.85），大色差只留在“受击/爆炸/时空跃迁”的 0.15 秒高潮瞬间！</strong></li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《切换 LUT 滤镜即切换平行世界》</h3>
+      <p style="margin:0;">
+        给玩家一副“赛博滤镜眼镜”：按 <code>Tab</code> 一键在<strong>冷蓝现实 LUT</strong> 与<strong>绯红热成像 LUT</strong> 之间丝滑切换——不仅整座城市的电影色调瞬间剧变，原本隐没在冷蓝阴影里的红外激光陷阱和隐秘暗门也随之显形！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-10.html">← 上一卷</a><a href="vol-12.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

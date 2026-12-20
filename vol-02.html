@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第二卷：物理、破坏与极致手感（11–20）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-01.html">← 上一卷</a><a href="vol-03.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第二卷：物理、破坏与极致手感（11–20）</h1><span class="pill green">🎮 含交互沙盒</span><p>核心关键词：<strong>物理直觉</strong>——人类天生爱看东西掉下来、碎掉、烧起来、流过去、弹回来。把这一卷做好，白盒阶段就让人停不下来。</p>
+<div class="anchors"><a href="#algo-11" title="落沙元胞自动机（Falling Sand）">🎮#11</a><a href="#algo-12" title="Verlet 积分（布料 · 绳索 · 软体果冻）">🎮#12</a><a href="#algo-13" title="实时流体模拟（欧拉网格 / SPH 粒子流体）">🎮#13</a><a href="#algo-14" title="Voronoi 泰森多边形实时破碎">🎮#14</a><a href="#algo-15" title="逆向运动学（IK：FABRIK / CCD）">🎮#15</a><a href="#algo-16" title="二阶动力学（Second-Order Dynamics / 弹簧阻尼）">🎮#16</a><a href="#algo-17" title="分离轴定理（SAT）与 GJK / EPA 碰撞算法">🎮#17</a><a href="#algo-18" title="主动布娃娃物理（Active Ragdoll）">🎮#18</a><a href="#algo-19" title="桁架结构应力分析（简易有限元 / 承重传递图）">🎮#19</a><a href="#algo-20" title="热传导与气压扩散方程（Thermal &amp; Gas Diffusion）">🎮#20</a></div><article id="algo-11"><span class="pill green">🎮 含交互沙盒</span><section id="demo-11" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二卷 · 物理、破坏与极致手感</span>
+      <span class="tag tag-diff">编号 #11 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>11. 落沙元胞自动机（Falling Sand）</h2>
+    <p class="chapter-lead">
+      把屏幕当成几万颗各自懂“密度与化学反应”的像素微粒——油自动浮在水面、火把木桥烧成灰烬、强酸一路熔穿地板！<strong>点一下“🧪 炼金爆燃预设”，再丢一颗火星试试！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-11.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">元素画笔</span>
+        <button class="btn active" data-v11-mat="sand">🟨 沙</button>
+        <button class="btn" data-v11-mat="water">🟦 水</button>
+        <button class="btn" data-v11-mat="oil">🟫 油(浮水可燃)</button>
+        <button class="btn" data-v11-mat="wood">🪵 木头</button>
+        <button class="btn" data-v11-mat="fire">🔥 火星</button>
+        <button class="btn" data-v11-mat="acid">🧪 强酸</button>
+        <button class="btn" data-v11-mat="stone">⬜ 石墙</button>
+        <button class="btn" data-v11-mat="erase">🧹 擦除</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v11-preset-alchemy" class="btn active-good">🧪 炼金连环局</button>
+        <button id="v11-clear" class="btn">清空</button>
+        <button id="v11-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v11-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 试试先倒水再倒油看<strong>油自动浮到水面</strong>，点一颗 <strong>🔥 火星</strong> 瞬间整池爆燃冒黑烟，或者滴几滴 <strong>🧪 强酸</strong> 蚀穿木板放洪水！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">实时元素总像素</div>
+            <div id="v11-metric-total" class="metric-value">0</div>
+            <div class="metric-sub">240 × 140 化学网格</div>
+          </div>
+          <div class="metric-box bad">
+            <div class="metric-label">当前火焰 / 烟雾</div>
+            <div id="v11-metric-fire" class="metric-value">0</div>
+            <div class="metric-sub">连环反应活跃度</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 笔刷与元素反应表</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>笔刷半径</span><b id="v11-val-brush">6 px</b></span>
+            <input id="v11-brush" type="range" min="2" max="14" step="1" value="6" />
+          </label>
+          <div style="font-size:12.5px;color:var(--ink-muted);line-height:1.65;">
+            • <strong>密度分层</strong>：沙 &gt; 水 &gt; 油 &gt; 空气 &gt; 火/烟（重物沉底、油浮水面）<br>
+            • <strong>火 + 油 / 木</strong> → 连锁爆燃并冒出上升烟雾<br>
+            • <strong>水 + 火</strong> → 灭火并化成白蒸汽<br>
+            • <strong>强酸 + 木 / 沙 / 石</strong> → 蚀穿溶解，遇水稀释
+          </div>
+        </div>
+
+        <div class="bug-box">
+          <strong>和 #213 的关系：</strong>本节看的是<strong>“元素化学涌现”</strong>的魔力；真做大地图跑 60 帧时，请把本节和 <a href="vol-22.html#algo-213">第 22 卷 #213 休眠岛脏矩形</a> 组合，就能跑出《Noita》级百万像素！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：手写触发器 vs 像素级元素涌现</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统机关脚本（写死交互）</strong>
+          火把碰木门才着火，碰油桶才爆炸；只要策划漏写了一条“油浮在水上被雷劈点燃”，玩家试出来就毫无反应，世界瞬间出戏。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 落沙元胞自动机（材质密度 + 邻格反应表）</strong>
+          每颗像素只认“脚下密度比我轻我就下沉/互换，邻居是我克星我就转化”。短短几十行规则表，就能自然涌现出连制作人自己都没预料到的连环拆迁惨案！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：从底向上扫 + 帧戳防连跳</h3>
+      <ol>
+        <li>用一维 <code>Uint8Array(W * H)</code> 存材质 ID，额外备一张 <code>updated</code> 帧戳数组（防止一颗沙子同一帧瞬移 100 格直接掉穿屏幕！）。</li>
+        <li><strong>下落材质从下往上扫，上升气体（火/烟）从上往下扫</strong>，且每行交替左右扫描方向防向一侧歪斜。</li>
+        <li>按密度比较决定交换，再查 4 邻格触发“燃、蚀、熄”反应。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 核心：下落从下往上扫，帧戳保证每粒沙每帧只动 1 次</span>
+<span class="kw">if</span> (mat === OIL &amp;&amp; <span class="fn">touches</span>(x, y, FIRE)) { grid[idx] = FIRE; <span class="kw">return</span>; }
+<span class="kw">if</span> (density[mat] &gt; density[below]) {
+  <span class="fn">swap</span>(idx, below); <span class="cm">// 沙沉水底、水沉油底自动成立！</span>
+} <span class="kw">else if</span> (mat === WATER || mat === OIL) {
+  <span class="fn">spreadSideways</span>(x, y);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《Noita》像素肉鸽、《Powder Toy》炼金解压玩具、可破坏地形的 2D 挖掘/塔防/拆迁解谜。</li>
+        <li><strong>头号物理暗坑</strong>：所有行固定“从左往右”扫描时，水流会诡异地向右飞奔、向左像龟爬！务必每行交替扫描顺序（奇数行从左到右，偶数行从右到左）。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《3 滴酸的炼金爆破师》</h3>
+      <p style="margin:0;">
+        每关是一座满是木梁、油罐、水池和火盆的精巧像素高塔，系统只给你 <strong>3 滴强酸 + 1 颗火星</strong>。你得算准用酸蚀穿哪块隔板让油顺水流到火盆边，看整座高塔在 5 秒连环化学反应里轰然烧塌！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-12"><span class="pill green">🎮 含交互沙盒</span><section id="demo-12" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二卷 · 物理、破坏与极致手感</span>
+      <span class="tag tag-diff">编号 #12 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>12. Verlet 积分（布料 · 绳索 · 软体果冻）</h2>
+    <p class="chapter-lead">
+      忘掉复杂的牛顿受力与矩阵求逆！只记住每个点的“当前位置和上一帧位置”，每帧反复几轮把拉歪的小棍扯回原长——<strong>30 行代码就能做出丝滑飘动、还能一刀剪破的物理布料与 Q 弹果冻！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-12.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">物理预设</span>
+        <button id="v12-preset-cloth" class="btn active-good">🚩 悬空物理布网</button>
+        <button id="v12-preset-bridge" class="btn">🌉 可剪断吊桥</button>
+        <button id="v12-preset-jelly" class="btn">🍮 Q 弹软体果冻</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="toolbar-label">鼠标工具</span>
+        <button id="v12-tool-drag" class="btn active">✋ 拖拽拉扯</button>
+        <button id="v12-tool-cut" class="btn active-bad">✂️ 剪刀划破</button>
+        <button id="v12-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v12-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 选 <strong>✋ 拖拽</strong> 扯着布料甩动，再切到 <strong>✂️ 剪刀</strong> 直接一刀划穿布网或剪断吊桥两端——超级解压！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">质点 / 约束棍数</div>
+            <div id="v12-metric-counts" class="metric-value">0 / 0</div>
+            <div class="metric-sub">剪断即移除对应约束</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">当前刚度（迭代轮数）</div>
+            <div id="v12-metric-iter" class="metric-value">6 轮</div>
+            <div class="metric-sub">轮数越高布越硬挺</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ Verlet 手感旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>约束迭代次数（1=橡皮筋，12=钢丝网）</span><b id="v12-val-iter">6 轮</b></span>
+            <input id="v12-iter" type="range" min="1" max="14" step="1" value="6" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>阵风风力 Wind</span><b id="v12-val-wind">0.18</b></span>
+            <input id="v12-wind" type="range" min="0" max="0.8" step="0.02" value="0.18" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v12-opt-tear" checked />
+            <span><strong>启用“超限自动撕裂”</strong>（用力拽得太猛，纤维会真的崩断！）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试把“约束迭代次数”拖到 <code>1</code> 再拖到 <code>12</code>：</strong><code>1</code> 轮时布料松垮得像融化的芝士，拉到 <code>10+</code> 瞬间挺括如帆布——这就是 Verlet 约束求解最直观的手感秘密！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：欧拉弹簧力 vs Verlet 位置约束，为何游戏圈都爱 Verlet？</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统弹簧受力积分（F = kx）</strong>
+          弹簧系数稍微调大一点点，数值误差立刻滚雪球导致整张布料“砰”一声爆炸飞出宇宙，极难稳定。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Verlet 位置约束（Position-Based）</strong>
+          不存速度变量，用 <code>当前位置 - 上帧位置</code> 隐式表达惯性；拉长了就直接把两端点各往中间拉回一半误差——<strong>极其稳定、永不爆炸、且一剪即断！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：两段极简循环（移动 + 扯棍子）</h3>
+      <ol>
+        <li><strong>质点惯性步</strong>：<code>vx = (x - oldX) * damping</code>，保存 <code>oldX = x</code>，再更新 <code>x += vx + wind</code>、<code>y += vy + gravity</code>。</li>
+        <li><strong>松弛迭代 <code>K</code> 轮</strong>：遍历每根定长棍 <code>(A, B, restLen)</code>，算出当前距离偏差 <code>diff</code>，把 A 和 B 各往对方挪一半。</li>
+        <li>若 <code>dist &gt; restLen * 3.2</code>，直接把这根棍标记撕裂删除！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 1. 隐式速度更新</span>
+<span class="kw">const</span> vx = (p.x - p.ox) * <span class="num">0.99</span>, vy = (p.y - p.oy) * <span class="num">0.99</span>;
+p.ox = p.x; p.oy = p.y;
+p.x += vx + wind; p.y += vy + gravity;
+<span class="cm">// 2. 迭代 K 轮把拉歪的棍子扯回原长</span>
+<span class="kw">const</span> d = <span class="fn">hypot</span>(b.x - a.x, b.y - a.y);
+<span class="kw">const</span> offset = (restLen - d) / d * <span class="num">0.5</span>;
+a.x -= (b.x - a.x) * offset; b.x += (b.x - a.x) * offset;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《割绳子》物理绳索、《风之旅人》飘逸围巾、《粘粘世界》弹性架桥、蜘蛛侠荡秋千、2D 软体果冻怪。</li>
+        <li><strong>常见暗坑</strong>：做<strong>软体果冻块</strong>时，光连四条边会直接压扁塌成纸片！一定要给每个方格加上<strong>交叉对角线支撑棍（X 形）</strong>，或者加一条“内部气压面积维持”约束，才会 Q 弹回弹！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《悬空布网剪刀大乱斗》</h3>
+      <p style="margin:0;">
+        4 名玩家站在一张巨大的悬空弹性布网上互殴！你挥舞的不是剑而是一把大剪刀——一边躲避对手拉扯布网制造的起伏波浪，一边绕到他脚底把布面剪出一个大洞，看着他连同半块碎布一起惨叫掉进深渊！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-13"><span class="pill green">🎮 含交互沙盒</span><section id="demo-13" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二卷 · 物理、破坏与极致手感</span>
+      <span class="tag tag-diff">编号 #13 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>13. 实时流体模拟（SPH 粒子流体）</h2>
+    <p class="chapter-lead">
+      同样是几百颗蓝色圆点，为什么普通小球堆在一起像一堆弹珠，加上 <strong>SPH 密度压强与粘性</strong> 就瞬间变成会蓄水、拍浪、决堤冲刷的真实液体？<strong>点一下“💥 炸开水坝”感受泄洪冲击波！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-13.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">流体对比模式</span>
+        <button id="v13-mode-nopress" class="btn">🔴 关掉压强（无压散珠）</button>
+        <button id="v13-mode-water" class="btn active-good">💧 真实清水（SPH）</button>
+        <button id="v13-mode-honey" class="btn">🍯 粘稠岩浆/蜂蜜</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v13-dam-break" class="btn btn-action">💥 炸开大坝泄洪！</button>
+        <button id="v13-reset" class="btn">🔄 重新蓄满大坝</button>
+        <button id="v13-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v13-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 在水池里<strong>按住鼠标快速搅动</strong>掀起浪花！粒子颜色从深蓝→浅青→亮白代表<strong>局部水压与流速</strong>！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">流体粒子数</div>
+            <div id="v13-metric-count" class="metric-value">280</div>
+            <div class="metric-sub">空间网格加速邻域</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">最大局部水压</div>
+            <div id="v13-metric-press" class="metric-value">0.0</div>
+            <div class="metric-sub">底部水压最高呈亮青</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ SPH 液体手感旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>抗压缩刚度 Stiffness（水压弹力）</span><b id="v13-val-stiff">1.8</b></span>
+            <input id="v13-stiff" type="range" min="0" max="4.0" step="0.1" value="1.8" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>粘滞度 Viscosity（水 → 蜂蜜）</span><b id="v13-val-visc">0.12</b></span>
+            <input id="v13-visc" type="range" min="0" max="0.65" step="0.02" value="0.12" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>重力方向倾斜（晃动水杯！）</span><b id="v13-val-tilt">0°</b></span>
+            <input id="v13-tilt" type="range" min="-60" max="60" step="2" value="0" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v13-opt-blob" checked />
+            <span><strong>启用液态融合外观</strong>（视觉上把离散水珠连成丝滑液体）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试把“重力倾斜”左右来回猛拖：</strong>就像手里真的端着一杯会拍岸起浪的水！切回“🔴 关掉压强”，所有水珠瞬间叠塌成薄薄一层死线，立刻懂 SPH 压强的核心作用！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：落沙像素水 vs SPH 连续流体，什么时候选谁？</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🟨 落沙像素水（#11）</strong>
+          没有真实动量和压强，很难做出“高压水柱喷射”“巨浪拍岸翻涌”或“晃动酒杯起波纹”，但极适合超大规模静态像素地图。
+        </div>
+        <div class="ba-box after">
+          <strong>💧 SPH 光滑粒子流体（本节）</strong>
+          每颗水珠根据周围邻珠有多挤算出局部<strong>密度与压强</strong>，高压区狠狠把水推向低压区——自带真实的水压、飞溅浪花与粘稠拉丝手感！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：两遍邻域遍历（先算密度 → 再推压强）</h3>
+      <ol>
+        <li>把粒子塞进单元格大小为核半径 <code>h</code> 的<strong>空间哈希网格</strong>（避免 <code>O(N²)</code> 卡爆）。</li>
+        <li><strong>Pass 1（求密度）</strong>：每个粒子累加半径 <code>h</code> 内邻居的平滑核权重，算出局部密度 <code>ρ</code> 与压强 <code>P = k·(ρ - ρ₀)</code>。</li>
+        <li><strong>Pass 2（施力）</strong>：相邻两粒子按平均压强互相推开（排斥），并按速度差施加粘滞阻力（平滑一致）。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Pass 1: 统计周围有多挤 → 算出局部压强</span>
+p.density = <span class="fn">sumKernel</span>(neighbors, h);
+p.pressure = stiffness * (p.density - restDensity);
+<span class="cm">// Pass 2: 高压往低压推 + 粘性抹平速度差</span>
+force += dir * (p.pressure + nb.pressure) * <span class="fn">gradKernel</span>(dist, h);
+force += (nb.vel - p.vel) * viscosity * <span class="fn">laplacianKernel</span>(dist, h);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《鳄鱼小顽皮爱洗澡》导水、《海狸浮生记》蓄水泄洪、2D 调酒/炼金瓶晃动特效、高压水枪洗车/消防冲刷。</li>
+        <li><strong>数值稳定暗坑</strong>：刚度 <code>stiffness</code> 太高 + 时间步长 <code>dt</code> 太大时，粒子会剧烈反弹爆炸！务必把每帧拆成 <strong>2–3 个子步（Sub-stepping）</strong>，并给粒子加最大速度夹紧。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《炸坝泄洪塔防》</h3>
+      <p style="margin:0;">
+        你不造箭塔，只在上游修水坝蓄水、挖导流渠！看着大军慢悠悠走入干涸峡谷，你算准时机一发雷管炸穿主坝——上千颗高压 SPH 洪水化作白色巨浪顺着山谷咆哮冲下，把敌方攻城车连人带马全冲进深渊！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-14"><span class="pill green">🎮 含交互沙盒</span><section id="demo-14" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二卷 · 物理、破坏与极致手感</span>
+      <span class="tag tag-diff">编号 #14 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>14. Voronoi 泰森多边形实时破碎</h2>
+    <p class="chapter-lead">
+      告别千篇一律的“预制碎裂动画”！<strong>用鼠标在下面的玻璃/石板上随便哪一点猛砸一锤</strong>——算法在撞击点附近高密撒点，瞬间切出独一无二的真实裂纹与飞溅碎块！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-14.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">材质切换</span>
+        <button class="btn active" data-v14-mat="glass">💎 钢化玻璃（蛛网密碎）</button>
+        <button class="btn" data-v14-mat="stone">🪨 坚硬花岗岩（大块崩裂）</button>
+        <button class="btn" data-v14-mat="ice">❄️ 脆冰雕（清透飞溅）</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v14-slowmo" class="btn">🐢 0.25× 慢动作赏碎</button>
+        <button id="v14-reset" class="btn active-good">🔄 复原整块板材</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v14-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>点击板材任意位置挥锤砸碎！</strong>击中哪里，哪里就最碎、越往边缘碎片越大块——你还可以对飞落在地上的大碎块进行<strong>二次补刀再砸碎！</strong></span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">当前碎片总块数</div>
+            <div id="v14-metric-shards" class="metric-value">1</div>
+            <div class="metric-sub">全凸多边形实时切割</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">上次切割耗时</div>
+            <div id="v14-metric-ms" class="metric-value">0.0 ms</div>
+            <div class="metric-sub">半平面裁剪极速完成</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 破碎形态旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>单次破碎种子数（碎片精细度）</span><b id="v14-val-seeds">24 块</b></span>
+            <input id="v14-seeds" type="range" min="8" max="48" step="2" value="24" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>爆破冲力强度</span><b id="v14-val-force">1.0×</b></span>
+            <input id="v14-force" type="range" min="0.2" max="2.5" step="0.1" value="1.0" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v14-opt-seeds" />
+            <span><strong>透视 Voronoi 种子点与质心</strong>（直观理解“每块碎片都是离它自己种子最近的区域”）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>几何真相：</strong>为什么砸点越近碎片越细？因为我们在撞击点附近用<strong>极坐标平方分布</strong>撒种子点（越靠近砸点种子越密集），自然长出以锤心放射的真实玻璃裂纹！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：预制破碎动画 vs 实时 Voronoi 半平面切割</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统美术预切模型</strong>
+          无论子弹打在玻璃左上角还是右下角，永远从正中间按一模一样的裂纹崩开，连砸两次就彻底穿帮。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Voronoi 实时多边形切割</strong>
+          打击点一落，0.5 毫秒内以该点为中心撒种子、用<strong>中垂线半平面</strong>把原凸多边形精确切碎成几十块独立刚体，而且每个大碎块本身又是凸多边形，还能继续二次劈碎！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：半平面裁剪法（比 Fortune 算法简单 10 倍！）</h3>
+      <ol>
+        <li>在撞击点 <code>(hx, hy)</code> 周围撒 <code>N</code> 个种子点（近密远疏）。</li>
+        <li>对每个种子点 <code>S_i</code>，先拿原始完整多边形当它的初始区域。</li>
+        <li>遍历其他种子 <code>S_j</code>，用 <code>S_i</code> 与 <code>S_j</code> 的<strong>垂直平分线</strong>（Sutherland-Hodgman 裁剪）切掉靠近 <code>S_j</code> 的那一半——剩下的凸多边形就是第 <code>i</code> 块精准碎片！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 对每个种子 S_i，用与其他种子的中垂线反复裁切原多边形</span>
+<span class="kw">for</span> (si <span class="kw">of</span> seeds) {
+  <span class="kw">let</span> poly = originalPoly.<span class="fn">slice</span>();
+  <span class="kw">for</span> (sj <span class="kw">of</span> seeds) {
+    <span class="kw">if</span> (si === sj) <span class="kw">continue</span>;
+    poly = <span class="fn">clipByBisector</span>(poly, si, sj); <span class="cm">// 保留更靠近 si 的半平面</span>
+  }
+  shards.<span class="fn">push</span>(<span class="fn">makeRigidShard</span>(poly, hitPoint));
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：2D/3D 可破坏玻璃、冰块、石墙、盾牌爆裂、一刀劈碎 Boss 装甲（《合金装备崛起》《拆迁》手感）。</li>
+        <li><strong>性能避坑</strong>：如果一次切出 100 块且每块互相刚体碰撞会卡顿——实战里只让最大的 15 块参与物理碰撞，极小的碎渣直接改成<strong>纯装饰粒子</strong>，飞溅 2 秒后淡出回收！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《定向爆破雕塑家》</h3>
+      <p style="margin:0;">
+        悬崖对面有个奇怪形状的机关凹槽，手边只有一整块巨型方石和 3 发微爆雷管。你精准选择埋雷位置，靠 Voronoi 破碎震出一块恰好呈 L 形或楔形的岩石碎块，把它推下山坡严丝合缝卡进凹槽通关！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-15"><span class="pill green">🎮 含交互沙盒</span><section id="demo-15" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二卷 · 物理、破坏与极致手感</span>
+      <span class="tag tag-diff">编号 #15 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>15. 逆向运动学（IK：FABRIK）</h2>
+    <p class="chapter-lead">
+      告别手绘几百帧走路动画！先定好“手/脚尖该抓在哪里”，让 <strong>FABRIK 算法</strong>从末端拉回底座、再从底座拉回末端迭代 3 轮，整条触手或机械蜘蛛腿就会丝滑自然地弯出生物感！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-15.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">生物形态切换</span>
+        <button id="v15-mode-arm" class="btn active-good">🦾 单臂触手追踪</button>
+        <button id="v15-mode-spider" class="btn">🕷️ 四足机械虫爬行</button>
+      </div>
+      <div class="toolbar-group">
+        <label class="toggle-row" style="font-size:12.5px;align-items:center;">
+          <input type="checkbox" id="v15-opt-debug" checked />
+          <span>透视关节与落脚目标点</span>
+        </label>
+        <button id="v15-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v15-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>在画布里移动鼠标！</strong>单臂模式下触手实时追随你的指尖；切到 <strong>🕷️ 四足机械虫</strong>，拖着虫身走，看 4 条腿如何自动迈步踩地、跨越高低起伏的岩石地形！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">末端追踪误差</div>
+            <div id="v15-metric-err" class="metric-value">0.0 px</div>
+            <div class="metric-sub">够得着时误差趋近 0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">总臂长 / 关节数</div>
+            <div id="v15-metric-len" class="metric-value">280 px</div>
+            <div class="metric-sub">超出臂长自动绷直</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ FABRIK 解算旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>骨骼节数（单臂模式）</span><b id="v15-val-segs">6 节</b></span>
+            <input id="v15-segs" type="range" min="2" max="14" step="1" value="6" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>每帧迭代次数（1 次 vs 5 次精度对比）</span><b id="v15-val-iter">4 轮</b></span>
+            <input id="v15-iter" type="range" min="1" max="10" step="1" value="4" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v15-opt-pole" checked />
+            <span><strong>启用“膝盖弯曲偏好（Pole）”</strong>（防止蜘蛛腿反关节像折断一样往里弯！）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试在 🕷️ 四足机械虫模式下取消“膝盖弯曲偏好”：</strong>你会看到虫子的腿偶尔会像反折的雨伞一样怪异内弯——这就是做双足/四足 IK 必加 <strong>Pole Target（膝盖朝向约束）</strong> 的原因！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：正向手绘动画（FK）vs 逆向运动学（IK）</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统手绘/关键帧动画（FK）</strong>
+          角色走上楼梯或斜坡时，一只脚悬在半空、另一只脚插进石头里；画一只 8 条腿的蜘蛛爬墙动画，美术能画到怀疑人生。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 FABRIK 逆向运动学（IK）</strong>
+          不用算三角函数！先用射线找到地面落脚点，再用“<strong>从尖往根拽一遍 + 从根往尖拽一遍</strong>”的两趟纯向量操作，3 轮收敛、脚脚严丝合缝踩在石头上！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：FABRIK 两趟拉扯（全程零 <code>atan2</code>！）</h3>
+      <ol>
+        <li><strong>前向（末端→根部）</strong>：直接把末端关节 <code>p[N]</code> 钉在目标点，然后从 <code>N-1</code> 倒推回 <code>0</code>，每个关节沿连线拉到距前一点 <code>segLen</code> 处。</li>
+        <li><strong>后向（根部→末端）</strong>：把被拽离原位的根部 <code>p[0]</code> 钉回肩膀/身体，再从 <code>1</code> 顺推回 <code>N</code> 恢复每节长度。</li>
+        <li>重复 3–5 轮，误差就已经小于 0.5 像素！</li>
+      </ol>
+      <pre class="code-block"><span class="kw">for</span> (iter = <span class="num">0</span>; iter &lt; <span class="num">4</span>; iter++) {
+  <span class="cm">// 1. Forward：把指尖钉在目标，往肩膀倒拉</span>
+  pts[N] = target;
+  <span class="kw">for</span> (i = N - <span class="num">1</span>; i &gt;= <span class="num">0</span>; i--) pts[i] = <span class="fn">pullToDist</span>(pts[i], pts[i+<span class="num">1</span>], len[i]);
+  <span class="cm">// 2. Backward：把肩膀钉回原位，往指尖顺拉</span>
+  pts[<span class="num">0</span>] = anchor;
+  <span class="kw">for</span> (i = <span class="num">1</span>; i &lt;= N; i++) pts[i] = <span class="fn">pullToDist</span>(pts[i], pts[i-<span class="num">1</span>], len[i-<span class="num">1</span>]);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《雨世界》《红怪》程序化触手与生物爬行、3D 角色上楼梯脚步贴地、机械臂抓物、多足 Boss 战。</li>
+        <li><strong>迈步节奏技巧</strong>：做四足/六足虫子时，<strong>别让所有脚同时抬起来</strong>（会像漂浮！）；只有当脚尖离理想落脚点超过阈值且<strong>对角邻腿正稳稳踩在地上</strong>时，才用抛物线弧度平滑迈出下一步！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《断肢拼装机械虫》肉鸽动作</h3>
+      <p style="margin:0;">
+        你的机械蜘蛛每被打断一条腿，不需要换动画——IK 算法立刻让你靠剩下的 3 条腿一瘸一拐挣扎爬行！更爽的是，你可以把击败 Boss 掉落的巨型电锯臂、弹簧蛙腿直接焊在空槽上，IK 实时算出奇葩又霸气的全新步态！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-16"><span class="pill green">🎮 含交互沙盒</span><section id="demo-16" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二卷 · 物理、破坏与极致手感</span>
+      <span class="tag tag-diff">编号 #16 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>16. 二阶动力学（Second-Order Dynamics / 弹簧阻尼）</h2>
+    <p class="chapter-lead">
+      顶级独立游戏的“手感味精”！同样是让一个方块追随你的鼠标，只需 <strong>f（频率）、ζ（阻尼）、r（预冲）</strong> 三个旋钮，瞬间从僵硬的塑料方块变成《蔚蓝》级 Q 弹丝滑的大厂动效！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-16.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">4 大经典手感预设</span>
+        <button id="v16-preset-snappy" class="btn active-good">⚡ 蔚蓝 Q 弹回弹</button>
+        <button id="v16-preset-heavy" class="btn">🏋️ 厚重机械精准</button>
+        <button id="v16-preset-antic" class="btn">🥊 卡通蓄力预冲（r&lt;0）</button>
+        <button id="v16-preset-jelly" class="btn">🍮 疯狂果冻抖动</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v16-pulse" class="btn btn-action">🎯 触发一次阶跃跳变</button>
+        <button id="v16-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v16-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 在上半区<strong>点击或甩动鼠标</strong>：对比 <strong>🔴 传统 Lerp（发闷僵硬）</strong> 与 <strong>🟢 二阶动力学（自带挤压拉伸与回弹）</strong>；下半区同步画出实时响应波形！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">当前状态描述</div>
+            <div id="v16-metric-feel" class="metric-value" style="font-size:16px;">欠阻尼 Q 弹</div>
+            <div class="metric-sub">ζ &lt; 1 产生弹性过冲</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">实时速度模长</div>
+            <div id="v16-metric-vel" class="metric-value">0 px/s</div>
+            <div class="metric-sub">自动驱动挤压拉伸！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 三个神仙旋钮（f · ζ · r）</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>频率 f（反应快慢：越大越迅猛）</span><b id="v16-val-f">2.6 Hz</b></span>
+            <input id="v16-f" type="range" min="0.5" max="6.0" step="0.1" value="2.6" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>阻尼 ζ（0.2=果冻狂晃 · 1.0=稳停不弹）</span><b id="v16-val-z">0.42</b></span>
+            <input id="v16-z" type="range" min="0.08" max="2.0" step="0.02" value="0.42" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>初始响应 r（负值=先往后蓄力再猛冲！）</span><b id="v16-val-r">1.2</b></span>
+            <input id="v16-r" type="range" min="-2.5" max="3.0" step="0.1" value="1.2" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v16-opt-squash" checked />
+            <span><strong>按实时速度自动叠加“挤压拉伸”形变</strong></span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>一定要试试“🥊 卡通蓄力预冲（r &lt; 0）”：</strong>点一下阶跃跳变，方块会像迪士尼动画角色一样先<strong>微微往反方向下蹲蓄力</strong>，再“嗖”地弹射过去——全靠一个 <code>r = -1.8</code> 自动算出来，一行动画没画！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：普通 `Lerp(a, b, 0.1)` vs 二阶动力学</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统 Lerp（一阶指数衰减）</strong>
+          起手瞬间最大速度、结尾慢吞吞拖尾，而且没有惯性——目标突然折返时生硬掉头，看着永远像贴图在冰面上滑行。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 二阶动力学（带惯性的弹簧系统）</strong>
+          拥有真实速度和加速度！既能做“Q 弹过冲”，又能靠 <code>r &lt; 0</code> 自动长出“预备蓄力”，还能拿速度直接驱动角色缩放挤压——<strong>全游戏 UI、镜头、武器、头发通用！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：直接抄进项目的 8 行万能类</h3>
+      <ol>
+        <li>由人性化参数 <code>(f, z, r)</code> 提前算出三个常量 <code>k1, k2, k3</code>。</li>
+        <li>每帧喂入新目标值 <code>x</code>（和目标速度 <code>xd</code>），更新当前值 <code>y</code> 与速度 <code>yd</code>。</li>
+        <li><strong>稳定性护盾</strong>：把 <code>k2</code> 夹紧到 <code>max(k2, dt*dt/2 + dt*k1/2, dt*k1)</code>，彻底杜绝掉帧时弹簧爆炸！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 初始化常量（只需在改参数时算一次）</span>
+k1 = z / (PI * f); k2 = <span class="num">1</span> / ((<span class="num">2</span> * PI * f) ** <span class="num">2</span>); k3 = r * z / (<span class="num">2</span> * PI * f);
+<span class="cm">// 每帧更新（夹紧 k2 保稳不炸）</span>
+<span class="kw">const</span> k2s = Math.<span class="fn">max</span>(k2, dt*dt/<span class="num">2</span> + dt*k1/<span class="num">2</span>, dt*k1);
+y  += dt * yd;
+yd += dt * (x + k3 * xd - y - k1 * yd) / k2s;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>全游戏万金油</strong>：UI 弹窗缩放、跟随镜头、FPS 枪械后坐力与晃动、角色落地挤压、尾巴/耳环/披风摆动、血条扣血缓动。</li>
+        <li><strong>唯一暗坑</strong>：高频率（如 <code>f &gt; 6</code>）遇到网页切后台回来 <code>dt = 0.5s</code> 时容易震荡爆炸——务必把每帧 <code>dt</code> 限制在 <code>Math.min(dt, 0.05)</code> 并加上面的 <code>k2s</code> 夹紧！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《全员果冻化》打击感放大器</h3>
+      <p style="margin:0;">
+        即使你的小游戏美术全是纯色圆角矩形，只要给<strong>按钮点击、金币飞入、血条受击、主角起跳落地缩放、相机追随</strong>全部套上这 8 行二阶动力学，白盒阶段的手感就能瞬间秒杀 90% 的同类作品！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-17"><span class="pill green">🎮 含交互沙盒</span><section id="demo-17" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二卷 · 物理、破坏与极致手感</span>
+      <span class="tag tag-diff">编号 #17 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>17. 分离轴定理（SAT）与最小穿透向量</h2>
+    <p class="chapter-lead">
+      怎么判断任意两个歪七扭八的旋转多边形到底撞没撞上？<strong>拖着下面的蓝色多边形靠近橙色多边形</strong>——屏幕会像手电筒一样把两道影子投到法线轴上，一眼看懂“找到缝隙 = 绝没撞上”！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-17.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">多边形形状</span>
+        <button id="v17-shape-tri" class="btn">🔺 三角 × 五边</button>
+        <button id="v17-shape-box" class="btn active-good">📦 旋转矩形 × 六边</button>
+        <button id="v17-shape-arrow" class="btn">💎 菱形 × 梯形</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v17-push-out" class="btn btn-action">💥 沿 MTV 一键精准弹开！</button>
+        <label class="toggle-row" style="font-size:12.5px;align-items:center;">
+          <input type="checkbox" id="v17-opt-auto" />
+          <span>开启实时防穿透推开</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v17-canvas" class="demo-canvas" width="720" height="420" style="cursor:grab;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>鼠标拖曳任意多边形移动</strong>，下方滑块旋转角度！没撞时亮出<strong>绿色分离轴与缝隙</strong>，撞上时亮出<strong>红色 MTV 最小推开箭头</strong>！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v17-box-hit" class="metric-box good">
+            <div class="metric-label">碰撞检测状态</div>
+            <div id="v17-metric-hit" class="metric-value" style="font-size:17px;">未碰撞</div>
+            <div id="v17-metric-sub" class="metric-sub">已找到绿色分离轴！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">最小穿透深度 MTV</div>
+            <div id="v17-metric-mtv" class="metric-value">0.0 px</div>
+            <div class="metric-sub">往该方向推即可完美分离</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 旋转角度与手电筒透视</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>蓝色多边形旋转角</span><b id="v17-val-rotA">18°</b></span>
+            <input id="v17-rotA" type="range" min="0" max="360" step="1" value="18" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>橙色多边形旋转角</span><b id="v17-val-rotB">0°</b></span>
+            <input id="v17-rotB" type="range" min="0" max="360" step="1" value="0" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v17-opt-proj" checked />
+            <span><strong>显示“手电筒投影轴”与红蓝影子区间</strong></span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>几何直觉一句话记住：</strong>如果存在<strong>哪怕 1 条</strong>垂直于某条边的轴，让两个多边形的投影影子之间有空隙，它们就 100% 没撞；如果<strong>所有</strong>候选轴的影子都重叠，就一定撞了，且重叠最窄的那条轴就是最佳弹开方向（MTV）！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：粗糙外接框（AABB）vs 分离轴（SAT）</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 普通 AABB 矩形包围盒</strong>
+          一把斜着挥出的 45° 细长巨剑，外接框大得离谱——敌人明明离剑身还有半米空气就莫名掉血，动作游戏手感瞬间稀碎。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 SAT 凸多边形碰撞 + MTV</strong>
+          无论怎么旋转都严丝合缝贴合边缘，不仅告诉你“撞没撞”，还顺手送你<strong>最小穿透向量（MTV）</strong>——直接沿着它把角色推出墙体，零卡墙、零鬼畜！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：只测两个多边形所有边的法线</h3>
+      <ol>
+        <li>收集多边形 A 和 B 每条边的单位法向量，作为候选投影轴列表。</li>
+        <li>对每条轴，把 A、B 的所有顶点点乘到该轴上，得到两个区间 <code>[minA, maxA]</code> 和 <code>[minB, maxB]</code>。</li>
+        <li>只要发现 <code>maxA &lt; minB || maxB &lt; minA</code>，<strong>立刻提前返回“未碰撞”</strong>；全部重叠则记录最小重叠深度作为 MTV！</li>
+      </ol>
+      <pre class="code-block"><span class="kw">for</span> (axis <span class="kw">of</span> <span class="fn">getEdgeNormals</span>(polyA).<span class="fn">concat</span>(<span class="fn">getEdgeNormals</span>(polyB))) {
+  <span class="kw">const</span> [minA, maxA] = <span class="fn">project</span>(polyA, axis);
+  <span class="kw">const</span> [minB, maxB] = <span class="fn">project</span>(polyB, axis);
+  <span class="kw">const</span> overlap = Math.<span class="fn">min</span>(maxA, maxB) - Math.<span class="fn">max</span>(minA, minB);
+  <span class="kw">if</span> (overlap &lt;= <span class="num">0</span>) <span class="kw">return null</span>; <span class="cm">// 找到分离缝隙！</span>
+  <span class="kw">if</span> (overlap &lt; minOverlap) { minOverlap = overlap; mtvAxis = axis; }
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：2D 斜坡平台跳跃、俯视角斜放载具与墙体碰撞、精准旋转武器判定框、自研轻量 2D 物理引擎。</li>
+        <li><strong>绝对红线——只支持“凸多边形”！</strong>如果你拿一个 L 形或月牙形<strong>凹多边形</strong>直接跑 SAT，凹陷处会被当成实心误判碰撞！遇到凹形状必须先拆成 2–3 个凸多边形组合，或者用广义的 3D/2D <strong>GJK + EPA</strong>。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《失重异形俄罗斯方块塔》</h3>
+      <p style="margin:0;">
+        把传统方格俄罗斯方块解放到自由旋转的物理世界！每块奇形怪状的多边形下落时，用 SAT + MTV 算出丝滑严密的棱角卡合与微小滑动，玩家甚至能用三角形楔块从侧面硬挤撬起一整座摇晃高塔！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-18"><span class="pill green">🎮 含交互沙盒</span><section id="demo-18" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二卷 · 物理、破坏与极致手感</span>
+      <span class="tag tag-diff">编号 #18 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>18. 主动布娃娃物理（Active Ragdoll）</h2>
+    <p class="chapter-lead">
+      《人类一败涂地》和《猛兽派对》让人笑到肚子痛的核心秘密：普通布娃娃一松手像死鱼瘫软；<strong>主动布娃娃给关节装上“拼命想站直的弹簧电机”</strong>——揪起它的头甩一下，或发射炮弹撞它，看它踉跄挣扎！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-18.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">物理状态对比</span>
+        <button id="v18-mode-dead" class="btn">🔴 普通死鱼布娃娃（Before）</button>
+        <button id="v18-mode-active" class="btn active-good">🟢 主动平衡布娃娃（After）</button>
+        <button id="v18-mode-drunk" class="btn">🍺 醉汉模式（弱电机+晃步）</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v18-throw-ball" class="btn btn-action">🥎 发射撞击炮弹！</button>
+        <button id="v18-reset" class="btn">🔄 重新站好</button>
+        <button id="v18-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v18-canvas" class="demo-canvas" width="720" height="420" style="cursor:grab;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>用鼠标揪住小人的脑袋或手脚往空中甩！</strong>或者猛点 <strong>🥎 发射撞击炮弹</strong>——对比“死鱼瘫倒”和“一边挥手保持平衡一边努力爬起来”的喜剧反差！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v18-box-bal" class="metric-box good">
+            <div class="metric-label">躯干平衡状态</div>
+            <div id="v18-metric-bal" class="metric-value" style="font-size:17px;">稳稳站立</div>
+            <div id="v18-metric-tilt" class="metric-sub">倾角：0°</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">肌肉电机出力</div>
+            <div id="v18-metric-power" class="metric-value">100%</div>
+            <div class="metric-sub">模拟关节 PD 弹簧力</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 肌肉电机与喜剧手感旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>直立肌肉劲道（0=瘫痪，1=稳健）</span><b id="v18-val-muscle">0.75</b></span>
+            <input id="v18-muscle" type="range" min="0" max="1.4" step="0.05" value="0.75" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>走路迈步摇摆频率</span><b id="v18-val-walk">1.0×</b></span>
+            <input id="v18-walk" type="range" min="0" max="2.5" step="0.1" value="1.0" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v18-opt-walk" checked />
+            <span><strong>开启“不服输自动踏步”</strong>（被推歪时双脚拼命往前跨步试图找回重心）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>笑点来源公式：</strong>主动布娃娃的喜剧精髓在于<strong>“有意图，但力气不够大”</strong>！电机设太强会变成死板木偶，设成 <code>0.5–0.8</code> 之间刚好“努力想站稳却频频翻车”，每一帧都是天然表情包！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：普通布娃娃 vs 主动布娃娃</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 普通布娃娃（Passive Ragdoll）</strong>
+          只有重力与骨骼长度限制，只在角色“阵亡倒地”那一刻用一下，倒下去就是一滩彻底失去灵魂的烂泥。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 主动布娃娃（Active Ragdoll = 物理骨架 + 目标姿态 PD 电机）</strong>
+          骨架永远在物理世界里受真实重力与推搡，但每根骨头同时装了一台<strong>扭矩封顶的弹簧电机</strong>拼命往目标动画姿态拧——于是诞生了“拼命挣扎、扯衣摔跤”的顶级派对爆款！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：给每根骨骼加一台 PD 扭矩控制器</h3>
+      <ol>
+        <li>用物理约束搭出头、胸、胯、双臂、双腿骨架（Verlet 质点或刚体铰链均可）。</li>
+        <li>给每个关节/躯干设定一个“想要保持的目标角度”（例如躯干竖直向上，双腿按正弦周期交替前后摆动）。</li>
+        <li>每帧计算角度偏差 <code>err = targetAngle - curAngle</code>，用 <strong>PD 弹簧阻尼</strong>施加纠正力，并<strong>限制最大力矩上限</strong>（这样挨重击时还是会被真实撞飞！）。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 核心：给每根物理骨骼施加“限幅 PD 弹簧电机”</span>
+<span class="kw">const</span> err = <span class="fn">wrapAngle</span>(bone.targetAngle - bone.angle);
+<span class="kw">const</span> torque = <span class="fn">clamp</span>(err * kp - bone.angVel * kd, -maxTorque, maxTorque);
+bone.<span class="fn">applyTorque</span>(torque); <span class="cm">// 重力太猛或挨炮弹时依然会踉跄摔倒！</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《人类一败涂地》《猛兽派对》《TABS》《基佬大乱斗》等一切主打“直播节目效果、联机互坑大笑”的物理派对/动作游戏。</li>
+        <li><strong>手感暗坑</strong>：千万别把重心平衡完全交给纯物理——99% 的商业主动布娃娃其实在角色胸口暗藏了一根<strong>温柔的隐形“提线弹簧”</strong>，保证站立时别老自己平地摔，被重击时再暂时松开提线让它飞出去！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《醉汉高空端火锅》</h3>
+      <p style="margin:0;">
+        你操控一名主动布娃娃服务员，端着一锅热气腾腾的物理火锅走过晃动的独木桥给 VIP 客人上菜！哪怕什么敌人都不放，光靠控制左右脚迈步、跟自己那副摇摇晃晃的搞笑躯体搏斗，就能让直播间笑疯！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-19"><span class="pill green">🎮 含交互沙盒</span><section id="demo-19" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二卷 · 物理、破坏与极致手感</span>
+      <span class="tag tag-diff">编号 #19 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>19. 桁架结构应力分析（桥梁承重与垮塌）</h2>
+    <p class="chapter-lead">
+      为什么《桥梁建筑师》里随便搭的方块桥一压就塌，加上几根<strong>斜向三角形支撑梁</strong>就稳如泰山？<strong>点击“🚛 放卡车过桥”</strong>，亲眼看着每根钢梁从绿→黄→红受力绷紧，再超一克咔嚓崩断！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-19.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">桥梁预设对比</span>
+        <button id="v19-preset-weak" class="btn active-bad">🔴 缺斜撑的危桥（一压就塌！）</button>
+        <button id="v19-preset-truss" class="btn active-good">🟢 三角形桁架稳桥（After）</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v19-run-truck" class="btn btn-action">🚛 放重卡过桥测试！</button>
+        <button id="v19-reset" class="btn">🔄 复位重测</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v19-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>鼠标点击任意一根桥柱/钢梁</strong>即可当场“拆掉它”（试试拆掉危桥或稳桥最红的那根承重斜撑！）；或依次点两个节点亲手补上一根钢梁！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v19-box-stress" class="metric-box good">
+            <div class="metric-label">全桥最大梁应力</div>
+            <div id="v19-metric-stress" class="metric-value">0%</div>
+            <div class="metric-sub">超过 100% 瞬间崩断！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">完好钢梁 / 已断裂</div>
+            <div id="v19-metric-beams" class="metric-value">0 / 0</div>
+            <div id="v19-metric-result" class="metric-sub">待通车测试</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 工程测试旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>卡车满载重量（越重越考验结构！）</span><b id="v19-val-weight">1.0×</b></span>
+            <input id="v19-weight" type="range" min="0.4" max="2.4" step="0.1" value="1.0" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>钢材断裂极限强度</span><b id="v19-val-limit">1.0×</b></span>
+            <input id="v19-limit" type="range" min="0.5" max="1.8" step="0.1" value="1.0" />
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试“拆承重梁”的爽感：</strong>先切到 <strong>🟢 三角形桁架稳桥</strong> 顺利通车，再点击正中间最红的那一根斜撑拆掉，重新放卡车——你会亲眼看到“少了一根关键斜撑，整座桥在卡车走到桥中央那一秒瞬间连锁崩溃”！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：反重力悬浮建造 vs 真实应力传递</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统建造游戏（无承重概念）</strong>
+          一根细木头能挑起一整座悬空大城堡，拆掉一楼所有柱子二楼依然稳稳飘在天上，盖房子毫无工程成就感。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 桁架应力分析（形变 = 应力 → 超限断裂）</strong>
+          用高刚度弹簧/Verlet 桁架近似有限元：把每根梁被拉长或压扁的微小形变量 <code>|d - L₀| / L₀</code> 映射为 <strong>绿→黄→红应力色</strong>，超过材料断裂应变立刻咔嚓崩断，造桥和拆楼都爽到起飞！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：把 Verlet 升级成“带断裂阈值的桁架”</h3>
+      <ol>
+        <li>将建筑抽象为<strong>地基固定节点（pinned）</strong> + <strong>活动节点</strong> + <strong>连接梁（含原长 <code>L0</code> 与最大形变 <code>maxStrain</code>）</strong>。</li>
+        <li>施加重力与卡车压在桥面节点上的动态载荷，进行 15–25 轮高刚度距离约束迭代。</li>
+        <li>计算每根梁本帧的弹性形变比 <code>stress = |dist - L0| / (L0 * maxStrain)</code>：着色渲染，一旦 <code>stress ≥ 1.0</code> 立刻标记断裂移除！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每根梁实时算形变比 → 渲染绿黄红预警 → 超限咔嚓断裂！</span>
+<span class="kw">const</span> strain = Math.<span class="fn">abs</span>(dist - beam.restLen) / beam.restLen;
+beam.stress = strain / beam.breakStrain;
+<span class="kw">if</span> (beam.stress &gt;= <span class="num">1.0</span>) {
+  beam.broken = <span class="kw">true</span>; <span class="fn">spawnSparks</span>(beam.mid);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《桥梁建筑师（Poly Bridge）》《围攻》机械承重、《英灵神殿》盖房承重色阶提示、动作游戏的“敲断承重柱砸死 Boss”。</li>
+        <li><strong>常见数值暗坑</strong>：刚开局第一帧卡车猛砸下来时，瞬时冲击形变很容易把好桥直接误震断！实战里务必给应力值加一个短促的<strong>平滑低通滤波</strong>（连续超限 3 帧才断），或者让卡车从桥头平缓驶入。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《承重柱刺客》潜行动作</h3>
+      <p style="margin:0;">
+        敌军巨型装甲 Boss 藏在坚固堡垒里正面刀枪不入！你戴上“结构应力透视镜”，整座大楼泛起绿黄红三色承重脉络——你绕着外墙用仅有的 2 颗炸药精准敲断那两根发亮的红色主承重柱，靠真实物理垮塌把整栋楼砸死 Boss！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-20"><span class="pill green">🎮 含交互沙盒</span><section id="demo-20" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二卷 · 物理、破坏与极致手感</span>
+      <span class="tag tag-diff">编号 #20 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>20. 热传导与气压扩散方程（Thermal &amp; Gas Diffusion）</h2>
+    <p class="chapter-lead">
+      《缺氧》和《超越光速 FTL》最让人上头的科幻沙盒机制！<strong>点击下面太空舱中间的电动气闸门，或一键炸开船体破口直通外太空真空</strong>——亲眼看高压空气化作白色风暴狂啸抽干舱室，连杂物带火焰全吸进宇宙！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-20.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">船舱遥控开关</span>
+        <button id="v20-toggle-door" class="btn active">🚪 开关中间气闸门（当前：关）</button>
+        <button id="v20-toggle-breach" class="btn active-bad">💥 炸开右舱外太空破口！</button>
+        <button id="v20-toggle-heater" class="btn">🔥 左舱引擎室超频升温</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="toolbar-label">视图层</span>
+        <button id="v20-view-both" class="btn active-good">🌡️ 温度 + 气流风场</button>
+        <button id="v20-view-press" class="btn">💨 纯气压热力图</button>
+        <button id="v20-reset" class="btn">🔄 修复船体并充气</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v20-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>点击画布任意舱室内可丢入可漂浮的太空箱子/外星怪</strong>，再炸开右舱破口 + 打开中间气闸门，欣赏把入侵者一口气抽飞进外太空的极致解压！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v20-box-left" class="metric-box bad">
+            <div class="metric-label">左舱（引擎室）温度 / 气压</div>
+            <div id="v20-metric-left" class="metric-value" style="font-size:16px;">85°C · 1.0 atm</div>
+            <div class="metric-sub">红色越深温度越高</div>
+          </div>
+          <div id="v20-box-right" class="metric-box good">
+            <div class="metric-label">右舱（生活区）温度 / 气压</div>
+            <div id="v20-metric-right" class="metric-value" style="font-size:16px;">22°C · 1.0 atm</div>
+            <div class="metric-sub">破口开启后气压骤降→0</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 物理扩散旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>热传导速率（金属墙 vs 隔热墙）</span><b id="v20-val-ktemp">0.18</b></span>
+            <input id="v20-ktemp" type="range" min="0.02" max="0.45" step="0.02" value="0.18" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>气压扩散速度（破口抽风猛烈度）</span><b id="v20-val-kpress">0.32</b></span>
+            <input id="v20-kpress" type="range" min="0.08" max="0.48" step="0.02" value="0.32" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v20-opt-arrows" checked />
+            <span><strong>显示白色气压风场箭头</strong>（直观看到空气如何从高压疯狂冲向低压真空！）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>《FTL》经典战术演示：</strong>左舱着火过热怎么办？不需要灭火器——直接点 <strong>💥 炸开右舱破口</strong> 再点 <strong>🚪 打开气闸门</strong>，看着左舱的氧气和高温在 3 秒内被抽成绝对真空，火焰瞬间窒息熄灭！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：脚本判定“房间失压” vs 格子扩散方程</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统开关式房间状态</strong>
+          <code>room.hasOxygen = false</code> 一刀切——整间屋子瞬间同步没气，没有气流涌动、没有角落温度渐变，更推不动屋里的箱子和敌人。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 离散拉普拉斯扩散方程（网格温度场 + 气压场）</strong>
+          每格只跟上下左右 4 个非墙邻居做一次“高向低流”平均，再拿相邻格的气压差 <code>(P_left - P_right, P_up - P_down)</code> 当风力吹动物体——<strong>抽真空吸人、空调冷热对流、火焰窒息全自动涌现！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：全物理界最优雅的 4 邻格拉普拉斯扩散</h3>
+      <ol>
+        <li>准备一张轻量粗网格（如 <code>48×28</code>，每格 15px 性能零压力！），每格存 <code>temp</code>、<code>pressure</code> 和 <code>isWall</code>。</li>
+        <li>每帧用双缓冲计算每个非墙格与其开放 4 邻居的差值平均，按扩散系数 <code>k</code> 流动（<strong>注意 <code>k</code> 必须 &lt; 0.25 保证数值稳定！</strong>）。</li>
+        <li>船体破口格每帧强制锁定 <code>pressure = 0</code>；屋内所有杂物/角色按脚下格子的<strong>气压梯度力</strong>被狂风猛吸！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每格向 4 个开放邻居扩散（双缓冲，k &lt; 0.25 绝不发散）</span>
+<span class="kw">const</span> avgP = <span class="fn">meanOfOpenNeighbors4</span>(P, x, y);
+nextP[i] = P[i] + (avgP - P[i]) * kPress;
+<span class="cm">// 气压梯度 = 真实抽风吸力！</span>
+windX = (P[x-<span class="num">1</span>,y] - P[x+<span class="num">1</span>,y]) * windPower;
+windY = (P[x,y-<span class="num">1</span>] - P[x,y+<span class="num">1</span>]) * windPower;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《缺氧》冷热与气体管理、《FTL》太空舱抽真空灭火、《环世界》冷库保温、毒气蔓延潜行解谜、火山熔岩热辐射。</li>
+        <li><strong>稳定性铁律</strong>：2D 四邻域显式扩散方程的数学稳定上限是 <code>k ≤ 0.25</code>（每格每次最多把 1/4 差值分给 4 个邻居）。如果 <code>k &gt; 0.25</code>，格网会出现棋盘格黑白剧烈震荡爆炸——想扩得更快，请多跑 2 个小步而不是把 <code>k</code> 调超标！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《无武器太空船维修工》</h3>
+      <p style="margin:0;">
+        手无寸铁的飞船维修工面对 3 只刀枪不入的外星异形！你唯一的武器是手里的“船舱中控平板”：先把异形引诱到引擎室远程关门烤熟，或者故意锁死气闸、一枪打碎舷窗把整间货舱的异形连同集装箱一口气吸进浩瀚太空！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-01.html">← 上一卷</a><a href="vol-03.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

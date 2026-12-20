@@ -1,0 +1,1185 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第四卷：敌人 AI、群体战术与决策（31–40）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-03.html">← 上一卷</a><a href="vol-05.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第四卷：敌人 AI、群体战术与决策（31–40）</h1><span class="pill green">🎮 含交互沙盒</span><span class="pill red">🔗 Red Blob 延伸</span><p>核心关键词：<strong>“对面好像是真人！”</strong>——好 AI 不是指它能一枪爆你头，而是它能演出让你惊呼“它居然绕我后路了”的戏。</p>
+<div class="anchors"><a href="#algo-31" title="流场寻路（Flow Field / Dijkstra Map）">🎮#31</a><a href="#algo-32" title="影响力地图（Influence Map）">🎮#32</a><a href="#algo-33" title="效用 AI（Utility AI）">🎮#33</a><a href="#algo-34" title="GOAP（目标导向行动规划）">🎮#34</a><a href="#algo-35" title="蒙特卡洛树搜索（MCTS）">🎮#35</a><a href="#algo-36" title="行为树与黑板系统（Behavior Tree &amp; Blackboard）">🎮#36</a><a href="#algo-37" title="导航网格（NavMesh）与跳点搜索（JPS）">🎮#37</a><a href="#algo-38" title="ORCA / RVO2（互惠速度障碍防碰撞）">🎮#38</a><a href="#algo-39" title="上下文转向（Context Steering）">🎮#39</a><a href="#algo-40" title="贝叶斯信念地图（Bayesian Belief Map）">🎮#40</a></div><article id="algo-31"><span class="pill green">🎮 含交互沙盒</span><section id="demo-31" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-ai">第四卷 · 敌人 AI、群体战术与决策</span>
+      <span class="tag tag-diff">编号 #31 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>31. 流场寻路（Flow Field / Dijkstra Map）</h2>
+    <p class="chapter-lead">
+      5000 只僵尸同时涌向基地，如果每只单独跑一遍 A* 寻路，CPU 当场冒烟！换成<strong>流场寻路</strong>：全图只算 <strong>1 次</strong> 距离场，每格画一个箭头，千军万马只低头跟着脚下箭头走——<strong>点一下“🔥 反转逃生流场”，看尸潮瞬间四散奔逃且绝不钻死胡同！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-31.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">流场模式</span>
+        <button id="v31-mode-chase" class="btn active-good">🎯 追击流场（冲向目标）</button>
+        <button id="v31-mode-flee" class="btn active-bad">🔥 逃生流场（× -1.2 反转！）</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="toolbar-label">画布交互</span>
+        <button class="btn active" data-v31-tool="goal">📍 移动目标点</button>
+        <button class="btn" data-v31-tool="wall">🧱 画障碍墙</button>
+        <button class="btn" data-v31-tool="erase">🧹 擦墙</button>
+        <button id="v31-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v31-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 点击移动黄色目标点，或切 <strong>🧱 画墙</strong> 堵住通道——260 只小怪无需逐个寻路，全图只需 <strong>1 次 BFS</strong> 就丝滑集体绕道！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">同屏活跃单位数</div>
+            <div id="v31-metric-units" class="metric-value">260 只</div>
+            <div class="metric-sub">每只寻路成本 = O(1) 查表</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">流场重算耗时</div>
+            <div id="v31-metric-ms" class="metric-value">0.2 ms</div>
+            <div class="metric-sub">全图仅算 1 次共享！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 透视调试开关</h4>
+          <label class="toggle-row">
+            <input type="checkbox" id="v31-opt-arrows" checked />
+            <span><strong>显示全图白色流场方向箭头</strong>（每格指向距离最小的邻居）</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v31-opt-heat" checked />
+            <span><strong>显示距离场热力底色</strong>（亮黄近 → 深蓝远）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>《Brogue》的绝妙黑科技：</strong>把追击距离图乘以 <code>-1.2</code> 后<strong>再跑一遍松弛传播</strong>，就得到了“逃生流场”——怪物不仅会远离危险，还会聪明地避开角落死胡同，绝不会被你堵死在墙角！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：逐个 A* 寻路 vs 全局共享流场</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统 A*（每人算一条路径）</strong>
+          3000 只虫子追同一个基地，要跑 3000 遍 A*；玩家挪一下基地，整帧瞬间卡成 PPT。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 流场寻路（目标反向扩散 1 次）</strong>
+          复杂度与<strong>单位数量完全无关</strong>！10 只怪和 10,000 只怪算力开销一模一样——全图只做一次 BFS 标出距离，每格箭头指向最矮邻居，每个单位每帧只做一次 O(1) 数组查表！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：两步建场 + 一行查表</h3>
+      <ol>
+        <li><strong>距离积分场（BFS/Dijkstra）</strong>：从目标格出发（距离 0），向外一层层波浪扩散标出每个可通行格的最短步数。</li>
+        <li><strong>向量流场</strong>：每个格子比较 8 个邻居的距离，把箭头指向距离最小的那格并归一化。</li>
+        <li><strong>逃生反转</strong>：把所有距离乘 <code>-1.2</code>，再把所有格按新数值从小到大重跑一轮松弛扩散，即得“不钻死胡同”的逃生场！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每只怪物每帧只需 O(1) 查脚下格子箭头！</span>
+<span class="kw">const</span> cell = <span class="fn">worldToGrid</span>(unit.x, unit.y);
+<span class="kw">const</span> dir  = flowField[cell];
+unit.vx += (dir.x * maxSpeed - unit.vx) * steer;
+unit.vy += (dir.y * maxSpeed - unit.vy) * steer;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《亿万僵尸》《吸血鬼幸存者》海量尸潮、塔防大军、RTS 框选几百个兵点同一个攻击点。</li>
+        <li><strong>什么时候别用</strong>：如果场上有 500 个 NPC 且<strong>每人要去 500 个完全不同的目标</strong>（比如《天际线》市民各自回家），流场共享优势归零，此时应改用 A* / JPS（#37）或分层寻路。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《流场魔法师》</h3>
+      <p style="margin:0;">
+        直接把流场当成你的法术！往潮水般的尸海正中丢下一根“圣光火把”（叠加一层强排斥逃生流场），亲眼看着密密麻麻的怪物像摩西分海一样向两侧疯狂闪避，在尸潮中硬生生犁出一条安全通道！
+      </p>
+    </div>
+  </div>
+</section>
+<a class="pill red" href="https://www.redblobgames.com/pathfinding/tower-defense/" target="_blank" rel="noopener">🔗 Red Blob Games 交互延伸</a></article><article id="algo-32"><span class="pill green">🎮 含交互沙盒</span><section id="demo-32" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-ai">第四卷 · 敌人 AI、群体战术与决策</span>
+      <span class="tag tag-diff">编号 #32 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>32. 影响力地图（Influence Map）</h2>
+    <p class="chapter-lead">
+      怎么让 AI 不用写几百行 `if-else` 战术脚本，就能一眼看出“正面火力太猛、该绕左侧偷袭，残血该躲去右边血包”？<strong>在底层地图涂上红/蓝/绿三色热力场，拖曳下面的敌军炮台看 AI 实时重算偷袭路线！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-32.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">查看图层</span>
+        <button id="v32-layer-score" class="btn active-good">🧠 综合战术分（蓝+绿−红）</button>
+        <button id="v32-layer-danger" class="btn active-bad">🔴 仅看敌军火力威胁</button>
+        <button id="v32-layer-ally" class="btn">🔵 仅看友军支援与掩体</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v32-add-decoy" class="btn btn-action">🪆 扔一个“假人诱饵”污染热力图</button>
+        <button id="v32-reset" class="btn">🔄 重置战场</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v32-canvas" class="demo-canvas" width="720" height="420" style="cursor:grab;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>拖曳画布上的红色敌军炮台、蓝色友军或绿色血包</strong>：金色的 AI 偷袭路线会实时绕开红色死亡火力网，直扑最脆弱的敌方侧翼！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">AI 选中最佳路线风险</div>
+            <div id="v32-metric-risk" class="metric-value">极低</div>
+            <div class="metric-sub">自动规避高红区</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">全场最安全补给点</div>
+            <div id="v32-metric-safe" class="metric-value">(0, 0)</div>
+            <div class="metric-sub">已标亮绿色护盾圈</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ AI 战术性格权重（实时改变走位！）</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>怕死程度（敌军红图扣分权重）</span><b id="v32-val-fear">2.2</b></span>
+            <input id="v32-fear" type="range" min="0" max="5.0" step="0.2" value="2.2" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>抱团倾向（友军蓝图加分权重）</span><b id="v32-val-ally">1.0</b></span>
+            <input id="v32-ally" type="range" min="0" max="3.0" step="0.2" value="1.0" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v32-opt-path" checked />
+            <span><strong>实时计算并高亮“最低威胁绕后偷袭路径”</strong></span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试把“怕死程度”从 <code>2.2</code> 拉到 <code>0</code>：</strong>AI 立刻化身无脑莽夫直线冲进红色机枪火力网；拉到 <code>4.0</code> 时，它会像老练的特种兵一样紧贴最外沿悄悄绕到敌方大本营背后！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：硬写战术坐标 vs 空间热力场叠加</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统脚本战术</strong>
+          策划手工在地图上摆“掩体点 A”“绕后点 B”；只要玩家稍微换个防线位置，AI 依然傻傻往你枪口上撞。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 影响力地图（多层空间场线性加权）</strong>
+          把战场抽象成几张粗网格热力图（<code>威胁图</code>、<code>友军图</code>、<code>资源图</code>）。不同性格的兵种只需换一组加权系数（狂战士重资源轻威胁、狙击手重高地重隐蔽），瞬间涌现出堪比真人的侧翼包抄与协同防守！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3 张粗网格 + 加权 A* 代价</h3>
+      <ol>
+        <li>建一张很粗的网格（如 <code>36×21</code>，每格 20px，算力极低！）。</li>
+        <li>每个实体按距离衰减 <code>value / (1 + dist²)</code> 往对应图层“刷颜色”（每隔 0.2 秒刷一次就够了，不用每帧算！）。</li>
+        <li>给 AI 寻路时，把格子通行代价设为 <code>1 + wFear * danger[c] - wAlly * ally[c]</code>，普通 Dijkstra/A* 立刻自动走出神级绕后路线！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每格综合战术分 = 友军掩护 + 资源吸引 - 敌军火力威胁</span>
+<span class="kw">const</span> score = wAlly * allyMap[i] + wLoot * lootMap[i] - wFear * dangerMap[i];
+<span class="cm">// 把威胁塞进寻路代价，AI 自动绕开火力网走侧翼！</span>
+<span class="kw">const</span> stepCost = <span class="num">1.0</span> + dangerMap[next] * fearWeight;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《文明》《全面战争》战线评估、《杀戮地带》掩体挑选、MOBA/吃鸡机器人避险与打野路线决策。</li>
+        <li><strong>性能秘诀</strong>：影响力图完全不需要像素级精度，格子粗一点（每格 1–2 个身位）且<strong>每秒更新 3–5 次</strong>（分帧摊平 #214），CPU 几乎 0 负担！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《反侦察情报欺骗战》</h3>
+      <p style="margin:0;">
+        敌方指挥官完全依赖它自己算出的影响力地图调兵！你可以故意在空旷的东线放充气假坦克、扔鞭炮制造假枪声，把敌方脑中的“蓝色威胁图”疯狂污染拉红，诱骗敌方重装甲师倾巢东进，自己趁机一举端掉空虚的西线大本营！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-33"><span class="pill green">🎮 含交互沙盒</span><section id="demo-33" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-ai">第四卷 · 敌人 AI、群体战术与决策</span>
+      <span class="tag tag-diff">编号 #33 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>33. 效用 AI（Utility AI）</h2>
+    <p class="chapter-lead">
+      《模拟人生》和《环世界》的小人为什么像有血有肉的活人，还会“见钱眼开 → 挨了一箭 → 吓得扔下钱袋狂奔喝药”？<strong>给每个念头画一条实时打分曲线，直接射下面画布里的强盗一箭，看他的内心分数瞬间反转！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-33.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">实时刺激这个强盗！</span>
+        <button id="v33-act-shoot" class="btn active-bad">🏹 射他一箭（-32 HP）</button>
+        <button id="v33-act-dropgold" class="btn active-good">💰 地上丢一大袋金币</button>
+        <button id="v33-act-heal" class="btn">🧪 帮他回满血</button>
+        <button id="v33-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v33-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>看强盗头顶的念头气泡！</strong>他正冲向金币时，狠点两下 <strong>🏹 射他一箭</strong>，亲眼看着“保命逃跑/喝药分”暴涨反超“贪财分”，他当场急刹车掉头逃命！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v33-box-hp" class="metric-box good">
+            <div class="metric-label">强盗当前血量 / 饥饿</div>
+            <div id="v33-metric-hp" class="metric-value">100 HP</div>
+            <div id="v33-metric-state" class="metric-sub">当前决定：巡逻觅宝</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">已抢金币 / 喝药次数</div>
+            <div id="v33-metric-loot" class="metric-value">0 金 · 0 药</div>
+            <div class="metric-sub">全由效用分动态驱动</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>📊 4 大念头实时心动分（0 ~ 100）</h4>
+          <div class="compare-bars">
+            <div class="bar-row">
+              <div class="bar-head"><span>💰 冲去抢金币</span><span id="v33-sc-loot">0</span></div>
+              <div class="bar-track"><div id="v33-bar-loot" class="bar-fill" style="background:#d98a2b;width:0%;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-head"><span>🧪 奔向血瓶回血</span><span id="v33-sc-heal">0</span></div>
+              <div class="bar-track"><div id="v33-bar-heal" class="bar-fill" style="background:#1b7f56;width:0%;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-head"><span>🏃 远离危险守卫</span><span id="v33-sc-flee">0</span></div>
+              <div class="bar-track"><div id="v33-bar-flee" class="bar-fill" style="background:#c93b3b;width:0%;"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-head"><span>⚔️ 趁敌残血偷袭</span><span id="v33-sc-atk">0</span></div>
+              <div class="bar-track"><div id="v33-bar-atk" class="bar-fill" style="background:#6741d9;width:0%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 注入性格 Buff（心理操纵！）</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>贪婪系数（拉满=要钱不要命！）</span><b id="v33-val-greed">1.0×</b></span>
+            <input id="v33-greed" type="range" min="0.2" max="2.5" step="0.1" value="1.0" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>胆小系数（拉满=风吹草动就跑）</span><b id="v33-val-coward">1.0×</b></span>
+            <input id="v33-coward" type="range" min="0.2" max="2.5" step="0.1" value="1.0" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：死板状态机（FSM）vs 连续打分（Utility AI）</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 有限状态机（硬切阈值）</strong>
+          写满 <code>if (hp &lt; 30) 逃跑 else if (看到钱) 捡钱</code>——每加一个新行为，转换连线呈平方爆炸，而且满血贴脸和残血十米外完全没法细腻权衡。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 效用 AI（归一化响应曲线打分）</strong>
+          把距离、血量、贪婪全归一化到 <code>[0, 1]</code>，套上平滑 S 曲线或二次曲线算出每个念头此刻的“心动分”，永远选最高分执行——<strong>只需调一个性格乘数，同一套代码立刻演出贪财鬼、胆小鬼和狂战士！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：归一化输入 → 响应曲线 → 选最高分</h3>
+      <ol>
+        <li>把每个环境变量压到 <code>0..1</code>（如 <code>missingHp = 1 - hp/100</code>，<code>goldNear = 1 - dist/400</code>）。</li>
+        <li>套上非线性曲线：比如 <code>healScore = missingHp² * 100</code>（满血时 0 分，残血时分数指数级飙升反超一切！）。</li>
+        <li>给<strong>当前正在做的事加 +8 分惯性粘滞（Hysteresis）</strong>，防止两个念头分数接近时 NPC 原地抽搐反复横跳！</li>
+      </ol>
+      <pre class="code-block"><span class="kw">const</span> scores = {
+  heal: Math.<span class="fn">pow</span>(<span class="num">1</span> - npc.hp / <span class="num">100</span>, <span class="num">2</span>) * <span class="num">110</span>,
+  loot: (<span class="num">1</span> - goldDist / <span class="num">500</span>) * <span class="num">75</span> * npc.greed,
+  flee: (<span class="num">1</span> - dangerDist / <span class="num">220</span>) * <span class="num">95</span> * npc.coward
+};
+scores[npc.currentAction] += <span class="num">8</span>; <span class="cm">// 惯性加分防抽搐抖动！</span>
+npc.<span class="fn">doAction</span>(<span class="fn">argmax</span>(scores));</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《模拟人生》《环世界》市民日常决策、有“贪财/怕死/重义气”性格差异的生态 NPC、开放世界生物觅食与领地争夺。</li>
+        <li><strong>头号暗坑——抖动横跳（Thrashing）</strong>：刚走两步远离怪物“危险分”降了 1 分，“捡钱分”反超又回头，一回头危险分又涨，NPC 原地鬼畜踩电门！必须加<strong>当前动作惯性加分（+8~15 分）</strong>或最短持续时间锁。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《情绪黑客魔法师》</h3>
+      <p style="margin:0;">
+        你的法术不造成任何物理伤害，而是直接改写敌人的 Utility AI 性格系数——往敌方精锐重甲兵身上拍一张“极度贪婪 ×3”，再往地雷阵里撒一把硬币，亲眼看着全副武装的精英团为了抢一块铜板自己冲进雷区全灭！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-34"><span class="pill green">🎮 含交互沙盒</span><section id="demo-34" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-ai">第四卷 · 敌人 AI、群体战术与决策</span>
+      <span class="tag tag-diff">编号 #34 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>34. GOAP（目标导向行动规划）</h2>
+    <p class="chapter-lead">
+      《极度恐慌 F.E.A.R.》的敌人为什么被玩家夸了 20 年“智商逆天”？开发者根本没写死“没子弹该怎么办”的剧本，而是给了它一堆动作积木让它现场拼——<strong>点击下面“👻 捣蛋开关”破坏它的计划，看保安如何临场变阵！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-34.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">👻 你演调皮幽灵来捣乱！</span>
+        <button id="v34-sab-ammo" class="btn active-bad">🚫 抽空保安子弹</button>
+        <button id="v34-sab-lock" class="btn">🔒 锁死军械库门</button>
+        <button id="v34-sab-axe" class="btn">🪓 藏起备用消防斧</button>
+        <button id="v34-reset" class="btn active-good">🔄 复原所有物品并重演</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v34-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>盯着保安行动时突然点“🚫 抽空子弹”或“🔒 锁死军械库”：</strong>GOAP 规划器在 0.1ms 内重新搜索世界状态，保安立刻急刹变道去摸钥匙、撬门或改抄消防斧近战！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v34-box-plan" class="metric-box good">
+            <div class="metric-label">当前动态规划步数</div>
+            <div id="v34-metric-steps" class="metric-value">1 步</div>
+            <div id="v34-metric-cost" class="metric-sub">总战术代价：2</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">保安当前执行动作</div>
+            <div id="v34-metric-act" class="metric-value" style="font-size:15px;">直接开火</div>
+            <div class="metric-sub">终极目标：制服入侵者</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🧩 GOAP 实时拼出的战术连招链</h4>
+          <div id="v34-plan-list" style="display:flex;flex-direction:column;gap:6px;font-size:13px;"></div>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试把“抽空子弹 + 锁死军械库”全点亮：</strong>保安居然自己拼出了 <strong><code>去办公室拿钥匙 → 跑去开军械库门 → 拿满弹散弹枪 → 开火制服</code></strong> 的 4 步神级连招——而且开发时你根本不需要手写这条 4 步脚本！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：手写分支剧本 vs 动作积木自动搜索</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统行为树 / 状态机</strong>
+          想让敌人应付“没子弹 + 门锁了 + 钥匙丢了 + 边上有斧头”，策划得手画一棵 50 个分支的噩梦大树，漏掉一种组合敌人就原地傻站。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 GOAP（把 A* 寻路搬进“世界状态空间”）</strong>
+          每个动作只声明 3 件事：<code>前置条件</code>、<code>执行结果</code>、<code>耗时代价</code>。只要世界状态一变，A* 自动倒推出代价最低的组合拳，<strong>动作之间完全解耦，越加新道具 AI 越聪明！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：把每个动作写成“前提 → 效果”积木</h3>
+      <ol>
+        <li>用极简布尔字典表示世界状态（如 <code>{ hasAmmo: false, doorUnlocked: false, hasKey: false, targetDown: false }</code>）。</li>
+        <li>定义动作库（例如 <code>拿散弹枪: 前提{doorUnlocked:true} → 效果{hasAmmo:true}, cost=3</code>）。</li>
+        <li>从目标状态 <code>{ targetDown: true }</code> 用 <strong>A* 反向搜索</strong>到当前状态，拿回最短动作队列依次执行！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 只需声明动作积木，连招由 A* 自动拼出！</span>
+actions = [
+  { name: <span class="num">'找钥匙'</span>,  pre: {},                   eff: { hasKey: <span class="kw">true</span> },      cost: <span class="num">2</span> },
+  { name: <span class="num">'开军械门'</span>, pre: { hasKey: <span class="kw">true</span> },     eff: { doorOpen: <span class="kw">true</span> },    cost: <span class="num">2</span> },
+  { name: <span class="num">'拿散弹枪'</span>, pre: { doorOpen: <span class="kw">true</span> },   eff: { hasAmmo: <span class="kw">true</span> },     cost: <span class="num">2</span> },
+  { name: <span class="num">'远程开火'</span>, pre: { hasAmmo: <span class="kw">true</span> },    eff: { targetDown: <span class="kw">true</span> },  cost: <span class="num">1</span> },
+  { name: <span class="num">'抄消防斧'</span>, pre: { axeExists: <span class="kw">true</span> },  eff: { targetDown: <span class="kw">true</span> },  cost: <span class="num">7</span> },
+];</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《F.E.A.R.》战术小队、高自由度沉浸式模拟（Immersive Sim）、带丰富场景交互道具的潜行与生存游戏。</li>
+        <li><strong>性能避坑</strong>：动作库控制在 10–25 个、状态变量控制在 8–16 个布尔位（可用位掩码加速！）时，规划只需不到 <code>0.1ms</code>；只在当前计划受阻或目标变化时重新规划，千万别每帧空跑！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《捣蛋鬼破坏计划》喜剧潜行</h3>
+      <p style="margin:0;">
+        你演一只隐形调皮幽灵，专跟一名极其敬业的 GOAP 博物馆保安作对：把他的手电电池扣了、把钥匙扔进鱼缸、把警报器剪断……整个游戏最大的笑点，就是看这个高智商保安为了完成巡逻被迫拼出越来越离谱、越来越滑稽的替代方案！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-35"><span class="pill green">🎮 含交互沙盒</span><section id="demo-35" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-ai">第四卷 · 敌人 AI、群体战术与决策</span>
+      <span class="tag tag-diff">编号 #35 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>35. 蒙特卡洛树搜索（MCTS）</h2>
+    <p class="chapter-lead">
+      一行象棋/四子棋攻略代码都没写，AI 怎么就能下得老辣无比？它把脑子当成“平行宇宙模拟器”——<strong>点击下面任意一列和 MCTS 下四子棋，亲眼看着每一列头顶跳出它推演出的访问次数与胜率！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-35.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">AI 思考算力（模拟局数）</span>
+        <button id="v35-sim-40" class="btn">🐣 40 局（新手村）</button>
+        <button id="v35-sim-300" class="btn active-good">🦊 300 局（老练对手）</button>
+        <button id="v35-sim-1200" class="btn active-bad">🐉 1200 局（冷酷大师）</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v35-reset" class="btn btn-action">🔄 重开一局</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v35-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>你执蓝子先手，点击任意一列落子！</strong>AI 落子后会在每列上方标出它脑中分配的 <strong>模拟次数（越致命的列算力越集中！）</strong> 与 <strong>预测胜率 %</strong>！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v35-box-turn" class="metric-box good">
+            <div class="metric-label">当前对局状态</div>
+            <div id="v35-metric-turn" class="metric-value" style="font-size:17px;">轮到你（蓝子）</div>
+            <div id="v35-metric-msg" class="metric-sub">先连成 4 子即胜！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">上步 AI 推演耗时</div>
+            <div id="v35-metric-ms" class="metric-value">0 ms</div>
+            <div id="v35-metric-sims" class="metric-sub">推演 0 个平行宇宙</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ UCB1 探索与利用平衡</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>探索常数 C（小=钻牛角尖 · 大=广撒网）</span><b id="v35-val-c">1.41</b></span>
+            <input id="v35-c" type="range" min="0.2" max="3.0" step="0.1" value="1.41" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v35-opt-stats" checked />
+            <span><strong>透视 AI 脑内每列的“算力分配柱 + 胜率”</strong></span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试故意搭出“三连冲四”威胁：</strong>你会亲眼看见 MCTS 根本不需要写死“必须堵三连”的规则——它随便模拟 50 局发现不堵必输，立刻把 85% 的思考次数砸到你的必胜列上精准封死！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：手写局面评估函数 vs MCTS 暴力平行宇宙</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统极小化极大（Minimax）</strong>
+          你必须替 AI 写一套极其复杂的“局面打分公式”；只要策划明天改了一张卡牌效果或加了一条新规则，打分公式全废，AI 瞬间变智障。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 MCTS（零领域知识的通用棋神）</strong>
+          AI 只需要知道<strong>“合法走法”和“谁赢了”</strong>！靠 UCB1 公式一边深挖高胜率好棋、一边照顾冷门招，<strong>规则天天魔改，一行 AI 策略代码都不用重写！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：经典的 4 步循环（选 → 扩 → 演 → 传）</h3>
+      <ol>
+        <li><strong>选择（Selection）</strong>：从根节点按 <code>UCB1 = 胜率 + C·√(ln N / n)</code> 一路往下挑最有潜力的分支。</li>
+        <li><strong>扩展（Expansion）</strong>：遇到没试过的走法，长出一个新子节点。</li>
+        <li><strong>模拟（Rollout）</strong>：从新节点开始双方快速随机乱下直到分出胜负。</li>
+        <li><strong>回传（Backprop）</strong>：把这局赢/输的结果沿路径反向更新给所有祖先节点，重复 300 轮后挑<strong>访问次数最多</strong>的那一步落子！</li>
+      </ol>
+      <pre class="code-block"><span class="kw">for</span> (i = <span class="num">0</span>; i &lt; budget; i++) {
+  <span class="kw">let</span> node = <span class="fn">selectByUCB1</span>(root);    <span class="cm">// 1. 选最有潜力分支</span>
+  <span class="kw">if</span> (!node.isTerminal) node = <span class="fn">expandOne</span>(node); <span class="cm">// 2. 扩展</span>
+  <span class="kw">const</span> winner = <span class="fn">randomRollout</span>(node.state);     <span class="cm">// 3. 随机快演到终局</span>
+  <span class="fn">backpropagate</span>(node, winner);                  <span class="cm">// 4. 胜负反向记账</span>
+}
+<span class="kw">return</span> <span class="fn">mostVisitedChild</span>(root).move;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：卡牌肉鸽、自定义战棋、桌游数字化（《农家乐》《璀璨宝石》）、规则频繁改动的独立策略游戏。</li>
+        <li><strong>避坑要点</strong>：最终决策应该选<strong>访问次数 <code>visits</code> 最多</strong>的走法，而不是单纯“胜率最高”（只试了 1 次刚好蒙赢的招胜率 100%，但极其不稳！）。另外游戏状态复制必须轻量（用纯数组而非重对象），否则模拟速度会掉 10 倍。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《允许玩家改规则的魔法棋》</h3>
+      <p style="margin:0;">
+        在传统棋类里加入“法则卡牌”（例如：“本回合重力倒转棋子往上掉”“连成 3 子就算赢但不能走中心列”）。传统手写 AI 遇到改规则直接崩溃，而靠 MCTS 兜底，电脑对手能在 0.1 秒内自适应你的离谱新规则跟你见招拆招！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-36"><span class="pill green">🎮 含交互沙盒</span><section id="demo-36" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-ai">第四卷 · 敌人 AI、群体战术与决策</span>
+      <span class="tag tag-diff">编号 #36 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>36. 行为树与黑板系统（Behavior Tree &amp; Blackboard）</h2>
+    <p class="chapter-lead">
+      《只狼》《光环》和虚幻引擎的动作 Boss 标配！左边是实时战斗的 2D 竞技场，右边是<strong>实时亮灯的活体行为树</strong>——<strong>把鼠标挪近 Boss 或点击扣它血，亲眼看每毫秒树上哪条分支亮绿执行、哪条亮红跳过！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-36.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">战斗事件触发器</span>
+        <button id="v36-hit-boss" class="btn active-bad">⚔️ 砍 Boss 一刀（-25% 血）</button>
+        <button id="v36-stun-boss" class="btn">💫 弹反破防（眩晕 2.5s）</button>
+        <button id="v36-reset" class="btn active-good">🔄 Boss 满血复位</button>
+        <button id="v36-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v36-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>在左半边竞技场移动鼠标当玩家！</strong>贴近触发近战连斩、拉开距离 Boss 巡逻追击、砍到 40% 血以下看右侧行为树瞬间亮起<strong>“二阶段狂暴大招”</strong>分支！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v36-box-phase" class="metric-box good">
+            <div class="metric-label">Boss 当前激活分支</div>
+            <div id="v36-metric-node" class="metric-value" style="font-size:15px;">巡逻警戒</div>
+            <div id="v36-metric-hp" class="metric-sub">血量：100%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">黑板实时距离</div>
+            <div id="v36-metric-dist" class="metric-value">0 px</div>
+            <div id="v36-metric-cd" class="metric-sub">大招冷却：就绪</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>📋 共享黑板数据（Blackboard）</h4>
+          <div id="v36-bb-view" style="font-family:monospace;font-size:12px;background:var(--paper-soft);border:1px solid var(--border);border-radius:8px;padding:10px;line-height:1.65;"></div>
+        </div>
+
+        <div class="bug-box">
+          <strong>3 秒看懂行为树符号：</strong><br>
+          • <strong><code>[?]</code> Selector（选择节点）</strong>：从左到右试，<strong>只要 1 个成功就停</strong>（管优先级：眩晕 &gt; 狂暴大招 &gt; 近战 &gt; 追击 &gt; 巡逻）<br>
+          • <strong><code>[→]</code> Sequence（顺序节点）</strong>：从左到右做，<strong>必须全成功才算完</strong>（如：血量&lt;40% → 冷却就绪 → 放狂暴！）
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：蜘蛛网状态机（FSM）vs 乐高积木行为树（BT）</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统有限状态机（FSM）</strong>
+          Boss 有 8 个动作时，状态之间互相切换的箭头能画成一团谁也不敢改的意大利面条——加一个“被弹反眩晕”就得去其他 7 个状态里挨个补跳转代码！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 行为树 + 共享黑板（BT + Blackboard）</strong>
+          优先级从上到下一目了然！想加“被弹反眩晕”？只需把它插到根节点 <code>Selector [?]</code> 最左侧第一顺位，<strong>不用改其他任何分支一行代码</strong>，所有状态数据统一读写黑板！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3 种返回状态 + 极简节点组合</h3>
+      <ol>
+        <li>每个节点每帧执行 <code>tick(bb)</code>，只返回 3 种结果之一：<code>SUCCESS</code> / <code>FAILURE</code> / <code>RUNNING</code>。</li>
+        <li><strong>Selector</strong> 遇 <code>FAILURE</code> 试下一个，遇 <code>SUCCESS/RUNNING</code> 立刻返回；<strong>Sequence</strong> 遇 <code>SUCCESS</code> 跑下一个，遇 <code>FAILURE/RUNNING</code> 立刻返回。</li>
+        <li>所有感知信息（玩家位置、血量、冷却）统一存在一块共享字典 <strong>Blackboard</strong> 里，实现“感知与决策彻底解耦”。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 完整行为树骨架其实只要 10 行组合！</span>
+<span class="kw">const</span> bossTree = <span class="fn">Selector</span>([
+  <span class="fn">Sequence</span>([<span class="fn">IsStunned</span>, <span class="fn">PlayStunAnim</span>]),            <span class="cm">// 最高优先级：破防硬直</span>
+  <span class="fn">Sequence</span>([<span class="fn">HpBelow40</span>, <span class="fn">UltReady</span>, <span class="fn">CastNovaUlt</span>]), <span class="cm">// 二阶段狂暴大招</span>
+  <span class="fn">Sequence</span>([<span class="fn">InMeleeRange</span>, <span class="fn">SlashCombo</span>]),         <span class="cm">// 贴脸砍</span>
+  <span class="fn">Sequence</span>([<span class="fn">SeePlayer</span>, <span class="fn">ChasePlayer</span>]),           <span class="cm">// 追击</span>
+  <span class="fn">PatrolAround</span>                                  <span class="cm">// 兜底：巡逻</span>
+]);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：动作游戏多阶段 Boss（《只狼》《空洞骑士》《黑神话》）、团队协作小兵、可视化 AI 编程玩法（《Gladiabots》）。</li>
+        <li><strong>经典坑</strong>：别把所有东西都塞进行为树里（比如每帧细腻的移动避障）——<strong>行为树负责“高层决定做什么”（追/砍/放招），底层“怎么丝滑走过去”交给上下文转向（#39）或流场（#31）！</strong></li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《机甲行为树编程对战》</h3>
+      <p style="margin:0;">
+        干脆把行为树直接当成核心玩法卖给玩家！战前给玩家一堆 <code>[?]</code>、<code>[→]</code>、条件积木和技能积木，让他们亲手拖拽拼装自己的 AI 机甲大脑，丢进全自动 3v3 赛场实时亮灯观察哪条逻辑立了大功！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-37"><span class="pill green">🎮 含交互沙盒</span><section id="demo-37" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-ai">第四卷 · 敌人 AI、群体战术与决策</span>
+      <span class="tag tag-diff">编号 #37 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>37. 跳点搜索（JPS）vs 经典 A* 寻路</h2>
+    <p class="chapter-lead">
+      同样找到 100% 精确的最短路，为什么 <strong>JPS（Jump Point Search）</strong> 在空旷网格里能比经典 A* 快 10–30 倍？<strong>点一下“▶ 同步竞赛”，亲眼对比左边 A* 铺满屏幕 vs 右边 JPS 直线飞跃拐点！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-37.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">同图竞赛</span>
+        <button id="v37-run" class="btn btn-action">▶ 同步动画对比 A* vs JPS</button>
+        <button id="v37-instant" class="btn active-good">⚡ 瞬间出结果</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="toolbar-label">画图工具</span>
+        <button class="btn active" data-v37-tool="wall">🧱 画墙</button>
+        <button class="btn" data-v37-tool="erase">🧹 擦墙</button>
+        <button class="btn" data-v37-tool="start">🟢 挪起点</button>
+        <button class="btn" data-v37-tool="goal">🔴 挪终点</button>
+        <button id="v37-preset" class="btn">🗺️ 换障碍图</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v37-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左半图 = <strong>🔴 经典 A*</strong>（把开阔空地里的对称废格全塞进优先队列）；右半图 = <strong>🟢 JPS 跳点搜索</strong>（只在撞见墙角“强迫邻居”时才入队！）。两边任意画墙同步生效！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box bad">
+            <div class="metric-label">🔴 经典 A* 入队节点</div>
+            <div id="v37-metric-astar" class="metric-value">0 格</div>
+            <div id="v37-metric-alen" class="metric-sub">路径长度：0.0</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">🟢 JPS 跳点入队数</div>
+            <div id="v37-metric-jps" class="metric-value">0 格</div>
+            <div id="v37-metric-gain" class="metric-sub">节点锐减 0%！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 演示速度</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>动画搜索速度</span><b id="v37-val-speed">中等</b></span>
+            <input id="v37-speed" type="range" min="1" max="12" step="1" value="4" />
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>JPS 提速 20 倍的秘密：</strong>开阔地带里“先右后上”和“先上后右”距离完全一样（路径对称性），经典 A* 会把它们全塞进堆里傻傻排序；JPS 干脆沿着直线/斜线一路狂跳不入队，<strong>直到路边贴着墙角出现“必须绕拐点”的强迫邻居（Forced Neighbor）才停下来记一个跳点！</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：为什么 JPS 既不丢精度又能狂飙 10–30 倍？</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 经典 A*（步步入堆）</strong>
+          在 100×100 的大平原上走斜线，为了穿过一片没障碍的空地要往 Open List 里塞进上千个冗余格子，堆排序直接把 CPU 拖垮。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 JPS（剪掉对称废格）&amp; NavMesh（3D 凸多边形合并）</strong>
+          JPS 专治均匀 2D 网格（零预处理、<strong>保证 100% 最优解</strong>、入队数暴降 90%）；而在 3D 开放世界里，则是用 <strong>NavMesh 导航网格</strong>把大片平地直接合成寥寥几十个大凸多边形！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：把 A* 的“取 8 邻居”换成 `jump(x, y, dx, dy)`</h3>
+      <ol>
+        <li>外层框架和经典 A* 完全一模一样（还是 <code>f = g + h</code> 优先队列）。</li>
+        <li>区别只在扩展节点时：不把紧邻的 8 格直接入队，而是沿自然方向调用 <code>jump()</code> 一直往前滑行。</li>
+        <li>遇到终点、撞见墙角旁的<strong>强迫邻居</strong>、或斜向滑行时水平/垂直分量发现跳点，才返回该点入队！</li>
+      </ol>
+      <pre class="code-block"><span class="kw">function</span> <span class="fn">jump</span>(x, y, dx, dy) {
+  <span class="kw">const</span> nx = x + dx, ny = y + dy;
+  <span class="kw">if</span> (<span class="fn">blocked</span>(nx, ny)) <span class="kw">return null</span>;
+  <span class="kw">if</span> (nx === goal.x &amp;&amp; ny === goal.y) <span class="kw">return</span> [nx, ny];
+  <span class="kw">if</span> (<span class="fn">hasForcedNeighbor</span>(nx, ny, dx, dy)) <span class="kw">return</span> [nx, ny]; <span class="cm">// 墙角拐点！</span>
+  <span class="kw">if</span> (dx !== <span class="num">0</span> &amp;&amp; dy !== <span class="num">0</span>) {
+    <span class="kw">if</span> (<span class="fn">jump</span>(nx, ny, dx, <span class="num">0</span>) || <span class="fn">jump</span>(nx, ny, <span class="num">0</span>, dy)) <span class="kw">return</span> [nx, ny];
+  }
+  <span class="kw">return</span> <span class="fn">jump</span>(nx, ny, dx, dy); <span class="cm">// 一路飞跃跳过所有对称废格！</span>
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：大型 2D 网格 RTS（《异星工厂》《环世界》）、像素战棋、空旷地牢多单位长途精准寻路。</li>
+        <li><strong>什么时候别用 JPS</strong>：如果你的地图里<strong>不同地形有不同通行代价</strong>（比如沼泽代价 3、公路代价 1、草地代价 2），JPS 的“对称性假设”失效，此时请用标准加权 A* 或流场（#31）！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《炸桥截断动态寻路》</h3>
+      <p style="margin:0;">
+        因为 JPS 无需繁重离线预计算、改一格墙 0.2ms 就能重算完超长路径——你可以做一款允许玩家随时炸塌桥梁、推倒岩石堵路的 RTS/塔防，亲眼看着敌方几十辆补给车队瞬间刹车、跳点重算绕道山谷！
+      </p>
+    </div>
+  </div>
+</section>
+<a class="pill red" href="https://www.redblobgames.com/pathfinding/a-star/introduction.html" target="_blank" rel="noopener">🔗 Red Blob Games 交互延伸</a></article><article id="algo-38"><span class="pill green">🎮 含交互沙盒</span><section id="demo-38" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-ai">第四卷 · 敌人 AI、群体战术与决策</span>
+      <span class="tag tag-diff">编号 #38 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>38. ORCA / RVO2（互惠速度障碍防碰撞）</h2>
+    <p class="chapter-lead">
+      24 个单位围成一圈，每人目标都是正对面——怎么保证它们冲过圆心时不撞成一团鬼畜卡死？<strong>先切 🔴 关掉避障看中心惨剧，再切 🟢 开启 ORCA 互惠各让一半，欣赏宛如旋转涡轮的极致丝滑错身！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-38.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">避障模式对比</span>
+        <button id="v38-mode-none" class="btn active-bad">🔴 无避障硬撞（Before）</button>
+        <button id="v38-mode-orca" class="btn active-good">🟢 ORCA 互惠各让一半（After）</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="toolbar-label">压力测试场</span>
+        <button id="v38-scene-circle" class="btn active">⭕ 24 人对穿圆环</button>
+        <button id="v38-scene-hall" class="btn">🚇 早高峰双向走廊</button>
+        <button id="v38-reset" class="btn btn-action">🔄 重新出发</button>
+        <button id="v38-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v38-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>24 人对穿圆环</strong>是检验群体避障算法的黄金试金石！开启 ORCA 后，所有人自动微微偏右让出一半责任，圆心瞬间涌现丝滑的旋转错身涡流！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v38-box-col" class="metric-box good">
+            <div class="metric-label">累计碰撞/穿模帧次</div>
+            <div id="v38-metric-col" class="metric-value">0 次</div>
+            <div class="metric-sub">ORCA 目标：零卡死穿插</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">全员抵达进度</div>
+            <div id="v38-metric-arr" class="metric-value">0 / 24</div>
+            <div class="metric-sub">到达后自动反向再穿</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 预测视野与透视</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>提前预判时间窗 τ（越大越早礼让！）</span><b id="v38-val-tau">1.8 s</b></span>
+            <input id="v38-tau" type="range" min="0.4" max="3.5" step="0.1" value="1.8" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v38-opt-debug" checked />
+            <span><strong>透视 1 号单位的“理想速度（绿）vs 避让后安全速度（白）”</strong></span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>为什么传统排斥力会抖动而 ORCA 不会？</strong>普通排斥力是“快撞上才猛推”，两人迎面会左右同步晃动像在走廊里互相让路跳探戈；ORCA 在<strong>速度空间</strong>里约定双方<strong>各自承担 50% 的避让量</strong>，一步算出零冲突的合法速度！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：碰了再推（弹开鬼畜）vs 速度空间提前各让一半</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统碰撞弹开 / 简单排斥</strong>
+          两队人马在窄门口迎面撞上，像两堵肉墙互相顶牛抽搐，谁也挤不过去，直接把 RTS 或城建游戏卡死。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 ORCA / RVO2（互惠速度障碍）</strong>
+          提前 <code>τ</code> 秒预测“按现在速度走会不会撞上别人”，把所有会导致碰撞的危险速度划成禁区半平面，在剩下的安全区里找离理想速度最近的新速度——<strong>千人早高峰也能自发形成双向车道流畅对穿！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：速度采样 / 线性规划求安全速度</h3>
+      <ol>
+        <li>先算每个单位直奔目标的<strong>理想速度 <code>vPref</code></strong>。</li>
+        <li>对半径内每个邻居，在速度空间里算出会导致未来 <code>τ</code> 秒内相撞的“碰撞锥”，并取<strong>各让一半（0.5× 修正量）</strong>的半平面约束（或轻量版直接在候选速度圆盘里挑罚分最低的安全速度）。</li>
+        <li>把新速度直接赋给单位平滑移动，零鬼畜、零死锁！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 核心思想：评估相对速度是否在 τ 秒内会相撞，双方各让一半 u/2</span>
+<span class="kw">const</span> relPos = nb.pos - me.pos;
+<span class="kw">const</span> relVel = me.vel - nb.vel;
+<span class="kw">if</span> (<span class="fn">willCollideWithin</span>(relPos, relVel, me.r + nb.r, tau)) {
+  <span class="kw">const</span> u = <span class="fn">minVelocityChangeToEscapeVO</span>(relPos, relVel, tau);
+  safeVel = <span class="fn">projectOntoHalfPlane</span>(vPref, me.vel + <span class="num">0.5</span> * u);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：高密度 RTS 兵团穿插（《星际争霸 II》《战锤 40K》）、城市模拟海量行人（《天际线》）、地铁站/商场人流模拟。</li>
+        <li><strong>落地捷径</strong>：工业界有极其成熟的开源 <strong>RVO2 库</strong>（C++/C#/JS 均有移植）直接集成；2D 轻量独立游戏也可像本沙盒一样用“速度空间采样 + 互惠罚分”寥寥几十行跑出 90% 丝滑效果！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《早高峰地铁调度员》</h3>
+      <p style="margin:0;">
+        早高峰 500 名套用 ORCA 的上班族在换乘大厅疯狂双向对冲，你在大厅里用伸缩护栏、单向闸机和“右侧通行”指示牌疏导人流——看着原本堵成一锅粥的人群在你的护栏引导下瞬间自发形成双股丝滑人流，强迫症极度治愈！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-39"><span class="pill green">🎮 含交互沙盒</span><section id="demo-39" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-ai">第四卷 · 敌人 AI、群体战术与决策</span>
+      <span class="tag tag-diff">编号 #39 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>39. 上下文转向（Context Steering）</h2>
+    <p class="chapter-lead">
+      <strong>全卷性价比最高、强烈推荐每个独立开发者立刻抄进项目的神技！</strong>只在角色周围画 16 个方向槽，填上“想去哪（绿）”减去“哪里有墙/子弹（红）”——<strong>移动鼠标被这只灵巧刺客追杀，看它怎么在漫天弹幕与柱子间跳华尔兹！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-39.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">AI 战术风格</span>
+        <button id="v39-style-chase" class="btn active-good">🗡️ 灵巧追击（边躲弹边贴脸）</button>
+        <button id="v39-style-orbit" class="btn">🌀 刺客绕圈（保持最佳出刀距）</button>
+      </div>
+      <div class="toolbar-group">
+        <label class="toggle-row" style="font-size:12.5px;align-items:center;">
+          <input type="checkbox" id="v39-opt-bullets" checked />
+          <span>🔴 开启漫天飞来弹幕（看它穿花躲弹！）</span>
+        </label>
+        <button id="v39-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v39-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>在画布里移动鼠标当目标！</strong>绿射线 = 16 个方向的“兴趣分”，红射线 = “危险分（墙+子弹）”，亮白粗箭头 = 扣完危险后的最终转向！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">方向槽数量</div>
+            <div id="v39-metric-rays" class="metric-value">16 方向</div>
+            <div class="metric-sub">计算量极小，60FPS 零压力</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">惊险擦弹躲避次数</div>
+            <div id="v39-metric-dodge" class="metric-value">0 次</div>
+            <div class="metric-sub">绝不撞柱、绝不硬吃弹</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 方向槽与避险灵敏度</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>方向槽精度（8=略顿 · 16=极滑）</span><b id="v39-val-rays">16 槽</b></span>
+            <input id="v39-rays" type="range" min="8" max="24" step="4" value="16" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>避险敏感度（躲墙与躲子弹权重）</span><b id="v39-val-danger">1.4×</b></span>
+            <input id="v39-danger" type="range" min="0.4" max="2.5" step="0.1" value="1.4" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v39-opt-debug" checked />
+            <span><strong>透视 16 方向绿/红上下文雷达环</strong>（一眼看透它的每毫秒直觉！）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试切到“🌀 刺客绕圈”：</strong>只需把兴趣槽的打分公式改成“离玩家 <code>110px</code> 环带分最高”，这只 AI 立刻不再傻傻贴脸，而是像《黑魂》高级刺客一样灵巧绕着你侧翼游走，同时丝滑闪开所有飞来的红弹！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：传统向量加减（总被墙角卡死）vs 上下文转向</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统 Boids / 吸引力 + 排斥力相加</strong>
+          目标在柱子正后方时，向前的吸引力 <code>+1</code> 和柱子向后的排斥力 <code>-1</code> <strong>刚好抵消成 0</strong>——AI 当场死机卡在柱子正前面原地颤抖！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 上下文转向（兴趣环 − 危险环）</strong>
+          正前方那根槽被柱子标红归零后，<strong>左前 22° 和右前 22° 的绿色兴趣槽立刻胜出</strong>！AI 毫不犹豫丝滑贴着柱子边绕过去，永远不会在障碍物前力平衡卡死！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：全书最值钱的 10 行通用 AI 移动代码</h3>
+      <ol>
+        <li>预先存好 16 个均匀分布的单位方向向量 <code>DIRS[0..15]</code>。</li>
+        <li><strong>填兴趣环 <code>interest[i]</code></strong>：算每个方向和目标方向的 <code>dot</code> 点乘（越朝向目标分越高）。</li>
+        <li><strong>填危险环 <code>danger[i]</code></strong>：往该方向看一眼障碍墙和迎面子弹，越近越危险。</li>
+        <li>把 <code>interest[i] = max(0, interest[i] - danger[i])</code>，加权合成最终方向即可！</li>
+      </ol>
+      <pre class="code-block"><span class="kw">for</span> (i = <span class="num">0</span>; i &lt; <span class="num">16</span>; i++) {
+  interest[i] = Math.<span class="fn">max</span>(<span class="num">0</span>, <span class="fn">dot</span>(DIRS[i], toTarget));
+  danger[i]   = <span class="fn">probeObstaclesAndBullets</span>(me.pos, DIRS[i]);
+  <span class="kw">const</span> weight = Math.<span class="fn">max</span>(<span class="num">0</span>, interest[i] - danger[i] * dangerMult);
+  steerX += DIRS[i].x * weight; steerY += DIRS[i].y * weight;
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>几乎全品类通吃</strong>：俯视角动作射击、弹幕战机敌机、赛车贴弯超车 AI、宠物/僚机丝滑跟随、近战 Boss 侧翼绕步。</li>
+        <li><strong>小技巧</strong>：为了防止正前方完全对称时左右犹豫，给上一帧选中的方向加一点微小的 <code>+0.12</code> 惯性偏好，它就会极其果断地挑一侧优雅绕过！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《弹幕华尔兹刺客》</h3>
+      <p style="margin:0;">
+        只需这 10 行上下文转向，你就能做出一款让玩家惊呼“这 Boss 是真人操控的吧？！”的动作游戏——敌方刺客会一边贴着你的掩体游走找背刺角度，一边在你的散弹枪弹幕缝隙间跳着优雅的华尔兹闪避反杀！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-40"><span class="pill green">🎮 含交互沙盒</span><section id="demo-40" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-ai">第四卷 · 敌人 AI、群体战术与决策</span>
+      <span class="tag tag-diff">编号 #40 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>40. 贝叶斯信念地图（Bayesian Belief Map）</h2>
+    <p class="chapter-lead">
+      潜行游戏最让人心跳飙到 180 的“活体搜查 AI”！守卫丢了你之后不再傻站 3 秒就失忆，而是脑中实时演化一张<strong>红色“玩家藏身概率云”</strong>——<strong>用鼠标点击房间移动躲避手电筒，或扔石头把它的红色概率云全骗去东边！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-40.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">潜行玩家操作</span>
+        <button id="v40-tool-move" class="btn active-good">🕵️ 点击地图移动潜行者</button>
+        <button id="v40-tool-noise" class="btn active-bad">🔊 点击扔石子制造假噪音！</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v40-reset" class="btn">🔄 重开潜行局</button>
+        <button id="v40-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v40-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>红色越深 = 守卫越怀疑你藏在那里！</strong>手电筒扫过的空房瞬间归零变黑，没搜过的盲区概率会随时间慢慢扩散变红，守卫永远奔向最红的角落！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v40-box-alert" class="metric-box good">
+            <div class="metric-label">守卫当前警觉状态</div>
+            <div id="v40-metric-state" class="metric-value" style="font-size:16px;">概率搜查中</div>
+            <div id="v40-metric-peak" class="metric-sub">最高怀疑点：0%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">被发现次数</div>
+            <div id="v40-metric-caught" class="metric-value">0 次</div>
+            <div class="metric-sub">切“扔石子”调虎离山！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 守卫脑内推演旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>概率扩散速度（守卫猜你跑得多快）</span><b id="v40-val-diff">0.12</b></span>
+            <input id="v40-diff" type="range" min="0.02" max="0.30" step="0.02" value="0.12" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v40-opt-cloud" checked />
+            <span><strong>戴上“读心护目镜”</strong>（透视守卫脑中的红色概率云图！）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试绝妙的“调虎离山”：</strong>先故意在左房间晃一下吸引守卫，立刻溜进右下角落；再切 <strong>🔊 扔石子</strong> 点一下左上角——亲眼看着守卫脑里的红色概率云瞬间被抽到左上角，它拔腿狂奔过去搜查，你大摇大摆从背后溜走！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：失忆型守卫 vs 贝叶斯概率搜查</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统潜行 AI（头顶问号 5 秒消失）</strong>
+          玩家当着守卫面钻进草丛，守卫走过来看一眼没看见，说一句“大概是风吹的”就彻底失忆走回原位，毫无紧张感。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 贝叶斯信念地图（概率扩散 + 视野清零 + 证据注入）</strong>
+          守卫在最后见你处放 <code>100%</code> 概率，每秒按玩家移速向外扩散；<strong>手电筒照过空地就把该格概率归零并重归一化</strong>——没照过的床底和衣柜概率自然飙升，逼得守卫像猎犬一样步步紧逼！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3 步贝叶斯更新循环</h3>
+      <ol>
+        <li><strong>预测扩散（Predict）</strong>：每隔 0.1 秒把每格概率向可通行 4 邻居扩散一点（模拟玩家可能偷偷溜走了）。</li>
+        <li><strong>观测归零（Update）</strong>：若玩家在视野扇形内，把玩家脚下格置 <code>1.0</code> 其余归 <code>0</code>；若不在视野内，把<strong>视野照到的所有空地概率归 <code>0</code></strong>，再把剩余概率除以总和归一化（总和恒为 1！）。</li>
+        <li><strong>噪音证据</strong>：听到声响时，在声源周围叠一层高斯概率峰，守卫立刻奔向全场最高概率格搜查！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 1. 概率随时间向周围房间扩散</span>
+belief = <span class="fn">diffuseToOpenNeighbors</span>(belief, moveRate);
+<span class="cm">// 2. 视野照到的空地“证明玩家不在那儿”→ 概率清零！</span>
+<span class="kw">for</span> (cell <span class="kw">of</span> visibleCells) <span class="kw">if</span> (!seesPlayer) belief[cell] = <span class="num">0</span>;
+<span class="fn">normalizeSumToOne</span>(belief); <span class="cm">// 未搜区域的怀疑概率自动飙升！</span>
+guard.<span class="fn">moveTo</span>(<span class="fn">argmax</span>(belief));</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《异形：隔离》《潜龙谍影 V》《耻辱》等高张力潜行恐怖游戏、猫鼠捉迷藏联机 AI、海战声呐反潜搜索。</li>
+        <li><strong>心理体验妙招</strong>：别让守卫真的开透视作弊——只要它严格按贝叶斯图搜查，玩家就算被抓也会心服口服地大喊“哇，它居然猜到我绕去二楼了！”，这才是顶级的公平压迫感。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《读心护目镜潜行》</h3>
+      <p style="margin:0;">
+        直接把守卫脑中的贝叶斯概率云作为核心 UI 展示给玩家！你戴上读心镜看见整栋大楼浮现出敌人的红色猜疑云，一边故意敲管子、关电灯把红色概率云“诱导捏造”到假房间，一边踩着它刚搜完变黑的 0% 绝对盲区潇洒脱身！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-03.html">← 上一卷</a><a href="vol-05.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

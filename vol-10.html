@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第十卷：底层黑科技与奇技淫巧（91–100）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-09.html">← 上一卷</a><a href="vol-11.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第十卷：底层黑科技与奇技淫巧（91–100）</h1><span class="pill green">🎮 含交互沙盒</span><p>核心关键词：<strong>打破物理与架构天花板</strong>——这些藏在引擎地基里的黑科技，往往能直接催生出“别人根本做不出来”的独特品类。</p>
+<div class="anchors"><a href="#algo-91" title="对象池与数据导向设计（Object Pool &amp; ECS）">🎮#91</a><a href="#algo-92" title="帧同步与回滚网络代码（Deterministic Lockstep &amp; GGPO Rollback）">🎮#92</a><a href="#algo-93" title="8 邻域位掩码自动铺砖（Bitmask Auto-Tiling / 47-Tile）">🎮#93</a><a href="#algo-94" title="战争迷雾与幽灵记忆层（Fog of War &amp; Shroud）">🎮#94</a><a href="#algo-95" title="脏标记与响应式依赖图（Dirty Flag &amp; Reactive Graph）">🎮#95</a><a href="#algo-96" title="字典树与编辑距离（Trie &amp; Levenshtein Distance）">🎮#96</a><a href="#algo-97" title="坐标哈希确定性生成（Spatial Hash PRNG）">🎮#97</a><a href="#algo-98" title="领跑预测与死区摄像机（Deadzone &amp; Look-Ahead Camera）">🎮#98</a><a href="#algo-99" title="扫描线算法与实时圈地面积（Sweep Line &amp; Shoelace Formula）">🎮#99</a><a href="#algo-100" title="运行时规则引擎与语义图（Dynamic Rule Engine / 《Baba Is You》式元算法）">🎮#100</a></div><article id="algo-91"><span class="pill green">🎮 含交互沙盒</span><section id="demo-91" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十卷 · 底层黑科技与奇技淫巧</span>
+      <span class="tag tag-diff">编号 #91 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>91. 对象池与数据导向设计（Object Pool &amp; ECS）</h2>
+    <p class="chapter-lead">
+      为什么同样同屏 2000 颗弹幕，新手写的 <code>new Bullet()</code> 每隔两秒就卡一下（GC 停顿），而《吸血鬼幸存者》《异星工厂》同屏上万单位却丝滑 60 帧？<strong>切换「🔴 传统 new/GC」与「🟢 对象池 + 连续内存 SoA」，狂点“💥 爆发弹幕雨”，亲眼看底部内存槽位图与帧耗时尖刺的差距！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-91.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">内存架构切换</span>
+        <button id="v91-mode-pool" class="btn active-good">🟢 对象池 + 连续数组 (SoA)</button>
+        <button id="v91-mode-gc" class="btn">🔴 传统 new / 销毁 (频繁 GC)</button>
+        <button id="v91-burst" class="btn btn-action">💥 狂射 300 颗弹幕！</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v91-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 上半区 = 实时弹幕发射器；下半区 = <strong>底层内存可视化槽位图</strong>（绿色紧挨 = 对象池零分配复用，红色碎片闪烁 = 传统 GC 垃圾堆积触发卡顿掉帧！）。</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v91-box-gc" class="metric-box good">
+            <div class="metric-label">♻️ 累计内存分配 / GC 停顿</div>
+            <div id="v91-metric-alloc" class="metric-value">0 次分配</div>
+            <div id="v91-metric-gc" class="metric-sub">GC 卡顿尖刺：0 次</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🎯 活跃弹幕 / 池占用</div>
+            <div id="v91-metric-active" class="metric-value">0 / 1200</div>
+            <div id="v91-metric-hit" class="metric-sub">CPU 缓存命中：98%</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 弹幕发射强度</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>每秒发射弹幕数</span><b id="v91-val-rate">180 /秒</b></span>
+            <input id="v91-rate" type="range" min="40" max="420" step="20" value="180" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>ECS（SoA）为什么快 10 倍？</strong><br>
+            传统 OOP 把每个子弹当散落堆里的独立对象，CPU 读完 1 个就要跳去内存另一头；<strong>SoA（数组结构体）</strong>把所有 <code>x[] / y[] / vx[] / vy[]</code> 塞进连续 <code>Float32Array</code>，CPU 缓存行（Cache Line）一次预读 16 个坐标，吞吐量暴涨！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：边打边造垃圾（OOP+GC）vs 零分配预热池（Pool+SoA）</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统 <code>bullets.push(new Bullet())</code> + <code>splice</code></strong>
+          每秒制造几百个短命对象，垃圾回收器（GC）每隔几秒突然“全员定格”扫一次地，玩家体感就是莫名其妙的周期性微卡顿！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 对象池（Swap-Remove）+ TypedArray 连续内存</strong>
+          启动时一次性开好 <code>Float32Array(2000)</code>；子弹飞出屏幕不销毁，只需把<strong>最后一颗活跃子弹覆盖到它的槽位并 <code>count--</code></strong>——全程 <strong>0 次堆分配、0 次 GC 卡顿</strong>！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：Swap-Remove 零 GC 子弹池（仅 8 行！）</h3>
+      <ol>
+        <li>启动时预分配连续数组 <code>x, y, vx, vy</code> 和当前活跃数 <code>count = 0</code>。</li>
+        <li>生成新子弹直接写进下标 <code>count++</code>，无需 <code>new</code>！</li>
+        <li>子弹失效时用下标 <code>--count</code> 的末尾元素覆盖当前槽位（<code>O(1)</code> 紧密排布，绝不留空洞！）。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// O(1) Swap-Remove + 连续 Float32Array，全程 0 GC！</span>
+<span class="kw">const</span> x = <span class="kw">new</span> <span class="fn">Float32Array</span>(MAX), y = <span class="kw">new</span> <span class="fn">Float32Array</span>(MAX);
+<span class="kw">function</span> <span class="fn">kill</span>(i) {
+  <span class="kw">const</span> last = --count;
+  x[i] = x[last]; y[i] = y[last]; vx[i] = vx[last]; vy[i] = vy[last];
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：弹幕射击/割草肉鸽（《吸血鬼幸存者》）、粒子特效系统、伤害飘字、海量小兵/蚁潮单位、自动化工厂物品流。</li>
+        <li><strong>“脏数据幽灵”坑</strong>：复用池中旧对象时如果忘了重置某个标志位（如 <code>hasHit = false</code> 或 <code>tint = white</code>），新射出来的子弹会继承上一颗子弹的残留状态！务必在 <code>spawn()</code> 里显式初始化每一个字段！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《十万像素蚁潮微缩战争》</h3>
+      <p style="margin:0;">
+        直接用 6 条 <code>Float32Array</code> 存十万只蚂蚁的坐标、速度与阵营，彻底放弃传统 GameObject——别人同屏 500 兵就开始 PPT，你手机上都能流畅演出十万大军漫山遍野冲锋的史诗奇观！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-92"><span class="pill green">🎮 含交互沙盒</span><section id="demo-92" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十卷 · 底层黑科技与奇技淫巧</span>
+      <span class="tag tag-diff">编号 #92 · 上手难度 ★★★★☆</span>
+    </div>
+    <h2>92. 帧同步与回滚网络代码（Lockstep &amp; GGPO Rollback）</h2>
+    <p class="chapter-lead">
+      为什么跨国打《街霸 6》依然能 0 延迟丝滑对刀，而老式帧同步网速一抖就全屏卡死转圈？<strong>拖动下方网络延迟滑块，狂点“🥊 P2 突发变招（制造预测失误！）”，亲眼看上下两条时间轴对比「🔴 传统锁步卡死」vs「🟢 GGPO 瞬间回滚 3 帧无缝重算」！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-92.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">联机网络对抗实验</span>
+        <button id="v92-feint" class="btn active-good">🥊 P2 突发变招（触发 GGPO 回滚！）</button>
+        <button id="v92-spike" class="btn btn-action">📡 制造网络抖动 (+160ms)</button>
+        <button id="v92-pause" class="btn">⏸️ 暂停看时间轴</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v92-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 上轨 = <strong>🔴 传统帧同步（Lockstep）</strong>：没收到对面网络包就原地冻结卡顿；下轨 = <strong>🟢 GGPO 回滚</strong>：本地先猜对面动作 0 延迟狂奔，真包迟到若猜错立刻在 1ms 内倒带重算追平！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box bad">
+            <div class="metric-label">🔴 传统锁步冻结时长</div>
+            <div id="v92-metric-freeze" class="metric-value">0 帧卡顿</div>
+            <div id="v92-metric-lat" class="metric-sub">体感输入延迟：100 ms</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">🟢 GGPO 后台回滚次数</div>
+            <div id="v92-metric-rb" class="metric-value">0 次回滚</div>
+            <div id="v92-metric-local" class="metric-sub">本地操控延迟：0 ms！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 模拟跨国网络延迟 (RTT)</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>单程网络延迟（帧数）</span><b id="v92-val-lag">4 帧 (66ms)</b></span>
+            <input id="v92-lag" type="range" min="1" max="8" step="1" value="4" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么 GGPO 预测成功率高达 90%？</strong><br>
+            因为人类每秒最多按 5~8 次键，而在 60 FPS 游戏里，<strong>90% 的帧里玩家的按键根本没变！</strong>GGPO 只需假设“对面这一帧继续按上一帧的键”，绝大部分时候根本不用回滚；偶尔猜错，瞬间回退 3 帧在后台静默重算即可！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：等包等到天荒地老（Lockstep）vs 零延迟先演后补（Rollback）</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统帧同步（Deterministic Lockstep）</strong>
+          每帧必须等所有玩家的按键包到齐才推进——只要有一个人 Wi-Fi 抖动 150ms，全场所有人画面一起卡成 PPT，手感像在水里游泳。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 GGPO 回滚同步（Rollback Netcode）</strong>
+          本地按键 0ms 立即生效，同时猜测远端输入继续演进；每帧把快照存进环形栈（参见 #60！），迟到的真实包若与猜测不符，<strong>1 毫秒内无声回滚重算到当前帧</strong>！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：确定性逻辑帧 + 快照回滚 6 行伪代码</h3>
+      <ol>
+        <li>游戏逻辑必须 100% 确定性（同输入 + 同随机种子 = 同结果，绝不依赖浮动 <code>dt</code>）。</li>
+        <li>每帧保存轻量状态快照 <code>snapshots[frame]</code>，缺失远端输入时沿用上一帧输入预测推进。</li>
+        <li>收到历史帧 <code>f</code> 的真实远端包发现与预测不同时，立刻回档并快进重算到 <code>curFrame</code>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// GGPO 回滚核心：发现第 f 帧猜错了？1ms 内后台倒带重算追回现在！</span>
+<span class="kw">if</span> (realInput[f] !== predictedInput[f]) {
+  <span class="fn">loadSnapshot</span>(snapshots[f]);
+  <span class="kw">for</span> (<span class="kw">let</span> t = f; t &lt; curFrame; t++) {
+    <span class="fn">stepDeterministicLogic</span>(localIn[t], realOrPredRemote[t]);
+    snapshots[t + <span class="num">1</span>] = <span class="fn">saveSnapshot</span>();
+  }
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：格斗/动作对战（《街霸 6》《罪恶装备》）、双人合作解谜、体育竞技、小型 RTS（帧同步带宽省 99%！）。</li>
+        <li><strong>音效鬼畜避坑</strong>：后台 1ms 内连算 4 帧追进度时，如果把音效播放和逻辑绑死，会一瞬间连放 4 遍“咚咚咚咚”！务必在回滚重算期间设 <code>isResimulating = true</code>，只在最终渲染帧播放声音与粒子！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《一份输入日志 = 联机 + 观战 + 百人死亡回放》</h3>
+      <p style="margin:0;">
+        一旦你把核心逻辑做成了确定性帧步进，不仅能用极小带宽跑联机回滚，还能把整局 5 分钟激战压缩成一个 <strong>12 KB 的按键录像文件</strong>——全服排行榜点谁就能直接看他的 60 帧实机回放，甚至把 100 个玩家的录像叠在同一张地图里跑百人竞速！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-93"><span class="pill green">🎮 含交互沙盒</span><section id="demo-93" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十卷 · 底层黑科技与奇技淫巧</span>
+      <span class="tag tag-diff">编号 #93 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>93. 8 邻域位掩码自动铺砖（Bitmask Auto-Tiling）</h2>
+    <p class="chapter-lead">
+      在《泰拉瑞亚》《星露谷物语》《蔚蓝》里，不管你怎么乱挖洞、乱堆土块，泥土表面永远自动长出青草皮、悬崖边自动修圆角、底部自动垂下石笋！<strong>直接在下方画布按住鼠标左键铺土、右键（或切橡皮）挖洞，打开“显示二进制掩码”，看 4 行位运算如何秒变美术修边大师！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-93.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">沙盒地形笔刷</span>
+        <button id="v93-tool-draw" class="btn active-good">🧱 铺设地形块</button>
+        <button id="v93-tool-erase" class="btn">⛏️ 挖掘洞穴</button>
+        <label class="toggle-chip"><input id="v93-show-bits" type="checkbox" checked /> 🔢 显示位掩码数值 (0–15)</label>
+      </div>
+      <div class="toolbar-group">
+        <button id="v93-regen" class="btn btn-action">🎲 随机生成新洞穴</button>
+        <button id="v93-clear" class="btn">🧹 清空画布</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v93-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>在网格上任意涂抹或挖洞！</strong>每个土块实时检查 上(1) / 右(2) / 下(4) / 左(8) 四个邻居：上面没邻居自动长绿草、左右没邻居自动修圆角、下面没邻居自动挂石底阴影！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🔍 鼠标悬停格位掩码</div>
+            <div id="v93-metric-mask" class="metric-value">0b1111 (15)</div>
+            <div id="v93-metric-desc" class="metric-sub">四面全连：深层岩芯</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🧱 当前地形块数</div>
+            <div id="v93-metric-count" class="metric-value">0 块</div>
+            <div id="v93-metric-cost" class="metric-sub">单格查表：O(1) 位运算</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎨 切换生态主题</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>地貌材质</span><b id="v93-val-theme">翠绿草地洞窟</b></span>
+            <input id="v93-theme" type="range" min="0" max="2" step="1" value="0" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>位掩码怎么把 4 个方向压成 1 个整数？</strong><br>
+            • 上有邻居 <code>+1</code> (<code>0001</code>) · 右有邻居 <code>+2</code> (<code>0010</code>)<br>
+            • 下有邻居 <code>+4</code> (<code>0100</code>) · 左有邻居 <code>+8</code> (<code>1000</code>)<br>
+            4 邻域正好对应 <code>0..15</code> 共 16 种图块；加上 4 个斜角并剔除无效角，就是业界最经典的 <strong>47-Tile 完美无缝图集</strong>！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：死板方砖块 vs 位掩码实时自动修边</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 普通单贴图网格（所有格子画同一个棕色方块）</strong>
+          边缘全是生硬的 90° 直角锯齿，既分不清哪里是草顶、哪里是洞底，也没有任何空间层次感。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 位掩码自动铺砖（Bitmask Auto-Tiling）</strong>
+          只需 4 行按位或运算 <code>mask = N | (E&lt;&lt;1) | (S&lt;&lt;2) | (W&lt;&lt;3)</code>，玩家每挖掉一锄头，只需顺手重算周围 8 个邻居的掩码，整座洞穴瞬间像插画师亲手修过边一样丝滑！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：4 行位运算一步算出图块编号</h3>
+      <ol>
+        <li>检查当前格子的上、右、下、左邻居是否为同类砖块。</li>
+        <li>按位拼接成整数 <code>mask ∈ [0..15]</code>，直接当数组下标取出对应贴图 ID！</li>
+        <li>进阶版（47-Tile）：仅当“上和右同时存在”时才检查右上角，避免多余贴图组合！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 4 行位运算搞定所有边缘、圆角、孤岛与草皮自动贴合！</span>
+<span class="kw">let</span> mask = <span class="num">0</span>;
+<span class="kw">if</span> (<span class="fn">solid</span>(x, y - <span class="num">1</span>)) mask |= <span class="num">1</span>; <span class="cm">// 上 (North)</span>
+<span class="kw">if</span> (<span class="fn">solid</span>(x + <span class="num">1</span>, y)) mask |= <span class="num">2</span>; <span class="cm">// 右 (East)</span>
+<span class="kw">if</span> (<span class="fn">solid</span>(x, y + <span class="num">1</span>)) mask |= <span class="num">4</span>; <span class="cm">// 下 (South)</span>
+<span class="kw">if</span> (<span class="fn">solid</span>(x - <span class="num">1</span>, y)) mask |= <span class="num">8</span>; <span class="cm">// 左 (West)</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：2D 沙盒挖掘（《泰拉瑞亚》）、农场道路与围栏（《星露谷》）、平台跳跃关卡编辑器（《蔚蓝》《马里奥制造》）、RTS 海岸线过渡。</li>
+        <li><strong>地图边界判定技巧</strong>：地图最边缘的格子越界时，<code>solid(outOfBounds)</code> 应该返回 <strong><code>true</code></strong>（视为实心），这样贴在屏幕边缘的岩壁才会自然延伸出去，而不会莫名其妙长出一排草皮圆角！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《边挖边长生态的动态迷宫》</h3>
+      <p style="margin:0;">
+        不仅用位掩码修边，还把掩码变成玩法规则——只要某块土的上方变成空（<code>(mask &amp; 1) === 0</code>），3 秒后自动长出可攀爬的藤蔓或发光蘑菇；底部悬空（<code>(mask &amp; 4) === 0</code>）则会滴落腐蚀酸液！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-94"><span class="pill green">🎮 含交互沙盒</span><section id="demo-94" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十卷 · 底层黑科技与奇技淫巧</span>
+      <span class="tag tag-diff">编号 #94 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>94. 战争迷雾与幽灵记忆层（Fog of War &amp; Shroud）</h2>
+    <p class="chapter-lead">
+      《星际争霸》和《文明》最扣人心弦的心理战，正是“<strong>我知道那片灰暗迷雾里 2 分钟前有座敌方兵营，但我根本不知道他现在是不是已经偷偷拆掉搬家了</strong>”！<strong>移动鼠标或点击指挥侦察兵探图，再点“🏃 敌军在迷雾中偷偷转移！”，亲眼体验三态战争迷雾与幽灵记忆层的信息差博弈！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-94.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">侦察指挥台</span>
+        <button id="v94-move-enemy" class="btn active-good">🏃 敌军在迷雾中偷偷搬家！</button>
+        <button id="v94-god" class="btn">👁️ 上帝视角偷看真相</button>
+        <button id="v94-reset" class="btn">🔄 重置全黑战争迷雾</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v94-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>在地图上移动鼠标（或点击）派蓝方侦察兵巡逻！</strong>纯黑 = 未探索；<strong>灰暗区 = 幽灵记忆层</strong>（显示你上次看见的过时敌军幻影）；亮区 = 实时视野（走过去拆穿幻影！）。</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🗺️ 地图探索度</div>
+            <div id="v94-metric-exp" class="metric-value">0%</div>
+            <div id="v94-metric-vis" class="metric-sub">实时视野占比：0%</div>
+          </div>
+          <div id="v94-box-intel" class="metric-box">
+            <div class="metric-label">👻 幽灵记忆情报状态</div>
+            <div id="v94-metric-intel" class="metric-value">情报最新</div>
+            <div id="v94-metric-ghost" class="metric-sub">记忆幻影：0 处</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 侦察兵视野半径</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>实时视野半径 R</span><b id="v94-val-rad">105 px</b></span>
+            <input id="v94-rad" type="range" min="60" max="170" step="5" value="105" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>三态迷雾 + 幽灵快照的内存秘密：</strong><br>
+            • 状态 <code>0</code>（未探索）：全黑遮罩，什么都不画；<br>
+            • 状态 <code>1</code>（已探索灰雾）：<strong>只画缓存的静态建筑幽灵</strong>，绝不更新敌军真实移动；<br>
+            • 状态 <code>2</code>（当前视野）：全亮绘制真实世界，并刷新该格子的记忆快照！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：全图透明上帝视角 vs 三态战争迷雾心理博弈</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 只有“黑/白”两态（离开视野就全抹黑）</strong>
+          玩家刚走开两步就忘了刚才那座金矿和兵营在哪，不得不靠脑子死记地图，体验极其折磨。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 三态战争迷雾（黑 → 灰暗幽灵快照 → 亮）</strong>
+          既帮玩家记住了已探明地形和上次看到的建筑，又<strong>故意隐藏敌军离开后的真实动向</strong>——走回灰区发现兵营竟然凭空消失的一瞬间，后背瞬间发凉！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：每帧先把 2 降级为 1，再点亮视野内的 2</h3>
+      <ol>
+        <li>维护一张低分辨率字节数组 <code>fog[w * h]</code>（值为 <code>0 / 1 / 2</code>）和一张幽灵记忆数组 <code>memory[w * h]</code>。</li>
+        <li>每帧更新前，把所有 <code>fog[i] === 2</code> 降级为 <code>1</code>（变成灰雾）。</li>
+        <li>以我方单位为中心扫圆（或做视野射线），把可见格设为 <code>2</code> 并把真实建筑拷贝进 <code>memory[i]</code>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 三态战争迷雾标准帧更新：2→1 降级，再点亮视野更新记忆层！</span>
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; fog.length; i++) <span class="kw">if</span> (fog[i] === <span class="num">2</span>) fog[i] = <span class="num">1</span>;
+<span class="kw">for</span> (<span class="kw">const</span> cell <span class="kw">of</span> <span class="fn">visibleCells</span>(scout, radius)) {
+  fog[cell] = <span class="num">2</span>;
+  memorySnapshot[cell] = realWorld[cell]; <span class="cm">// 刷新幽灵记忆！</span>
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：RTS 即时战略（《星际》《魔兽》）、4X 策略（《文明》）、MOBA 草丛视野、潜行侦察与战术回合制。</li>
+        <li><strong>锯齿边缘丝滑化技巧</strong>：直接把 40×24 的低清迷雾网格画出来全是马赛克方块。把迷雾先画在一张极小的离屏 Canvas 上，再用双线性放大 + 轻度羽化叠加到主屏幕，<strong>0.2ms 就能拥有 3A 级柔和迷雾边缘</strong>！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《会腐烂与被伪造的“虚假记忆迷雾”》</h3>
+      <p style="margin:0;">
+        不仅缓存上次见到的建筑，还允许敌方间谍在灰暗迷雾里布设<strong>“充气假坦克”</strong>——你的记忆层里依然显示敌军大军压境，害你重兵防守，其实真部队早就绕后偷家了！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-95"><span class="pill green">🎮 含交互沙盒</span><section id="demo-95" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十卷 · 底层黑科技与奇技淫巧</span>
+      <span class="tag tag-diff">编号 #95 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>95. 脏标记与响应式依赖图（Dirty Flag &amp; Reactive Graph）</h2>
+    <p class="chapter-lead">
+      《异星工厂》里几万条传送带和电路如果每帧全部重算一遍早卡爆了，为什么它能稳如泰山？秘密就是<strong>“脏标记（Dirty Flag）”——上游没变就彻底休眠跳过，只顺着依赖链重算真正变脏的那几个节点！</strong><strong>直接点击画布左侧的 3 个输入开关，对比「🟢 脏标记懒计算」与「🔴 每帧全图傻算」的 CPU 开销差距！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-95.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">响应式计算引擎对比</span>
+        <button id="v95-mode-dirty" class="btn active-good">🟢 脏标记局部重算（休眠省电）</button>
+        <button id="v95-mode-brute" class="btn">🔴 每帧全图暴力重算</button>
+        <button id="v95-pulse" class="btn btn-action">⚡ 随机拨动一个上游开关！</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v95-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>直接点击左侧 3 个圆形输入开关（A / B / C）拨动数值！</strong>观察琥珀色“脏标记波浪”只顺着受影响的支路精准唤醒重算，其余无关节点保持 💤 休眠（0 计算耗时）！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v95-box-save" class="metric-box good">
+            <div class="metric-label">⚡ 本次触发重算节点数</div>
+            <div id="v95-metric-evals" class="metric-value">3 / 12 节点</div>
+            <div id="v95-metric-save" class="metric-sub">省下 75% CPU 算力！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📊 累计总计算次数</div>
+            <div id="v95-metric-total" class="metric-value">0 次</div>
+            <div id="v95-metric-sleep" class="metric-sub">休眠节点：9 个 💤</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 为什么这招在引擎里无处不在？</h4>
+          <div class="bug-box">
+            • <strong>3D 场景树（Transform）</strong>：父节点没动，子节点的世界矩阵全部跳过矩阵乘法；<br>
+            • <strong>RPG 角色面板</strong>：没换装备、没加减 Buff 时，攻击力/暴击率直接读缓存；<br>
+            • <strong>红石/电网系统</strong>：只有拨动拉杆或炸断电线时，才顺着连线唤醒下游机器！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：每帧全图空转烧机 vs 精准唤醒的脏标记依赖图</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 朴素每帧 <code>updateAll()</code></strong>
+          哪怕玩家站着不动看风景，CPU 每秒依然把 10,000 个属性公式和电路门傻算 60 遍，手机 5 分钟烫成暖手宝。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 脏标记（Dirty Flag）+ 响应式依赖传播</strong>
+          上游改动时只把下游沿途节点标上 <code>dirty = true</code>；真正读取数值时，发现 <code>!dirty</code> 直接返回缓存，真正做到<strong>“零变动 = 零开销”</strong>！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：推脏标记（Mark Dirty）+ 懒求值（Lazy Get）</h3>
+      <ol>
+        <li>每个节点存 <code>value</code>、<code>dirty = true</code> 和下游列表 <code>dependents[]</code>。</li>
+        <li>上游改值时调用 <code>markDirty()</code>，递归把所有下游标记 <code>dirty = true</code>（已脏则立刻剪枝返回！）。</li>
+        <li>读取 <code>getValue()</code> 时，若 <code>dirty</code> 才重算并清零标志，否则 O(1) 秒返缓存！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 7 行经典脏标记：改上游只推标，读下游才懒算！</span>
+<span class="kw">function</span> <span class="fn">markDirty</span>(node) {
+  <span class="kw">if</span> (node.dirty) <span class="kw">return</span>; <span class="cm">// 已脏则剪枝，避免重复遍历！</span>
+  node.dirty = <span class="kw">true</span>;
+  <span class="kw">for</span> (<span class="kw">const</span> dep <span class="kw">of</span> node.dependents) <span class="fn">markDirty</span>(dep);
+}
+<span class="kw">function</span> <span class="fn">getVal</span>(n) {
+  <span class="kw">if</span> (n.dirty) { n.val = n.<span class="fn">compute</span>(); n.dirty = <span class="kw">false</span>; }
+  <span class="kw">return</span> n.val;
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：自动化工厂与电路（《异星工厂》《我的世界》红石）、RPG 复杂属性/装备/Buff 面板、UI 布局排版引擎、3D 骨骼与场景层级树。</li>
+        <li><strong>漏标脏的隐蔽 Bug</strong>：脏标记最常见的 Bug 是“某个途径偷偷改了源数据却忘了调 <code>markDirty()</code>”，导致界面显示旧数值！务必把源数据封装在 <code>setter</code> 里，确保任何修改都自动触发标脏！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《玩家亲手搭超大型魔法逻辑电路》</h3>
+      <p style="margin:0;">
+        用脏标记依赖图做底层，你可以放心地让玩家在沙盒里用传感器、逻辑门和魔法导管搭出几千个节点的巨型自动化城防系统——平时休眠几乎不耗电，只有怪物踩中入口压板那一秒，整条防御链瞬间电光火石般依次激活！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-96"><span class="pill green">🎮 含交互沙盒</span><section id="demo-96" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十卷 · 底层黑科技与奇技淫巧</span>
+      <span class="tag tag-diff">编号 #96 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>96. 字典树与编辑距离（Trie &amp; Levenshtein Distance）</h2>
+    <p class="chapter-lead">
+      想做一款“<strong>急着敲 <code>FIREBALL</code> 却手抖敲成 <code>FIREWALL</code>，结果真给你召出一堵火焰墙</strong>”的爆笑咒语法师游戏？<strong>直接在下方输入框敲咒语（或点快捷手抖错词），亲眼看 Trie 字典树逐字点亮检索路径 + 编辑距离自动触发容错与离谱变异法术！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-96.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">吟唱咒语（支持打错字！）</span>
+        <input id="v96-input" type="text" value="FIREBALL" placeholder="输入 FIREBALL / HEAL / FROST…" style="padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-family:ui-monospace,monospace;font-weight:700;text-transform:uppercase;width:170px;" />
+        <button id="v96-cast" class="btn active-good">🪄 吟唱施法！</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v96-typo-1" class="btn btn-action">🤪 手抖：FIREWALL (差1字)</button>
+        <button id="v96-typo-2" class="btn">🤪 手抖：FROSST (多1字)</button>
+        <button id="v96-typo-3" class="btn">🤪 手抖：HEEL (换1字)</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v96-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧 = 实时点亮的 <strong>Trie 前缀字典树</strong>（每敲一个字母 O(1) 顺树枝下探）；右侧 = <strong>Levenshtein 编辑距离</strong>匹配面板（距离 0 = 完美原咒 · 距离 1–2 = 触发畸变/容错魔法！）。</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v96-box-res" class="metric-box good">
+            <div class="metric-label">🔮 触发法术结果</div>
+            <div id="v96-metric-spell" class="metric-value">🔥 完美火球术</div>
+            <div id="v96-metric-sub" class="metric-sub">编辑距离 = 0（精准吟唱）</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🌳 Trie 前缀命中</div>
+            <div id="v96-metric-trie" class="metric-value">命中 8 步</div>
+            <div id="v96-metric-cand" class="metric-sub">最近标准咒语：FIREBALL</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>📖 咒语词典（试试故意拼错它们！）</h4>
+          <div class="bug-box">
+            <code>FIREBALL</code>（火球） · <code>FIREWALL</code>（火墙）<br>
+            <code>FROST</code>（冰霜） · <code>FLASH</code>（闪现）<br>
+            <code>HEAL</code>（治疗） · <code>HASTE</code>（加速）<br>
+            <strong>编辑距离（Levenshtein）</strong>会算出把你的输入变成目标词最少需要几次“增 / 删 / 改”——距离 ≤ 2 就宽容施法或爆出搞笑变异效果！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：一字拼错直接“无效命令” vs 字典树极速提示 + 编辑距离容错</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 死板 <code>input === "FIREBALL"</code> 全等判断</strong>
+          紧张战斗中多按了一个字母就判哑火，而且每敲一个字都要遍历整个 5000 词表做模糊提示，体验僵硬。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Trie 前缀树（O(L) 秒级高亮）+ 编辑距离（幽默容错）</strong>
+          敲字母瞬间沿着 Trie 树枝点亮提示；就算敲歪 1~2 个字母，编辑距离立刻救场并能衍生出<strong>“歪嘴念经触发畸变魔法”</strong>的绝妙喜剧玩法！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：Trie 嵌套对象 + 7 行编辑距离 DP</h3>
+      <ol>
+        <li>建 Trie 树：把每个词逐字符插入嵌套对象 <code>node = node[ch] ||= {}</code>，结尾标 <code>node.word = w</code>。</li>
+        <li>若 Trie 查不到精确词，对候选词跑 <strong>Levenshtein DP</strong> 算出最小增删改步数。</li>
+        <li>距离为 0 放标准大招，距离 1–2 放“变异版”或提示自动纠错！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 编辑距离 DP 核心：插入 / 删除 / 替换 三者取最小代价</span>
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">1</span>; i &lt;= a.length; i++)
+  <span class="kw">for</span> (<span class="kw">let</span> j = <span class="num">1</span>; j &lt;= b.length; j++)
+    dp[i][j] = a[i-<span class="num">1</span>] === b[j-<span class="num">1</span>] ? dp[i-<span class="num">1</span>][j-<span class="num">1</span>]
+      : <span class="num">1</span> + Math.<span class="fn">min</span>(dp[i-<span class="num">1</span>][j], dp[i][j-<span class="num">1</span>], dp[i-<span class="num">1</span>][j-<span class="num">1</span>]);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：打字战斗游戏（《死亡打字员》《Epistory》）、拼词肉鸽、游戏内控制台/指令自动补全、关键词搜索与敏感词过滤。</li>
+        <li><strong>超长词表性能技巧</strong>：词库上万条时别对所有词逐个算编辑距离——先用 <strong>Trie 树带剪枝分支限界搜索</strong>（超过最大容忍距离 <code>maxDist = 2</code> 立刻剪掉整棵子树），5 万词库依然 1 毫秒内秒出结果！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《手抖就会变异的打字大法师》</h3>
+      <p style="margin:0;">
+        Boss 扑面而来，你需要拼出 <code>METEOR</code> 召唤陨石——但如果你手忙脚乱差 1 个字母打成了 <code>MEATOR</code>，游戏不会冷冰冰报“拼写错误”，而是真的从天上砸下一块 500 斤重的大烤肉把 Boss 砸晕！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-97"><span class="pill green">🎮 含交互沙盒</span><section id="demo-97" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十卷 · 底层黑科技与奇技淫巧</span>
+      <span class="tag tag-diff">编号 #97 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>97. 坐标哈希确定性生成（Spatial Hash PRNG —《无人深空》核心）</h2>
+    <p class="chapter-lead">
+      《无人深空》号称 1800 亿亿颗星球，凭什么安装包还不到 20 GB？因为它<strong>一颗星球都没存硬盘里</strong>——所有星系全靠无状态坐标哈希 <code>hash(seed, x, y)</code> 0.01 毫秒现算现丢！<strong>拖动星图飞到 8 亿光年外，再一键瞬移回 <code>(0, 0)</code>，见证 0 字节存档如何 100% 精准复原每一颗星球！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-97.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">0 字节无限宇宙航行</span>
+        <button id="v97-jump-far" class="btn active-good">🚀 跃迁至 (888888, -420000)！</button>
+        <button id="v97-jump-home" class="btn btn-action">🏠 瞬移回老家 (0, 0) 验证复原</button>
+        <button id="v97-seed" class="btn">🎲 切换宇宙种子 #42</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v97-canvas" class="demo-canvas" width="720" height="420" style="cursor:grab;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>鼠标按住画布向任意方向无限拖拽探索（或点某个星区查看详情）！</strong>哪怕你往右飞一亿格再飞回来，每一颗星球的名称、颜色、光环和卫星都和刚才分毫不差——硬盘占用始终 <strong>0 Byte</strong>！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">📍 当前星区中心坐标</div>
+            <div id="v97-metric-pos" class="metric-value">(0, 0)</div>
+            <div id="v97-metric-seed" class="metric-sub">宇宙种子：Seed #42</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">💾 无限宇宙内存/存档占用</div>
+            <div id="v97-metric-mem" class="metric-value">0 Bytes</div>
+            <div id="v97-metric-star" class="metric-sub">悬停查看单星哈希</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🔭 当前选中星球的现算基因</h4>
+          <div id="v97-inspect" class="bug-box">
+            鼠标悬停或点击任意一颗星球，查看它的 <code>hash(seed, gx, gy)</code> 32 位哈希指纹如何直接切出“星球半径 + 颜色 + 卫星数 + 光环”！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：顺序伪随机（必须从头算）vs 无状态坐标哈希（跳哪算哪）</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统顺序随机数 <code>Math.random()</code></strong>
+          如果先从左往右走和先从右往左走，调随机数的顺序一变，同一块地皮长出来的树就全乱套了，逼着你必须把整张大地图存进硬盘！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 坐标哈希（Squirrel3 / xxHash）</strong>
+          <strong>纯函数无状态！</strong>只要传入 <code>(seed, x, y)</code>，不管你是走路过来的、传送过来的还是十年后重登的，0.001ms 算出的 32 位随机整数永远丝毫不差！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：GDC 名算法 Squirrel3（5 行位混洗封神！）</h3>
+      <ol>
+        <li>把二维坐标 <code>(x, y)</code> 用大质数拼成一维索引 <code>n = x + y * 198491317</code>。</li>
+        <li>乘以 3 个精心挑出的无规律十六进制位噪声常数并右移异或（完全消除网格条纹！）。</li>
+        <li>把返回的 32 位整数除以 <code>0xFFFFFFFF</code> 得到 <code>[0, 1)</code>，按需切分出星球的一切属性！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Squirrel3 坐标哈希：零状态、O(1)、跨平台 100% 确定一致！</span>
+<span class="kw">function</span> <span class="fn">squirrelHash</span>(x, y, seed = <span class="num">42</span>) {
+  <span class="kw">let</span> h = Math.<span class="fn">imul</span>(x, <span class="num">0xB5297A4D</span>) ^ Math.<span class="fn">imul</span>(y, <span class="num">0x68E31DA4</span>) ^ seed;
+  h = Math.<span class="fn">imul</span>(h ^ (h &gt;&gt;&gt; <span class="num">13</span>), <span class="num">0x1B56C4E9</span>);
+  <span class="kw">return</span> ((h ^ (h &gt;&gt;&gt; <span class="num">16</span>)) &gt;&gt;&gt; <span class="num">0</span>) / <span class="num">4294967295</span>;
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：无限星系与开放世界（《无人深空》《我的世界》区块）、海量 NPC 名字/外貌确定性生成、联机同步地图（只需传 1 个 4 字节 Seed！）。</li>
+        <li><strong>玩家改动怎么存（差分存档）</strong>：如果玩家炸毁了坐标 <code>(128, -45)</code> 的一棵树，不需要存整张图——只需在存档字典里记录一条极小的增量 <code>deltas["128,-45"] = { treeDestroyed: true }</code> 覆盖掉哈希默认值即可！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《只有 500 KB 的全宇宙坐标打卡游戏》</h3>
+      <p style="margin:0;">
+        全服玩家共享同一个宇宙 Seed，任何人在 <code>(91827, -44102)</code> 发现了一颗罕见的“三光环紫晶双星”，只要把这串坐标发到群里，全世界所有玩家输入坐标跃迁过去都能亲眼看见一模一样的奇观！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-98"><span class="pill green">🎮 含交互沙盒</span><section id="demo-98" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十卷 · 底层黑科技与奇技淫巧</span>
+      <span class="tag tag-diff">编号 #98 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>98. 领跑预测与死区摄像机（Deadzone &amp; Look-Ahead Camera）</h2>
+    <p class="chapter-lead">
+      为什么业余横版游戏跑起来让人头晕眼花、老是一头撞上刚进屏幕的尖刺，而《空洞骑士》《超级马里奥世界》的镜头却优雅又安心？<strong>用 <code>← → / A D</code> 操控小人奔跑折返（或看自动巡逻），一键对比「🔴 焊死中心镜头」vs「🟢 死区框 + 领跑预测前移」！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-98.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">镜头模式对比</span>
+        <button id="v98-mode-pro" class="btn active-good">🟢 大师镜头（死区 + 领跑预测）</button>
+        <button id="v98-mode-naive" class="btn">🔴 业余镜头（焊死主角正中心）</button>
+        <button id="v98-auto" class="btn active">🤖 自动折返跑演示</button>
+      </div>
+      <div class="toolbar-group">
+        <label class="toggle-chip"><input id="v98-overlay" type="checkbox" checked /> 📐 显示隐藏死区框 &amp; 预测准星</label>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v98-canvas" class="demo-canvas" width="720" height="420" tabindex="0"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>支持 <code>← → / A D</code> 左右跑动折返！</strong>开启大师镜头时：小人在虚线<strong>死区框（Deadzone）</strong>内小碎步微调时屏幕纹丝不动不晕眼；一旦全速冲刺，镜头立刻顺滑前移提前露出前方 68% 的视野！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">👀 前方可见视野占比</div>
+            <div id="v98-metric-fov" class="metric-value">68%</div>
+            <div id="v98-metric-dir" class="metric-sub">朝向：向右冲刺 →</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🎥 镜头偏移 / 抖动率</div>
+            <div id="v98-metric-off" class="metric-value">+118 px</div>
+            <div id="v98-metric-state" class="metric-sub">死区状态：领跑追踪中</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 镜头手感参数</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>领跑预测距离 (Look-Ahead)</span><b id="v98-val-ahead">125 px</b></span>
+            <input id="v98-ahead" type="range" min="0" max="180" step="5" value="125" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>死区半宽 (Deadzone)</span><b id="v98-val-dead">55 px</b></span>
+            <input id="v98-dead" type="range" min="0" max="110" step="5" value="55" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么“小碎步折返”最考验摄像机？</strong><br>
+            试试在原地左右微调躲子弹：焊死中心镜头会跟着主角疯狂左右猛甩让人秒晕；<strong>死区框</strong>允许主角在框内自由走动，只有撞到框边才轻推镜头！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：把相机焊死在主角脑门上 vs 死区 + 领跑预测</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 <code>cam.x = player.x</code> 硬绑定</strong>
+          高速奔跑时身后白白浪费 50% 屏幕，前方迎面飞来的陷阱留给玩家的反应时间少了一大截；微调走位时整个背景跟着抽搐。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 死区缓冲 + 速度前瞻（Look-Ahead）+ 指数阻尼</strong>
+          微调稳如老狗、冲刺视野开阔到让人舒畅——而且只比硬绑定多写了 <strong>8 行代码</strong>，却是 2D/3D 动作游戏质感分水岭！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：死区钳制 + 指数阻尼前瞻（8 行代码）</h3>
+      <ol>
+        <li>计算玩家相对镜头中心的水平偏移 <code>dx = player.x - camX</code>。</li>
+        <li>只有当 <code>Math.abs(dx) &gt; deadzone</code> 时才推动基础锚点，否则忽略小碎步。</li>
+        <li>在锚点上叠加平滑的 <code>facing * lookAhead</code>，用帧率无关指数插值 <code>1 - Math.exp(-speed * dt)</code> 跟随！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 帧率无关指数阻尼 + 死区 + 领跑预测（仅 6 行！）</span>
+<span class="kw">const</span> dx = player.x - anchorX;
+<span class="kw">if</span> (dx &gt; deadzone)  anchorX = player.x - deadzone;
+<span class="kw">if</span> (dx &lt; -deadzone) anchorX = player.x + deadzone;
+<span class="kw">const</span> targetX = anchorX + facing * lookAhead;
+camX += (targetX - camX) * (<span class="num">1</span> - Math.<span class="fn">exp</span>(-<span class="num">5.5</span> * dt));</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：一切横版平台跳跃（《马里奥》《空洞骑士》《蔚蓝》）、俯视角动作/射击（按鼠标准星方向 Look-Ahead！）、赛车与开放世界探索。</li>
+        <li><strong>“垂直落地猛晃”暗坑</strong>：平台跳跃里玩家每次跳一下如果 Y 轴镜头也跟着上下猛抖，玩 5 分钟就想吐！把 <strong>Y 轴设为“平台锁定”</strong>——空中不急着动，只有落地站稳到新高度或下坠超过阈值时才平滑切换 Y 镜头！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《会偷偷暗示秘密的“磁吸镜头”》</h3>
+      <p style="margin:0;">
+        在探索解谜游戏里，当玩家靠近一堵隐藏暗墙或沉睡的巨型 Boss 时，悄悄给摄像机的 <code>targetX/Y</code> 加上 15% 指向秘密的“温柔磁吸偏置”——不用画俗气的大箭头，玩家会凭借纯粹的直觉发现惊喜！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-99"><span class="pill green">🎮 含交互沙盒</span><section id="demo-99" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十卷 · 底层黑科技与奇技淫巧</span>
+      <span class="tag tag-diff">编号 #99 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>99. 扫描线算法与实时圈地面积（Sweep Line &amp; Shoelace Formula）</h2>
+    <p class="chapter-lead">
+      《Paper.io》和经典街机《天蚕变（Qix）》那种“<strong>画个圈就把里面一整片领地和怪物瞬间吞并引爆</strong>”的超解压玩法，底层全靠 5 行代码的<strong>鞋带面积公式（Shoelace）+ 射线法点在多边形内判定</strong>！<strong>按住鼠标直接在战场上拖出魔法光带把红球敌人圈起来，松手瞬间结算精确面积与全屏引爆！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-99.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">圈地召唤师实战</span>
+        <button id="v99-auto" class="btn active-good">✨ 自动画星阵圈地引爆！</button>
+        <button id="v99-spawn" class="btn btn-action">👾 再投放 12 只巡逻怪</button>
+        <button id="v99-clear" class="btn">🧹 清空战场</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v99-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>按住鼠标在暗夜战场任意画一圈把游荡的红球怪物框进去（首尾相交或松手自动闭合）！</strong>系统立刻用鞋带公式算出你圈出的精确多边形面积，并引爆圈内所有目标！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">📐 上次圈地精确面积</div>
+            <div id="v99-metric-area" class="metric-value">0 px²</div>
+            <div id="v99-metric-pct" class="metric-sub">占战场面积：0.0%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">💥 本次一网打尽</div>
+            <div id="v99-metric-caught" class="metric-value">0 只怪</div>
+            <div id="v99-metric-total" class="metric-sub">累计吞并积分：0</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🧮 5 行鞋带公式为什么这么神？</h4>
+          <div class="bug-box">
+            不管玩家画的多边形是凹的、凸的、五角星还是歪瓜裂枣，只要按顺/逆时针遍历每条边累加 <code>(xᵢ·yᵢ₊₁ - xᵢ₊₁·yᵢ)</code> 再取绝对值除以 2，<strong>O(N) 一步算出分毫不差的精确面积</strong>！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：把地图切网格硬数像素 vs 矢量鞋带公式 + 扫描线</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 暴力像素逐点泛洪填充</strong>
+          在高清屏幕上逐像素 Flood Fill 耗时高、边缘全是锯齿，而且遇到复杂斜线交叉极难处理。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 鞋带面积公式 + 扫描线交点检测</strong>
+          直接操作矢量顶点列表：<strong>0.05 毫秒</strong>算出任意奇形怪状领地的精确面积、瞬间找出线条自相交点（自动闭合），并判断哪些怪物落在圈内！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：鞋带公式算面积 + 奇偶射线判点在圈内</h3>
+      <ol>
+        <li>玩家拖动轨迹时，持续检测最新线段是否与历史线段相交（一旦自交立刻切出闭合环！）。</li>
+        <li>用<strong>鞋带公式</strong> <code>area = |Σ(xᵢ·yᵢ₊₁ - xᵢ₊₁·yᵢ)| / 2</code> 算出精确面积。</li>
+        <li>对每个怪物向右发水平射线，统计穿过圈边的次数——<strong>奇数次 = 在圈内（引爆！）</strong>，偶数次 = 在圈外！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 鞋带公式（Shoelace Formula）：5 行算任意多边形精确面积！</span>
+<span class="kw">function</span> <span class="fn">polygonArea</span>(pts) {
+  <span class="kw">let</span> sum = <span class="num">0</span>;
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; pts.length; i++) {
+    <span class="kw">const</span> a = pts[i], b = pts[(i + <span class="num">1</span>) % pts.length];
+    sum += a.x * b.y - b.x * a.y;
+  }
+  <span class="kw">return</span> Math.<span class="fn">abs</span>(sum) * <span class="num">0.5</span>;
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：圈地吞并 io 游戏（《Paper.io》《天蚕变》）、手绘套索选兵/法阵引爆、激光交叉点连爆解谜、策略游戏领土面积实时统计。</li>
+        <li><strong>画成“8 字形”面积抵消坑</strong>：如果玩家画了一个自我交叉的“8”字，鞋带公式一正一负会互相抵消导致面积算小！实战中只要检测到新线段与旧轨迹相交，就<strong>在交点处立刻截取闭合子环</strong>，保证传进鞋带公式的永远是干净的简单多边形！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《圈得越精准、倍率越逆天的“星阵圈地师”》</h3>
+      <p style="margin:0;">
+        不仅看圈住几只怪，还用 <code>圈内怪数 / 鞋带面积</code> 算你的<strong>“法阵紧凑度”</strong>——把 8 只怪紧贴着圈成一颗小星星，伤害直接 ×5 倍核爆；随便画个占满全屏的大水圈反而只挠痒痒！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-100"><span class="pill green">🎮 含交互沙盒</span><section id="demo-100" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十卷 · 底层黑科技与奇技淫巧 · 第 100 号压轴神作</span>
+      <span class="tag tag-diff">编号 #100 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>100. 运行时规则引擎与语义图（《Baba Is You》式元算法）</h2>
+    <p class="chapter-lead">
+      普通游戏把“墙会挡路、岩浆会烧死人、旗子是终点”写死在 <code>if/else</code> 里；而神作《Baba Is You》把世界法则本身变成了<strong>可推动、每帧动态解析的规则文字块</strong>！<strong>直接用键盘 <code>WASD / 方向键</code> 亲自游玩下面这关迷你《Baba Is You》，把 <code>LAVA IS DEFEAT</code> 改写成 <code>LAVA IS WIN</code>，跳进岩浆直接通关！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-100.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">规则篡改实战（WASD / 方向键亲自推字！）</span>
+        <button id="v100-demo" class="btn active-good">🪄 自动演示：篡改“岩浆 = 胜利”通关！</button>
+        <button id="v100-demo-wall" class="btn btn-action">🧱 演示：拆掉“WALL IS STOP”穿墙！</button>
+        <button id="v100-reset" class="btn">🔄 重置本关</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v100-canvas" class="demo-canvas" width="720" height="420" tabindex="0"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>点击画布后按 <code>WASD / 方向键</code> 推文字块！</strong>试着把 <code>STOP</code> 从 <code>WALL IS STOP</code> 推开就能直接穿墙；或者把 <code>WIN</code> 推到 <code>LAVA IS [ ]</code> 右侧，原本致命的熔岩瞬间变成发光胜利终点！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v100-box-status" class="metric-box good">
+            <div class="metric-label">⚖️ 世界状态</div>
+            <div id="v100-metric-status" class="metric-value">探索中</div>
+            <div id="v100-metric-steps" class="metric-sub">已走步数：0 步</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📜 当前生效法则数</div>
+            <div id="v100-metric-rules" class="metric-value">4 条法则</div>
+            <div id="v100-metric-you" class="metric-sub">你是谁：BABA 🐑</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>⚡ 运行时规则引擎实时解析表</h4>
+          <div id="v100-rule-list" style="font-size:12px;background:var(--paper-soft);border:1px solid var(--border);border-radius:8px;padding:8px 10px;line-height:1.7;font-family:ui-monospace,monospace;min-height:94px;">
+            • BABA IS YOU<br>
+            • WALL IS STOP<br>
+            • LAVA IS DEFEAT<br>
+            • FLAG IS WIN
+          </div>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>元算法的终极顿悟：</strong><br>
+            代码里压根没有写 <code>if (tile === LAVA) die()</code>！代码只写 <strong><code>if (hasProp(tile, 'DEFEAT')) die()</code></strong> 和 <strong><code>if (hasProp(tile, 'WIN')) win()</code></strong>——每走一步重新扫一遍棋盘拼出 <code>NOUN IS PROP</code> 规则表，万物法则瞬间活了！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：写死的硬编码世界 vs 运行时可篡改规则引擎</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统硬编码物理（Hard-Coded Rules）</strong>
+          墙永远挡路、水永远溺死、主角永远是那个小人——玩法的上限被程序员的 <code>if/else</code> 死死焊住。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 数据驱动规则引擎（Dynamic Rule Engine）</strong>
+          对象与属性彻底解耦！每帧扫描棋盘上的 <code>主语 + IS + 宾语</code> 三元组动态重建属性表——<strong>连“玩家控制谁（YOU）”“什么叫胜利（WIN）”都可以被玩家亲手改写</strong>，这就是规则涌现的最高殿堂！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：扫描三元组 → 构建属性字典 → 查表执行</h3>
+      <ol>
+        <li>每回合移动后，扫描棋盘上所有横向与纵向相连的 <code>[名词] [IS] [属性]</code> 三元组，填入 <code>rules[noun].add(prop)</code>。</li>
+        <li>移动查询：凡带 <code>YOU</code> 属性的实体响应按键；前方若带 <code>STOP</code> 则阻挡，带 <code>PUSH</code> 则连环推动！</li>
+        <li>胜负查询：若 <code>YOU</code> 与任意带 <code>WIN</code> 的实体重叠 → 通关！与带 <code>DEFEAT</code> 重叠 → 失败！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每走一步动态重建整个宇宙的物理法则！</span>
+<span class="kw">function</span> <span class="fn">parseRules</span>(grid) {
+  <span class="kw">const</span> rules = <span class="kw">new</span> <span class="fn">Map</span>();
+  <span class="kw">for</span> (<span class="kw">const</span> isTile <span class="kw">of</span> <span class="fn">findAll</span>(grid, <span class="str">'WORD_IS'</span>)) {
+    <span class="fn">checkTriple</span>(rules, <span class="fn">left</span>(isTile), <span class="fn">right</span>(isTile)); <span class="cm">// 横向 A IS B</span>
+    <span class="fn">checkTriple</span>(rules, <span class="fn">up</span>(isTile),   <span class="fn">down</span>(isTile));  <span class="cm">// 纵向 A IS B</span>
+  }
+  <span class="kw">return</span> rules;
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：元解谜神作（《Baba Is You》）、卡牌/肉鸽词条规则改写、黑客/篡改物理法则的动作游戏、模组化沙盒引擎。</li>
+        <li><strong>“自毁死锁”救场必备</strong>：如果玩家手滑把 <code>BABA IS YOU</code> 拆散了，屏幕上就再也没有任何 <code>YOU</code> 能响应键盘了！所以规则引擎游戏<strong>必须标配 #60 指令日志一键悔棋（Undo / Z 键）</strong>，让玩家毫无负担地大胆试错、疯狂玩坏世界法则！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《Boss 战里一脚踹改规则碑的动作肉鸽》</h3>
+      <p style="margin:0;">
+        竞技场四周立着三块发光符文碑：<code>[BOSS] [IS] [INVINCIBLE]</code>、<code>[SPIKE] [IS] [HURT]</code>。硬砍 Boss 根本不掉血——你必须趁 Boss 冲撞时把他引去撞碎 <code>INVINCIBLE</code> 石碑，甚至把 <code>HEAL</code> 推过去改写成 <code>SPIKE IS HEAL</code>，踩满地尖刺疯狂回血反杀！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-09.html">← 上一卷</a><a href="vol-11.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

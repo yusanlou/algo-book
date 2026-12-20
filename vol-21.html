@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第二十一卷：非对称物理玩具与奇葩操控机制（201–210）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-20.html">← 上一卷</a><a href="vol-22.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第二十一卷：非对称物理玩具与奇葩操控机制（201–210）</h1><span class="pill green">🎮 含交互沙盒</span><p>核心关键词：<strong>一个奇葩物理玩具就能卖爆全网</strong>——根本不需要宏大世界观，光靠一套让人第一次上手就笑出眼泪、精通后又爽到飞起的独特物理机制，就足够撑起整款游戏！</p>
+<div class="anchors"><a href="#algo-201" title="滚动粘附与几何级数膨胀（Katamari Sticky-Ball）">🎮#201</a><a href="#algo-202" title="动态吞噬黑洞与碰撞层魔术（Hole-Swallow Mask Trick）">🎮#202</a><a href="#algo-203" title="单支点杠杆力矩操控（Single-Lever Torque / 掘地求升）">🎮#203</a><a href="#algo-204" title="磁偶极子引力与一键翻极（Magnetic Dipole Physics）">🎮#204</a><a href="#algo-205" title="超弹性弹珠台与连锁倍率钉（Pinball Restitution Chain）">🎮#205</a><a href="#algo-206" title="简化气动翼型与热气流滑翔（Aerodynamic Lift &amp; Thermals）">🎮#206</a><a href="#algo-207" title="离心力甩锤与切线动量释放（Centripetal Whip Release）">🎮#207</a><a href="#algo-208" title="非对称双肢体独立操控（Dual-Limb Independent Control）">🎮#208</a><a href="#algo-209" title="体素浮力与重心倾覆力矩（Buoyancy &amp; Center-of-Mass Torque）">🎮#209</a><a href="#algo-210" title="四射线弹簧悬架载具（Raycast Wheel Suspension）">🎮#210</a></div><article id="algo-201"><span class="pill green">🎮 含交互沙盒</span><section id="demo-201" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-toy">第二十一卷 · 非对称物理玩具与奇葩操控</span>
+      <span class="tag tag-diff">编号 #201 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>201. 滚动粘附与几何级数膨胀（《块魂》Katamari Sticky-Ball）</h2>
+    <p class="chapter-lead">
+      《块魂》那种从“粘图钉硬币 → 粘水果 → 粘汽车 → 粘大楼”的极致尺度解压快感，底层只需三条规则：<strong>尺寸阈值判定 + 局部坐标系焊死 + 体积守恒立方根膨胀 <code>R = ∛(R³ + r³)</code></strong>！<strong>移动鼠标滚起下面这颗粘球，先粘小糖果长大，再去吞掉大汽车和房子！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-201.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">《块魂》迷你粘球场（移动鼠标滚球！）</span>
+        <button id="v201-auto" class="btn active-good">🤖 自动寻路狂粘演示</button>
+        <button id="v201-reset" class="btn btn-action">🔄 重开一局新桌面</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v201-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>在画布里移动鼠标引导粘球滚动！</strong>绿色虚线圈标出当前“可粘附上限”：比你小的物体（绿光描边）一碰就焊死在球面上跟着旋转，比你大的物体（红框）会直接把你弹开——滚大以后回来报仇！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">⚽ 当前球体等效半径 R</div>
+            <div id="v201-metric-r" class="metric-value">20.0 cm</div>
+            <div id="v201-metric-cap" class="metric-sub">可粘上限：≤ 12.0 cm</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🧲 已焊死物体数</div>
+            <div id="v201-metric-cnt" class="metric-value">0 / 48 件</div>
+            <div id="v201-metric-tier" class="metric-sub">阶段：桌角小图钉</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🧮 体积守恒膨胀公式</h4>
+          <div class="bug-box">
+            如果每次粘住东西直接 <code>R += r</code>，粘 5 颗图钉球就撑爆屏幕了！<br>
+            改用三维体积守恒 <strong><code>R = Math.cbrt(R³ + r³)</code></strong>：前期粘小物件飞速成长，后期必须去粘更大号的物体才会继续猛涨——天生自带完美“尺度阶梯心流”！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：普通吃豆变大（直接消失）vs 物理表面焊死（块魂奇观）</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统吃球游戏（撞到就 <code>delete</code> 然后圆变大）</strong>
+          物体撞上就凭空消失，球体永远是一颗光秃秃的圆，毫无荒诞喜剧感。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 局部坐标焊死 + 体积立方根膨胀</strong>
+          撞上瞬间把物体的相对坐标转进球的局部旋转坐标系 <code>(localDist, localAngle)</code> 永久焊在球面上——滚到最后整颗球变成一坨挂满糖果、汽车与房子的旋转奇观！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：4 行代码完成“粘附焊死 + 立方根膨胀”</h3>
+      <ol>
+        <li>碰撞检测：若 <code>item.r &lt;= ball.r * 0.62</code>，判定可粘附！</li>
+        <li>计算物体在球当前旋转角下的局部极坐标 <code>(dist, ang - ball.rot)</code>，存入 <code>ball.stuck[]</code>。</li>
+        <li>按体积守恒扩大半径：<code>ball.r = Math.cbrt(ball.r**3 + item.r**3 * 0.9)</code>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 4 行《块魂》核心：转入球体局部坐标系 + 体积守恒膨胀！</span>
+<span class="kw">if</span> (item.r &lt;= ball.r * <span class="num">0.62</span>) {
+  <span class="kw">const</span> localAng = Math.<span class="fn">atan2</span>(item.y - ball.y, item.x - ball.x) - ball.rot;
+  ball.stuck.<span class="fn">push</span>({ item, localAng, localDist: ball.r * <span class="num">0.88</span> });
+  ball.r = Math.<span class="fn">cbrt</span>(ball.r ** <span class="num">3</span> + item.r ** <span class="num">3</span>);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：解压吞噬/滚雪球爽游（《块魂》）、物理肉鸽（粘装备/粘子弹的变异滚球）、派对竞技小游戏。</li>
+        <li><strong>视觉过载与性能坑</strong>：球滚到 100cm 时，最早期粘进去的 30 颗 2cm 小图钉早就被埋进球心看不见了！当 <code>item.r &lt; ball.r * 0.12</code> 时悄悄把深埋球心的小物件移出渲染列表，性能稳如 60 帧且球面永远清爽！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《粘啥就有啥技能的肉鸽粘球》</h3>
+      <p style="margin:0;">
+        滚过篝火粘上火炭变燃烧火球、滚过军火库粘上 4 挺机枪一边滚一边 360° 自动扫射、滚过冰霜祭坛长出满身冰刺——你的每件装备都不是在背包里，而是实打实焊在你滚动的身体上！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-202"><span class="pill green">🎮 含交互沙盒</span><section id="demo-202" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-toy">第二十一卷 · 非对称物理玩具与奇葩操控</span>
+      <span class="tag tag-diff">编号 #202 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>202. 动态吞噬黑洞与碰撞层魔术（《甜甜圈都市》Hole-Swallow Trick）</h2>
+    <p class="chapter-lead">
+      很多人以为《甜甜圈都市》和《Hole.io》是在实时布尔切割 3D 地面网格——其实压根不是！它只用了一个天才的<strong>“碰撞层切换魔术”</strong>：物体踏进黑洞圈瞬间关闭与地面的碰撞，顺理成章掉进深渊！<strong>拖动下面这口黑洞吞噬全城，打开“👁️ 碰撞层 X-Ray 透视”一秒看穿幕后魔术！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-202.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">黑洞吞噬玩具（鼠标移动黑洞！）</span>
+        <label class="toggle-chip"><input id="v202-xray" type="checkbox" checked /> 👁️ 透视碰撞层切换 (GROUND → FALLING)</label>
+        <button id="v202-reset" class="btn btn-action">🔄 重置甜甜圈小镇</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v202-canvas" class="demo-canvas" width="720" height="420" style="cursor:none;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>把鼠标移进小镇拖动黑洞！</strong>当小物件完全落入洞口半径内时，状态瞬间从 <code>LAYER_GROUND</code> 切换为 <code>LAYER_HOLE</code>（不再受地面支撑，向洞心倾倒坠落消失），同时黑洞半径变大去吞汽车和树！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🕳️ 黑洞当前吞噬半径</div>
+            <div id="v202-metric-r" class="metric-value">24 px</div>
+            <div id="v202-metric-swallow" class="metric-sub">已吞噬：0 / 34 件</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🔄 正在坠落切换层</div>
+            <div id="v202-metric-fall" class="metric-value">0 个物体</div>
+            <div id="v202-metric-cost" class="metric-sub">网格切割开销：0%！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎩 为什么这招被称为“独立游戏最聪明障眼法”？</h4>
+          <div class="bug-box">
+            实时切割 3D 地面三角形既慢又容易穿模；而<strong>碰撞层魔术</strong>只用 1 个圆形触发器：<br>
+            • 平时物体撞 <code>地面层</code>；<br>
+            • 中心进入黑洞且尺寸够小 → 瞬间切到 <code>洞内漏斗层</code> + 关闭地面碰撞 → 丝滑掉进洞底！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：昂贵实时 CSG 切地面 vs 10 行碰撞层切换魔术</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 每帧动态布尔挖洞网格</strong>
+          黑洞一移动就要重建整个城市的物理网格碰撞体，手机 3 秒直接发烫卡成幻灯片。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 碰撞层掩码切换（Layer Mask Swap）</strong>
+          地面压根没挖洞！只需在渲染层用模板缓冲（Stencil Mask）把洞口抠黑，物理层把进圈物体切离 <code>GROUND</code> 层，<strong>0.01ms 做出丝滑到爆的万物吞噬！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：触发器进出切换碰撞层</h3>
+      <ol>
+        <li>在黑洞中心放一个略小于视觉洞口的圆形触发器。</li>
+        <li>物体完全落入触发器且尺寸 &lt; 洞径的 <code>82%</code> 时，切换 <code>obj.layer = HOLE_LAYER</code>（忽略地面碰撞！）。</li>
+        <li>物体在洞内受重力下坠（2D 用缩放 + 朝洞心倾倒模拟透视），掉到底部销毁并增大黑洞面积！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 6 行实现《甜甜圈都市》黑洞吞噬碰撞层魔术！</span>
+<span class="kw">const</span> dist = Math.<span class="fn">hypot</span>(obj.x - hole.x, obj.y - hole.y);
+<span class="kw">if</span> (dist + obj.r * <span class="num">0.65</span> &lt; hole.r) {
+  obj.layer = <span class="str">'FALLING_IN_HOLE'</span>; <span class="cm">// 关闭地面支撑，开启下坠！</span>
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：黑洞吞噬爽游（《甜甜圈都市》《Hole.io》）、流沙陷阱、传送门地板、怪物吞噬解谜。</li>
+        <li><strong>卡在洞口鬼畜避坑</strong>：如果大物体一半在洞外、一半在洞内就贸然关闭地面碰撞，物体会被卡在洞边疯狂抖动！务必判断 <strong><code>dist + obj.r * 0.6 &lt; hole.r</code></strong>（确保物体能真正放得进洞口）才触发下坠！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《能“反刍大炮”喷射的黑洞解谜》</h3>
+      <p style="margin:0;">
+        吞进黑洞的东西并不直接销毁，而是保存在洞底胃囊队列里——先吞一滩汽油、再吞一团篝火，按下右键把洞底混合燃烧的烈焰汽车像大炮一样冲天喷射出去，轰碎山顶的锁门！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-203"><span class="pill green">🎮 含交互沙盒</span><section id="demo-203" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-toy">第二十一卷 · 非对称物理玩具与奇葩操控</span>
+      <span class="tag tag-diff">编号 #203 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>203. 单支点杠杆力矩操控（《掘地求升》Single-Lever Torque）</h2>
+    <p class="chapter-lead">
+      《和班尼特福迪一起攻克难关（掘地求升）》凭什么只靠一个坐罐子里的大叔和一把大铁锤，就让全球主播边摔下山谷边崩溃大笑？因为它<strong>彻底禁止你直接移动主角</strong>——你只能甩动铁锤，靠锤头勾住石块产生的<strong>真实牛顿反作用力</strong>把自己撑起来！<strong>移动鼠标甩动铁锤，亲自把大罐子撑上右侧高台！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-203.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">《掘地求升》杠杆攀爬实验（移动鼠标挥锤！）</span>
+        <button id="v203-reset" class="btn active-good">🔄 重置回山脚起点</button>
+        <button id="v203-pogo" class="btn btn-action">🚀 演示“撑杆跳”绝技！</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v203-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>鼠标只控制铁锤柄朝向，绝不直接移动大罐子！</strong>试着把铁锤头压到地面或石阶上，再猛地向下压鼠标——锤头顶住岩石的反作用力会瞬间把整口大罐子凌空撑飞！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v203-box-contact" class="metric-box">
+            <div class="metric-label">🔨 锤头支点接触状态</div>
+            <div id="v203-metric-contact" class="metric-value">凌空挥舞</div>
+            <div id="v203-metric-force" class="metric-sub">反作用力：0 N</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">⛰️ 当前攀爬海拔高度</div>
+            <div id="v203-metric-alt" class="metric-value">0.0 m</div>
+            <div id="v203-metric-best" class="metric-sub">最高纪录：0.0 m</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 杠杆物理参数</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>铁锤臂长（越长撑杆跳越高！）</span><b id="v203-val-len">92 px</b></span>
+            <input id="v203-len" type="range" min="68" max="125" step="4" value="92" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>牛顿第三定律 = 天然喜剧制造机：</strong><br>
+            当锤头悬空时，怎么狂甩鼠标都没用；一旦锤头咬住岩石支点，算法把“期望锤头位置与实际被卡住锤头位置的差值”反向施加到罐子本体上——这就是撑杆跳、勾崖翻身与一失足成千古恨的全部物理秘密！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：无聊方向键平移 vs 间接杠杆反作用力</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统 <code>player.x += speed</code> 直接操控</strong>
+          按右键就向右走，3 秒就能走上山顶，毫无戏剧张力与肌肉记忆深度。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 单支点间接杠杆操控（Inverse Reaction Constraint）</strong>
+          玩家必须自己摸索“慢压起跳、快甩勾边、缓冲防滑”的真实物理手感——<strong>第一次撑上石阶的成就感，堪比打通魂系大 Boss！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：反向位置约束（6 行核心物理！）</h3>
+      <ol>
+        <li>按鼠标方向算出理想的锤头目标位置 <code>desiredTip = body + dir * armLen</code>。</li>
+        <li>若锤头碰到岩石/地面，把锤头位置钉在表面 <code>clampedTip</code> 上（受最大摩擦力限制）。</li>
+        <li>把误差向量 <code>reaction = clampedTip - desiredTip</code> 反向推到角色本体速度上——罐子瞬间借力起飞！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 6 行核心：锤头顶住石头不动 → 反作用力直接把罐子顶上天！</span>
+<span class="kw">const</span> desiredTip = { x: body.x + dx, y: body.y + dy };
+<span class="kw">if</span> (<span class="fn">hitsRock</span>(desiredTip)) {
+  <span class="kw">const</span> pushX = (tip.x - desiredTip.x) * stiffness;
+  <span class="kw">const</span> pushY = (tip.y - desiredTip.y) * stiffness;
+  body.vx += pushX * dt; body.vy += pushY * dt;
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：物理受苦攀爬（《掘地求升》《A Difficult Game About Climbing》）、奇葩载具/机械臂搬运、主播节目效果爆款。</li>
+        <li><strong>防“瞬移穿模飞出地球”红线</strong>：鼠标一帧甩过 500 像素时，<code>desiredTip - tip</code> 会瞬间爆出天文级反作用力把角色直接弹飞出宇宙！务必对单帧最大马达角速度与最大反作用冲量做 <strong>严格限幅（Clamp）</strong>！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《靠霰弹枪后坐力攀爬的荒诞登山》</h3>
+      <p style="margin:0;">
+        把大铁锤换成一把双管猎枪：你依然不能按方向键走路，鼠标只控制枪口朝向——往脚下开枪借后坐力凌空二段跳、往右侧墙面开枪把自己弹上左边高台，每爬一层还要精准数着 2 发装弹节奏！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-204"><span class="pill green">🎮 含交互沙盒</span><section id="demo-204" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-toy">第二十一卷 · 非对称物理玩具与奇葩操控</span>
+      <span class="tag tag-diff">编号 #204 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>204. 磁偶极子引力与一键翻极（《特斯拉学徒》Magnetic Dipole Flip）</h2>
+    <p class="chapter-lead">
+      只给玩家 <strong>1 个按键（翻转红蓝磁极 N ↔ S）</strong>，怎么同时做出抓钩、二段跳和超音速弹弓？秘诀就是<strong>异极相吸贴脸加速 → 零点几秒前瞬间翻极 → 借恐怖同极斥力弹射飞天！</strong><strong>点击画布或按 <code>空格键</code> 翻转你的磁珠极性，在红蓝磁铁阵里弹射吃满金色能量星！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-204.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">磁极弹射控制台（点击画布或按空格一键翻极！）</span>
+        <button id="v204-flip" class="btn active-good">🧲 一键翻转磁极！（当前：🔴 N极）</button>
+        <button id="v204-reset" class="btn">🔄 重置磁珠与星星</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v204-canvas" class="demo-canvas" width="720" height="420" tabindex="0" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>同色相斥、异色相吸！</strong>盯着磁珠被异色磁铁疯狂吸近的那一毫秒，果断点击画布（或按 <code>空格</code>）翻极——瞬间触发 <code>⚡ REPEL BOOST!</code> 把你像炮弹一样甩飞吃星！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v204-box-pol" class="metric-box bad">
+            <div class="metric-label">🧲 当前自身磁极</div>
+            <div id="v204-metric-pol" class="metric-value">🔴 N 极 (+1)</div>
+            <div id="v204-metric-rule" class="metric-sub">吸蓝(S) · 斥红(N)</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">⭐ 磁力弹射吃星数</div>
+            <div id="v204-metric-stars" class="metric-value">0 颗</div>
+            <div id="v204-metric-spd" class="metric-sub">当前速率：0 px/s</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 磁力场强度</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>磁偶极子场强系数</span><b id="v204-val-k">1.0×</b></span>
+            <input id="v204-k" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么磁力衰减选 <code>1 / d²</code> 而不是 <code>1 / d</code>？</strong><br>
+            高次方衰减让远处磁力轻柔不干扰走位，一旦贴近磁铁力道呈爆发式陡增——正是这股“贴脸瞬爆”给了玩家一键翻极弹射的极度干脆手感！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：复杂 6 键操作 vs 单键翻极磁力弹弓</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统平台动作（跳 + 冲刺 + 抓钩 + 蹬墙 4 套系统）</strong>
+          新手背键位背到头大，各种机制彼此割裂。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 单键磁极翻转（<code>polarity *= -1</code>）</strong>
+          全游戏只有一个按键，却靠红蓝磁铁的排布涌现出<strong>吸附荡秋千、近距离翻极弹射、磁悬浮滑行</strong>等无穷花样，一秒上手、十小时精通！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：4 行平方反比磁力叠加公式</h3>
+      <ol>
+        <li>给每个磁铁和主角标上 <code>pol = +1</code>（红 N）或 <code>-1</code>（蓝 S）。</li>
+        <li>乘积 <code>sign = player.pol * magnet.pol</code>：同号为 <code>+1</code>（排斥推离），异号为 <code>-1</code>（吸引拉近）！</li>
+        <li>累加力 <code>F = sign * K / (d² + softening)</code>，防止距离趋零时数值爆炸！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 4 行红蓝磁极力学：同号相斥(+1)，异号相吸(-1)！</span>
+<span class="kw">const</span> sign = player.pol * mag.pol;
+<span class="kw">const</span> force = (sign * K) / (dist * dist + <span class="num">900</span>);
+player.vx += (dx / dist) * force * dt;
+player.vy += (dy / dist) * force * dt;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：极简物理跑酷/解谜（《特斯拉学徒》）、手机单手弹射游戏、科幻磁力空战与弹反金属子弹。</li>
+        <li><strong>防“死粘在磁铁上抠不下来”</strong>：设一个合理软化项 <code>softening</code> 并给磁铁加碰撞半径；同时在玩家<strong>翻极瞬间额外送一个 1.25× 脉冲加成</strong>，让“贴脸翻极弹飞”的手感爽到飞起！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《用磁极反弹金属导弹的太空跑酷》</h3>
+      <p style="margin:0;">
+        不仅场地里有红蓝电磁浮标，连敌人射来的金属导弹都带红色 N 极——导弹飞到脸前 0.2 秒瞬间把自己切红，不仅免伤，还借恐怖斥力把导弹弹射回去炸毁敌舰，顺便把自己反冲送上高空捷径！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-205"><span class="pill green">🎮 含交互沙盒</span><section id="demo-205" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-toy">第二十一卷 · 非对称物理玩具与奇葩操控</span>
+      <span class="tag tag-diff">编号 #205 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>205. 超弹性弹珠台与连锁倍率钉（《哥布林弹球》Pinball Chain）</h2>
+    <p class="chapter-lead">
+      《哥布林弹球（Peglin）》和《幻幻球》为什么让人看一颗小钢珠叮叮当当乱弹 15 秒就能多巴胺爆棚？秘密就在把碰撞恢复系数 <strong><code>Restitution</code> 调到 <code>&gt; 1.0</code>（越撞越精神！）</strong>，再混入<strong>分裂 ×3 球钉、暴击倍率钉与炸弹钉</strong>！<strong>移动鼠标瞄准并点击发射钢珠，享受满屏连锁暴击解压盛宴！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-205.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">肉鸽弹珠台（点击画布瞄准发射！）</span>
+        <button id="v205-fire" class="btn active-good">⚪ 发射一颗钢珠！</button>
+        <button id="v205-multi" class="btn btn-action">💥 狂射 5 球满屏狂欢！</button>
+        <button id="v205-reset" class="btn">🔄 刷新全新弹钉棋盘</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v205-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>瞄准 🟣 紫色分裂钉（1 球变 3 球！）和 🟠 橙色超弹钉（e = 1.28 暴冲弹飞！）发射！</strong>撞击次数越多连击倍率越高，音画与伤害数字指数级飙升！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">💥 本回合总伤害得分</div>
+            <div id="v205-metric-score" class="metric-value">0</div>
+            <div id="v205-metric-mult" class="metric-sub">当前倍率：×1.0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">⚪ 同屏活跃弹珠数</div>
+            <div id="v205-metric-balls" class="metric-value">0 颗</div>
+            <div id="v205-metric-hits" class="metric-sub">累计连撞：0 次</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 物理超弹性调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>弹钉弹性系数 e（&gt;1.0 越撞越快！）</span><b id="v205-val-e">1.08</b></span>
+            <input id="v205-e" type="range" min="0.70" max="1.30" step="0.02" value="1.08" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>4 种肉鸽特效钉图例：</strong><br>
+            • 🔵 <strong>蓝普通钉</strong>：+10 分，稳定反弹<br>
+            • 🟠 <strong>橙超弹钉</strong>：<code>e = 1.28</code> 充能暴冲！<br>
+            • 🟢 <strong>绿暴击钉</strong>：全局倍率 <code>+0.5×</code><br>
+            • 🟣 <strong>紫分裂钉</strong>：瞬间 1 球分裂成 3 球！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：现实阻尼钢珠（撞 3 下就停）vs 超弹性肉鸽连锁弹珠</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 真实物理恢复系数 <code>e = 0.65</code></strong>
+          球撞两下就没劲滚进底部洞里了，全程不到 2 秒，毫无爽感。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 超弹性 <code>e &gt; 1.0</code> + 最高速限幅 + 分裂倍率钉</strong>
+          故意违反能量守恒让弹钉“主动给球充能”，再把球速封顶防穿模——1 颗球就能在棋盘里叮叮当当连撞 50 下，<strong>视觉、听觉与数值同时高潮！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：圆-圆镜面反射 + 弹性倍率 + 限速防穿墙</h3>
+      <ol>
+        <li>检测球与钉子距离 <code>d &lt; ball.r + peg.r</code>，先沿法线推出防卡死。</li>
+        <li>沿法线反射速度并乘以超弹性系数：<code>v' = v - (1 + e) * dot(v, n) * n</code>。</li>
+        <li>把速度模长钳制在 <code>maxSpeed</code> 以内，并触发钉子专属词条（分裂/加倍率/炸弹）！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 超弹性圆-圆反弹（e = 1.15 越撞越带劲，加限速防飞出界！）</span>
+<span class="kw">const</span> vn = b.vx * nx + b.vy * ny;
+<span class="kw">if</span> (vn &lt; <span class="num">0</span>) {
+  b.vx -= (<span class="num">1</span> + restitution) * vn * nx;
+  b.vy -= (<span class="num">1</span> + restitution) * vn * ny;
+  <span class="fn">clampSpeed</span>(b, MAX_SPEED);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：弹珠肉鸽（《哥布林弹球》《弹珠地狱洛坎塔》）、休闲消除（《幻幻球》）、抽奖机/转盘物理替代品。</li>
+        <li><strong>“死循环卡死”必防暗坑</strong>：超弹性球偶尔会在两颗水平钉子之间无限左右横跳 5 分钟不落地！加一条保底逻辑：如果某颗球 <code>y</code> 坐标连续 2 秒几乎没变化，悄悄给它加一点微弱向下扰动并消掉卡住的钉子，绝不卡死！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《用弹珠台自动指挥千军万马》</h3>
+      <p style="margin:0;">
+        屏幕上半区是横版自动推塔战场，下半区是一台肉鸽弹珠台——你每射出一颗球，撞到“剑钉”前线战士就挥剑、撞到“盾钉”就全员套甲、撞到“分裂钉”瞬间刷出满屏狂暴弹珠把对面 Boss 一波平推！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-206"><span class="pill green">🎮 含交互沙盒</span><section id="demo-206" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-toy">第二十一卷 · 非对称物理玩具与奇葩操控</span>
+      <span class="tag tag-diff">编号 #206 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>206. 简化气动翼型与热气流滑翔（《短途旅行》Lift &amp; Thermals）</h2>
+    <p class="chapter-lead">
+      为什么《短途旅行（A Short Hike）》和《超人/蝙蝠侠滑翔》哪怕没有任何敌人，光是俯冲加速、拉起爬升、钻进温暖上升气流里盘旋就已经治愈到让人流泪？秘密就在 <strong>5 行极简空气动力学：升力 <code>∝ v² × 迎角</code>，把势能和动能优雅互换！</strong><strong>按 <code>↑ / ↓</code>（或移动鼠标上下）控制纸飞机俯冲拉起，钻进金色热气流柱直冲云霄！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-206.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">纸飞机滑翔实验（↑/↓ 或鼠标上下压仰机头！）</span>
+        <button id="v206-auto" class="btn active-good">🤖 自动滑翔追热气流</button>
+        <button id="v206-reset" class="btn btn-action">✈️ 重新从 30 楼窗台起飞！</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v206-canvas" class="demo-canvas" width="720" height="420" tabindex="0" style="cursor:ns-resize;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>俯冲攒速度 → 抬头换高度！</strong>注意机翼上方的实时蓝色<strong>升力箭头</strong>与橙色<strong>阻力箭头</strong>：速度太慢抬头会失速（Stall）下坠，钻进地面升起的 ☀️ 温暖上升气流柱立刻被托举拉高！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v206-box-stall" class="metric-box good">
+            <div class="metric-label">✈️ 空速 / 飞行状态</div>
+            <div id="v206-metric-spd" class="metric-value">185 km/h</div>
+            <div id="v206-metric-state" class="metric-sub">状态：丝滑滑翔中</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">⛰️ 当前海拔 / 航程</div>
+            <div id="v206-metric-alt" class="metric-value">240 m</div>
+            <div id="v206-metric-dist" class="metric-sub">已飞越：0 m</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 气动升力与热气流调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>机翼升力系数 C_L</span><b id="v206-val-lift">1.0×</b></span>
+            <input id="v206-lift" type="range" min="0.5" max="1.6" step="0.1" value="1.0" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>“势能 ↔ 动能”为什么让人上瘾？</strong><br>
+            传统假飞行按上就匀速上升，毫无快感；真气动滑翔逼着你<strong>先低头俯冲听着风声呼啸把速度飙满，再优雅抬头划出一道巨大抛物线</strong>——每一次贴地拉起都爽感拉满！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：僵硬匀速平移飞行 vs 气动升力 + 热气流滑翔</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统匀速飞行（<code>y -= speed</code>）</strong>
+          像吊着威亚在空中上下平移，没有俯冲加速的爽感，也没有失速下坠的惊险。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 极简气动翼型（<code>Lift ∝ v² · sin(AoA)</code>）</strong>
+          5 行代码同时涌现出<strong>俯冲加速、拉起爬升、低速失速、热气流盘旋</strong>四大真实飞行手感，单靠滑翔本身就能撑起一款 99% 好评的治愈独立神作！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：把速度投影到机翼法向算升力</h3>
+      <ol>
+        <li>计算飞行速度方向与机头朝向的夹角——即<strong>迎角 <code>aoa = pitch - velAngle</code></strong>。</li>
+        <li>升力垂直于速度方向：<code>lift = speed² * sin(2 * aoa) * liftCoeff</code>（迎角太大自动失速衰减！）。</li>
+        <li>若飞机处在热气流柱内，额外叠加向上的暖风升力 <code>vy -= thermalForce * dt</code>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 5 行极简气动滑翔：俯冲攒速度，拉起变高度，大迎角自然失速！</span>
+<span class="kw">const</span> speed = Math.<span class="fn">hypot</span>(vx, vy);
+<span class="kw">const</span> aoa   = <span class="fn">wrapAngle</span>(pitch - Math.<span class="fn">atan2</span>(vy, vx));
+<span class="kw">const</span> lift  = speed * speed * Math.<span class="fn">sin</span>(<span class="num">2</span> * aoa) * LIFT_K;
+<span class="kw">const</span> drag  = speed * speed * (<span class="num">0.08</span> + Math.<span class="fn">sin</span>(aoa) ** <span class="num">2</span>) * DRAG_K;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：治愈系滑翔探索（《短途旅行》《风之旅人》）、纸飞机穿越城市、蝙蝠侠式披风滑翔、2D 翼装特技。</li>
+        <li><strong>“低速一头栽地”宽容技巧</strong>：纯真实飞机一旦失速会极其难救回来。给纸飞机加一点<strong>自然风向标自动回正力矩</strong>（机头缓慢向速度方向自动对齐），就算失速也会优雅地低头加速自己改出，手感瞬间丝滑！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《从 30 楼窗台飞越整座城市的纸飞机》</h3>
+      <p style="margin:0;">
+        整座城市的微缩日常全是你的热气流引擎——路边烧烤摊冒出的热烟、大楼空调外机排出的暖风、地铁出风口的强风柱，靠着它们一路接力滑翔，把一封纸飞机情书送到河对岸！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-207"><span class="pill green">🎮 含交互沙盒</span><section id="demo-207" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-toy">第二十一卷 · 非对称物理玩具与奇葩操控</span>
+      <span class="tag tag-diff">编号 #207 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>207. 离心力甩锤与切线动量释放（《马里奥 64》甩库巴）</h2>
+    <p class="chapter-lead">
+      《超级马里奥 64》里抓着库巴尾巴疯狂转圈、算准一瞬间松手沿切线把它炮弹般甩飞的原始爽感，靠的就是<strong>角动量蓄力 + 断开约束切线发射 <code>v = ω × r</code></strong>！<strong>按住下方“🌀 按住蓄力狂甩”或按住鼠标转圈，看准金色切线箭头指准右侧保龄球瓶松手一发全倒！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-207.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">链球保龄球场（按住画布蓄力转圈，松手沿切线甩飞！）</span>
+        <button id="v207-spin" class="btn active-good">🌀 按住蓄力甩锤 → 松手发射！</button>
+        <button id="v207-reset" class="btn btn-action">🎳 重摆保龄球敌阵</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v207-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>在画布上按住鼠标（或按住上方按钮）让大铁球越转越快！</strong>金色箭头实时标出松手瞬间的<strong>严格圆周切线方向</strong>——转得越快威力越恐怖，但也越考验你 0.05 秒的松手精准时机！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">⚡ 当前线速度 v = ω·r</div>
+            <div id="v207-metric-spd" class="metric-value">0 px/s</div>
+            <div id="v207-metric-rpm" class="metric-sub">转速：0 RPM</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🎳 本轮击飞保龄球敌</div>
+            <div id="v207-metric-pins" class="metric-value">0 / 10 只</div>
+            <div id="v207-metric-state" class="metric-sub">状态：按住蓄力甩锤</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 锁链长度调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>链条半径 r（越长同等转速线速度越猛！）</span><b id="v207-val-r">74 px</b></span>
+            <input id="v207-r" type="range" min="45" max="105" step="5" value="74" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>反直觉但超上头的物理常识：</strong><br>
+            很多人松手时总以为球会沿着“绳子朝外（径向）”飞出去——其实绳子一断，物体失去向心力，会严格沿着<strong>垂直于绳子的圆周切线方向</strong> <code>(-sin θ, cos θ)</code> 笔直飙射！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：普通瞄准发射子弹 vs 离心力转圈切线甩飞</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 鼠标指哪打哪直接发炮</strong>
+          操作毫无风险张力，蓄力只是盯着一根枯燥的进度条变长。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 角速度蓄力 + 切线释放（<code>v = ω × r</code>）</strong>
+          蓄力越久转速越疯狂，不仅威力呈平方飙升，<strong>瞄准窗口也越来越窄</strong>——这种“高收益自带高操作门槛”的天然物理博弈，一上手就停不下来！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：断开向心约束，赋切线速度 <code>(-sin θ, cos θ) * ω * r</code></h3>
+      <ol>
+        <li>按住蓄力期间：角速度不断加速 <code>omega += accel * dt</code>，铁球位置锁定在 <code>(cx + r·cos θ, cy + r·sin θ)</code>。</li>
+        <li>松手瞬间切换为自由飞行态，赋予严格切线速度：<code>vx = -sin(θ) * omega * r</code>，<code>vy = cos(θ) * omega * r</code>！</li>
+        <li>飞行途中与敌群做弹性碰撞传递动量，打出保龄球全倒连锁撞飞！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 松手切断绳索约束：严格沿圆周切线飙射而出！</span>
+<span class="kw">const</span> linearSpeed = omega * chainRadius;
+ball.vx = -Math.<span class="fn">sin</span>(theta) * linearSpeed;
+ball.vy =  Math.<span class="fn">cos</span>(theta) * linearSpeed;
+ball.released = <span class="kw">true</span>;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：物理清版动作（《马里奥 64》甩库巴）、链球/流星锤竞技派对游戏、太空引力弹弓、单键休闲高分小游戏。</li>
+        <li><strong>给新手一条“切线预警虚线”</strong>：纯盲甩新手前 10 次全会甩歪到墙角。蓄力时在球头画一条清晰的<strong>金色切线瞄准虚线</strong>，3 秒就能学会，爽感立竿见影！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《没有武器的“抓怪甩怪”保龄球肉鸽》</h3>
+      <p style="margin:0;">
+        你空手进地牢，唯一的技能是抓住任意一个小怪转圈蓄力甩出去——抓瘦小哥布林转速极快但砸不动重甲兵；抓胖胖的炸弹史莱姆转起来极慢，但一旦甩满 3 圈沿切线砸进怪堆就是全场核爆！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-208"><span class="pill green">🎮 含交互沙盒</span><section id="demo-208" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-toy">第二十一卷 · 非对称物理玩具与奇葩操控</span>
+      <span class="tag tag-diff">编号 #208 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>208. 非对称双肢体独立操控（《兄弟：双子传说 / 物理攀岩》）</h2>
+    <p class="chapter-lead">
+      把左手和右手彻底拆成两个独立按键，身体变成一根挂在手下的真实物理摆锤——这就是《兄弟：双子传说》《章鱼奶爸》《QWOP》让人笑出眼泪又充满掌控感的秘密！<strong>交替点击“🤚 左手抓/放 (A)”与“✋ 右手抓/放 (D)”，靠身体钟摆荡起势头一路攀上金色山顶旗！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-208.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">双肢体物理攀岩（键盘 A 左手 · D 右手交替抓放！）</span>
+        <button id="v208-left" class="btn active-good">🤚 左手交替抓/放 (A)</button>
+        <button id="v208-right" class="btn btn-action">✋ 右手交替抓/放 (D)</button>
+        <button id="v208-auto" class="btn">🤖 自动攀岩示范</button>
+        <button id="v208-reset" class="btn">🔄 重回岩壁起点</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v208-canvas" class="demo-canvas" width="720" height="420" tabindex="0"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>松开一只手时，你的身体会以另一只抓紧的手为支点像秋千一样荡起来！</strong>趁着荡到最高点靠近下一个发光岩点时果断抓牢——如果两只手同时松开，你就会直直摔回山脚！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🤚 左手 / ✋ 右手状态</div>
+            <div id="v208-metric-hands" class="metric-value">左抓 · 右抓</div>
+            <div id="v208-metric-pend" class="metric-sub">身体状态：双稳悬挂</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">⛰️ 攀登进度</div>
+            <div id="v208-metric-prog" class="metric-value">0%</div>
+            <div id="v208-metric-falls" class="metric-sub">失手跌落：0 次</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🧠 左右脑分工协作的魔力</h4>
+          <div class="bug-box">
+            <strong>为什么“拆开两只手”比“按方向键爬梯子”好玩 100 倍？</strong><br>
+            当你只剩左手死死扣住岩点、身体悬在半空摇晃、右手拼命伸向下一块绿石头时，大脑的紧张感与肌肉参与感会飙升到顶点——简陋火柴人也能玩出大片惊险感！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：自动爬梯播动画 vs 双肢体独立钟摆物理</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统 <code>W</code> 键匀速爬墙</strong>
+          按住上键看角色像电梯一样匀速平移到顶，毫无失手危机与操控乐趣。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 双肢体独立抓握 + 单点钟摆约束</strong>
+          双手各自维护 <code>grabbed</code> 锁点状态：双抓稳定、单抓立刻变成真实单摆、双放自由落体——<strong>仅仅 2 个按键就创造出无限物理喜剧与叙事力量！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：两根距离约束 + 独立抓握开关</h3>
+      <ol>
+        <li>维护身体质点 <code>body</code> 和左右手 <code>handL / handR</code>，每只手与身体用最大臂长约束连接。</li>
+        <li>按 <code>A</code> 切换左手：若松手则自由摆动伸向目标岩点；若抓取则锁死在附近岩点坐标上！</li>
+        <li>每帧对所有已锁死的手执行距离约束把身体拉住，自然形成真实钟摆摇晃！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每帧约束身体不超出已抓牢手掌的臂长 → 自动形成真实钟摆！</span>
+<span class="kw">for</span> (<span class="kw">const</span> hand <span class="kw">of</span> [handL, handR]) {
+  <span class="kw">if</span> (!hand.grabbed) <span class="kw">continue</span>;
+  <span class="kw">const</span> d = <span class="fn">hypot</span>(body.x - hand.x, body.y - hand.y);
+  <span class="kw">if</span> (d &gt; ARM_LEN) <span class="fn">pullBodyToward</span>(hand, d - ARM_LEN);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：搞笑物理攀岩/跑酷（《Peak》《章鱼奶爸》《QWOP》）、双主角一人操控情感神作（《兄弟：双子传说》）、VR/手柄扳机抓握游戏。</li>
+        <li><strong>别做成纯折磨：加上“抓取磁吸半径”</strong>：如果要求手掌中心精确重合岩点 2 像素才能抓住，99% 的玩家会摔到崩溃卸载。给手掌加一个 <strong>26px 宽容吸附圈</strong>（进入圈内亮金环提示可抓），瞬间既有惊险喜剧又极其顺手！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《用双肢体操控直接讲出催泪结局》</h3>
+      <p style="margin:0;">
+        整场冒险左手控哥哥、右手控弟弟，彼此拉扯配合翻越绝壁；到了终章某个瞬间，左侧按键突然失去响应，你必须独自用一直负责辅助的右手完成以前需要双手才能做到的动作——<strong>这就是《兄弟：双子传说》用算法操控本身封神的经典一幕！</strong>
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-209"><span class="pill green">🎮 含交互沙盒</span><section id="demo-209" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-toy">第二十一卷 · 非对称物理玩具与奇葩操控</span>
+      <span class="tag tag-diff">编号 #209 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>209. 体素浮力与重心倾覆力矩（《围攻 / 沉浮》Buoyancy &amp; Torque）</h2>
+    <p class="chapter-lead">
+      怎么让“造木筏出海运宝藏”不再是平面滑冰，而是步步惊心的真实配重博弈？把木筏拆成 <strong>7 个浸水浮力采样点</strong>，再实时合成所有宝箱和船员的<strong>重心倾覆力矩</strong>！<strong>点击甲板左/右侧扔下沉重金宝箱，再移动鼠标让小水手跑向另一侧当“人体配重块”救船防倾覆！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-209.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">海浪配重实验（点击甲板放宝箱 · 移动鼠标跑位配重！）</span>
+        <button id="v209-drop-l" class="btn active-good">📦 左舷扔个重宝箱</button>
+        <button id="v209-drop-r" class="btn btn-action">📦 右舷扔个重宝箱</button>
+        <button id="v209-storm" class="btn">🌊 开启狂风巨浪！</button>
+        <button id="v209-reset" class="btn">🔄 卸货扶正木筏</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v209-canvas" class="demo-canvas" width="720" height="420" style="cursor:ew-resize;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>左右移动鼠标让蓝色小水手在甲板上狂奔当配重块！</strong>观察木筏底部 7 根实时青色<strong>阿基米德浮力箭头</strong>：哪一侧吃水更深，那一侧浮力箭头就越长；一旦倾角超过 42° 就会进水翻船！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v209-box-tilt" class="metric-box good">
+            <div class="metric-label">📐 船身当前倾斜角</div>
+            <div id="v209-metric-tilt" class="metric-value">0.0°</div>
+            <div id="v209-metric-state" class="metric-sub">航行状态：平稳安全</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">⚖️ 载重宝箱 / 倾覆力矩</div>
+            <div id="v209-metric-cargo" class="metric-value">0 箱</div>
+            <div id="v209-metric-com" class="metric-sub">质心偏移：0 px</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 浪高与浮力物理</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>海浪波幅（越大摇晃越刺激！）</span><b id="v209-val-wave">16 px</b></span>
+            <input id="v209-wave" type="range" min="4" max="42" step="2" value="16" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>多点浮力采样的优雅公式：</strong><br>
+            对船底每个采样点 <code>i</code>（距中心力臂 <code>rᵢ</code>）：浸水深度 <code>depth = max(0, ptY - waveY(ptX))</code> → 产生向上浮力 <code>Fᵢ = depth × k</code> 以及扶正力矩 <code>τᵢ = rᵢ × Fᵢ</code>，天然模拟出逼真波浪摇晃！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：死板随波上下平移 vs 多点浸水浮力 + 质心倾覆力矩</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 单点浮力（只算船中心高度）</strong>
+          船永远水平上下漂浮，就算把十吨黄金全堆在船头也不会歪一毫米，毫无真实造船手感。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 多采样点阿基米德浮力 + 动态质心力矩</strong>
+          只需沿船底布 5~8 个浮力采样点，船头压浪时自动抬头、一侧堆货立刻倾斜、玩家跑到另一侧就能靠体重把船压平——<strong>短短 20 行力学公式撑起整个航海玩法！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：遍历采样点累加升力与力矩</h3>
+      <ol>
+        <li>计算每个船底采样点的世界坐标 <code>(wx, wy)</code> 与该处水面波高 <code>waterY(wx)</code>。</li>
+        <li>浸水深度 <code>sub = Math.max(0, wy - waterY)</code> 产生向上浮力 <code>Fy = -sub * buoyancyK</code>。</li>
+        <li>叉乘力臂 <code>torque += (wx - center.x) * Fy</code>，再叠加上方货物与船员的重力力矩即可！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 多点浮力 + 力矩核心循环（2D/3D 造船游戏通用！）</span>
+<span class="kw">for</span> (<span class="kw">const</span> pt <span class="kw">of</span> hullSamplePoints) {
+  <span class="kw">const</span> sub = Math.<span class="fn">max</span>(<span class="num">0</span>, pt.worldY - <span class="fn">waveHeight</span>(pt.worldX));
+  <span class="kw">const</span> fUp = sub * BUOYANCY_K;
+  totalFy -= fUp;
+  totalTorque -= (pt.worldX - boat.x) * fUp; <span class="cm">// 自动产生波浪摇摆与扶正力矩！</span>
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：造船与海战（《围攻》《沉浮》《Stormworks》）、木筏生存抢宝、水上物理竞速。</li>
+        <li><strong>水阻尼别忘加！</strong>：如果没有水的线性阻尼和角阻尼，船落进水里会像永动机弹簧一样无限上下弹跳翻跟头！凡是 <code>sub &gt; 0</code>（浸在水里）的采样点，务必额外施加与速度反向的水阻力 <code>-v * waterDrag</code>，船体立刻稳重如真木筏！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《用自己体重当配重块的疯狂抢宝木筏》</h3>
+      <p style="margin:0;">
+        风暴海面上飘满沉重金宝箱，你把宝箱一个个吊上小木筏——但木筏太窄了，多放一箱就会倾覆！你必须在甲板上左右狂奔压秤，甚至把炸药桶滚到另一侧救急，全网主播都能玩到笑断气！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-210"><span class="pill green">🎮 含交互沙盒</span><section id="demo-210" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-toy">第二十一卷 · 非对称物理玩具与奇葩操控</span>
+      <span class="tag tag-diff">编号 #210 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>210. 四射线弹簧悬架载具（《登山赛车》Raycast Wheel Suspension）</h2>
+    <p class="chapter-lead">
+      做越野车或《登山赛车》千万别给轮子装真实物理刚体铰链（极易鬼畜乱飞）！业界神技是<strong>“假轮子、真射线”</strong>：从车底向下打两条探测射线，用胡克弹簧阻尼公式 <code>F = k·压缩量 - c·压缩速度</code> 把车身顶起来！<strong>按 <code>← → / A D</code> 油门刹车（或看自动越野），盯着车底伸缩的发光弹簧感受魔性“DuangDuang”避震手感！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-210.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">射线弹簧越野场（A/D 或 ←/→ 控车！）</span>
+        <button id="v210-auto" class="btn active-good">🤖 自动油门飞跃沙丘</button>
+        <button id="v210-hop" class="btn btn-action">🚀 蓄力四轮超级弹跳！</button>
+        <button id="v210-reset" class="btn">🔄 重置越野车</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v210-canvas" class="demo-canvas" width="720" height="420" tabindex="0"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>看车底左右两根实时伸缩的青/红发光螺旋弹簧！</strong>轮子本身根本没有物理碰撞体——全靠两条向下发射的射线探测地形高度，算出弹簧压缩量与阻尼力顶起车身，落地 DuangDuang 绝不鬼畜！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🏎️ 当前车速 / 凌空状态</div>
+            <div id="v210-metric-spd" class="metric-value">0 km/h</div>
+            <div id="v210-metric-air" class="metric-sub">轮胎接地：双轮抓地</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🌀 前后避震实时压缩</div>
+            <div id="v210-metric-comp" class="metric-value">后 32% · 前 28%</div>
+            <div id="v210-metric-k" class="metric-sub">F = k·x − c·v</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 改装你的越野避震器！</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>弹簧刚度 k（低=软绵绵大沙发 · 高=硬核赛车）</span><b id="v210-val-k">26</b></span>
+            <input id="v210-k" type="range" min="10" max="50" step="2" value="26" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>减震阻尼 c（调到 1 看疯狂弹跳鬼畜！）</span><b id="v210-val-c">4.5</b></span>
+            <input id="v210-c" type="range" min="0.5" max="10.0" step="0.5" value="4.5" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>试试把“减震阻尼 c”拖到最小 <code>0.5</code>：</strong><br>
+            没有阻尼吸收动能，越野车落地后会像蹦蹦床一样疯狂弹跳停不下来；调回 <strong>4.5–6.0</strong>，落地“Duang”吸震稳稳贴地，瞬间理解汽车工程学！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：真物理圆轮铰链（动不动穿模飞天）vs 射线弹簧悬架</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 4 个真实刚体圆柱轮 + 物理关节</strong>
+          高速撞上小土坡瞬间关节求解崩溃、车轮穿进车体把整辆车炸飞到平流层，调参调到怀疑人生。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Raycast Wheel（假轮子 + 真射线 + 胡克弹簧阻尼）</strong>
+          车身只有 1 个干净的刚体盒子，轮子只是顺着射线末端画出来的视觉装饰——<strong>100% 永不穿模鬼畜</strong>，而且调两个数 <code>(k, c)</code> 就能完美模拟越野车、F1 赛车与蹦蹦特技车！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：胡克弹簧阻尼 6 行公式</h3>
+      <ol>
+        <li>从车身每个轮位向下发射长度为 <code>restLen</code> 的射线，测得离地距离 <code>hitDist</code>。</li>
+        <li>若 <code>hitDist &lt; restLen</code>，压缩量 <code>comp = restLen - hitDist</code>，压缩速度 <code>vel = (comp - prevComp) / dt</code>。</li>
+        <li>向上施加力 <code>F = Math.max(0, k * comp + c * vel)</code>，并按力臂叠加俯仰旋转力矩！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 5 行胡克弹簧阻尼：造出《登山赛车 / 火箭联盟》级魔性悬架！</span>
+<span class="kw">const</span> comp = Math.<span class="fn">max</span>(<span class="num">0</span>, restLen - hitDist);
+<span class="kw">const</span> compVel = (comp - wheel.prevComp) / dt;
+<span class="kw">const</span> springF = Math.<span class="fn">max</span>(<span class="num">0</span>, k * comp + c * compVel);
+<span class="fn">applyForceAtWheel</span>(chassis, wheel, -springF);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：一切 2D/3D 载具与赛车游戏（《登山赛车》《火箭联盟》《绝地求生》《极限竞速》）。</li>
+        <li><strong>力不可为负（单向弹簧）！</strong>：当车轮刚冲出悬崖瞬间 <code>compVel</code> 是很大的负数，如果不加 <code>Math.max(0, ...)</code>，弹簧会产生一股把车往下拽的“吸地怪力”！务必钳制弹簧力 <strong>≥ 0</strong>，飞跃跳台才够飘逸！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《给每个轮子改装奇葩弹簧的物理特技车》</h3>
+      <p style="margin:0;">
+        前轮装 2 米长超软大弹簧、后轮装能一键蓄力暴冲的弹射火箭避震——遇到断崖先压低车头蓄力，再靠前后轮不同步释放弹簧像蚂蚱一样翻跟头跃过深渊，爽感直接拉爆！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-20.html">← 上一卷</a><a href="vol-22.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

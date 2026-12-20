@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第二十二卷：CPU 算力、省内存与“百万同屏”底层架构优化（211–220）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-21.html">← 上一卷</a><a href="vol-23.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第二十二卷：CPU 算力、省内存与“百万同屏”底层架构优化（211–220）</h1><span class="pill green">🎮 含交互沙盒</span><p>核心关键词：<strong>算法架构省出 100 倍算力，才能撑起以前想都不敢想的玩法尺度</strong>——这 10 套聚焦 CPU 负载、帧时间平滑、内存压缩与复杂度降维的底层狠活，是把“卡成 PPT”改造成“百万同屏、无缝大世界”的第一道门槛！</p>
+<div class="anchors"><a href="#algo-211" title="几何与逻辑双重 LOD / 仿真降频（Mesh &amp; Simulation LOD）">#211</a><a href="#algo-212" title="层级遮挡剔除（Hi-Z Occlusion Culling / Portal / PVS）">#212</a><a href="#algo-213" title="休眠岛与活跃脏矩形（Sleeping Islands &amp; Dirty Chunks）">🎮#213</a><a href="#algo-214" title="时间分片与帧预算调度（Time-Slicing &amp; Anytime Budget）">#214</a><a href="#algo-215" title="纹理图集、动态合批与 GPU 间接绘制（Texture Atlas, Batching &amp; Indirect Draw）">#215</a><a href="#algo-216" title="流式按需加载、虚拟纹理与 LRU 缓存（Asset Streaming, Virtual Texturing &amp; LRU Cache）">#216</a><a href="#algo-217" title="调色板索引与稀疏体素结构（Palette Indexing &amp; Sparse Voxel Octree）">#217</a><a href="#algo-218" title="Barnes-Hut 层次近似与积分图（Barnes-Hut Tree &amp; Summed-Area Table）">#218</a><a href="#algo-219" title="位棋盘、紧凑位域与 SIMD 数据并行（Bitboard, Bit-Packing &amp; SIMD）">#219</a><a href="#algo-220" title="迭代热启动与离线预计算烘焙（Warm-Starting &amp; Precomputation / Baking）">#220</a></div><article id="algo-211"><div class="entry"><div class="line"><b>#211</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>几何与逻辑双重 LOD / 仿真降频（Mesh &amp; Simulation LOD）</h2><dl><dt>大白话原理</dt><dd>别把宝贵的算力全浪费在“玩家压根看不清的地方”！<strong>画面 LOD</strong> 按距离把远处 1 万面的角色无缝换成 300 面甚至一张朝向相机的纸片（Impostor 广告牌）；更狠的是<strong>逻辑 LOD（仿真降频）</strong>——镜头前的 NPC 每秒 60 次逐帧算骨骼、寻路和物理，30 米外的降成每秒 5 次更新，出了视野直接降维成一条宏观统计公式（比如“每分钟产出 3 块铁”），等玩家走近再瞬间“展开”还原成活生生的小人！</dd><dt>涌现魔力</dt><dd>直接把 CPU 和 GPU 负载砍掉一个数量级，让普通手机或低配电脑也能稳稳撑起“活着的十万人口无缝星球”，而且帧率丝滑到玩家完全察觉不到幕后在偷工减料！</dd><dt>神作参考</dt><dd><strong>《都市：天际线（Cities: Skylines）》</strong>、《全面战争》远景纸片军团、《无人深空》、UE5 Nanite 虚拟微多边形。</dd><dt>玩法脑洞</dt><dd><strong>“偷懒的模拟世界”元解谜</strong>——世界真的存在低配优化偷工减料！只有你拿望远镜拉近看远处的守卫时，它才会从“1 帧/秒的省电纸片人”升格成高精 AI 发现你；故意拉远镜头降频就能卡着它的刷新间隙溜过去！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-212"><div class="entry"><div class="line"><b>#212</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>层级遮挡剔除（Hi-Z Occlusion Culling / Portal / PVS）</h2><dl><dt>大白话原理</dt><dd>GPU 最冤枉的开销叫 <strong>Overdraw（无效重绘）</strong>——隔着一堵厚墙，后面房间里 500 个精致家具全被辛辛苦苦画了一遍，最后被前面的墙一像素盖死！<strong>Portal（门窗裁剪）</strong> 只透过敞开的门框视锥渲染看得见的房间；<strong>PVS（潜在可见集）</strong> 提前离线算好“站在 A 区绝对看不见哪些区”；而 <strong>Hi-Z（层级深度缓冲）</strong> 则在 GPU 上把屏幕深度图逐级缩成金字塔，拿物体的包围盒去查一层粗深度，只要确定完全藏在障碍物后面，直接整坨丢弃零绘制！</dd><dt>涌现魔力</dt><dd>在摩天大楼林立的城市、迷宫地牢和复杂室内场景里，瞬间砍掉 70%–90% 的无效渲染，帧数直接翻倍、手机不再发烫降频！</dd><dt>神作参考</dt><dd><strong>《毁灭战士（DOOM）》</strong>与《雷神之锤》经典 BSP/PVS 奇迹、《传送门》、《控制（Control）》、《塞尔达传说：旷野之息》。</dd><dt>玩法脑洞</dt><dd><strong>“画出来才算存在”的潜行建筑师</strong>——随手拉起一堵隔断墙，墙后被遮挡剔除的敌人和陷阱真的会暂停加载冻结时间，拆墙瞬间重新恢复，靠搭拆遮挡板操控整座地牢的时间流速！</dd><dt>上手难度</dt><dd>★★★☆☆</dd></dl></div></article><article id="algo-213"><span class="pill green">🎮 含交互沙盒</span>    <section id="demo-213" class="chapter">
+      <div class="chapter-header">
+        <div class="chapter-meta">
+          <span class="tag tag-perf">第二十二卷 · 底层架构与性能优化</span>
+          <span class="tag tag-diff">编号 #213 · 上手难度 ★★☆☆☆</span>
+        </div>
+        <h2>213. 休眠岛与活跃脏矩形（Sleeping Islands &amp; Dirty Chunks）</h2>
+        <p class="chapter-lead">
+          为什么《Noita》能在普通电脑上 60 帧跑几百万颗像素落沙？秘诀不是电脑快，而是 <strong>95% 没动静的世界都在“睡觉”</strong>。
+        </p>
+      </div>
+
+      <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-213.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+        <div class="sandbox-toolbar">
+          <div class="toolbar-group">
+            <span class="toolbar-label">算法模式</span>
+            <button id="sand-mode-brute" class="btn">🔴 暴力全图扫描（Before）</button>
+            <button id="sand-mode-dirty" class="btn active-good">🟢 分块脏矩形 + 休眠（After）</button>
+          </div>
+          <div class="toolbar-group">
+            <span class="toolbar-label">画笔</span>
+            <button class="btn active" data-brush="sand">🟨 落沙</button>
+            <button class="btn" data-brush="water">🟦 水流</button>
+            <button class="btn" data-brush="stone">⬜ 石墙</button>
+            <button class="btn" data-brush="erase">💣 炸开/挖空</button>
+          </div>
+          <div class="toolbar-group">
+            <button id="sand-preset-pile" class="btn">🏔️ 倾倒沙山</button>
+            <button id="sand-preset-dam" class="btn">💧 蓄水大坝</button>
+            <button id="sand-clear" class="btn">🧹 清空</button>
+          </div>
+        </div>
+
+        <div class="sandbox-body">
+          <div class="canvas-stage">
+            <div class="canvas-wrap">
+              <canvas id="sandCanvas" class="demo-canvas" width="720" height="432"></canvas>
+            </div>
+            <div class="canvas-caption">
+              <span>👆 在画布里按住鼠标涂抹沙子/水流，或用 <strong>炸开/挖空</strong> 掏空底部观察红色脏矩形如何唤醒并扩散！</span>
+              <span id="sand-grid-info">网格：240 × 144（34,560 像素）</span>
+            </div>
+          </div>
+
+          <div class="side-panel">
+            <div class="metrics-grid">
+              <div id="sand-box-scanned" class="metric-box good">
+                <div class="metric-label">本帧扫描像素数</div>
+                <div id="sand-metric-scanned" class="metric-value">0</div>
+                <div id="sand-metric-saved" class="metric-sub">节省 100% 算力</div>
+              </div>
+              <div id="sand-box-fps" class="metric-box">
+                <div class="metric-label">实时帧率 / 逻辑耗时</div>
+                <div id="sand-metric-fps" class="metric-value">60 FPS</div>
+                <div id="sand-metric-ms" class="metric-sub">0.12 ms / 帧</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">活跃区块 / 总区块</div>
+                <div id="sand-metric-chunks" class="metric-value">0 / 60</div>
+                <div class="metric-sub">静止块耗时 = 0</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">活跃物质颗粒数</div>
+                <div id="sand-metric-particles" class="metric-value">0</div>
+                <div class="metric-sub">沙 + 水总像素</div>
+              </div>
+            </div>
+
+            <div class="sparkline-wrap">
+              <div class="sparkline-title">
+                <span>近 90 帧扫描计算量（越高越卡）</span>
+                <span id="sand-spark-legend" style="color:#53d69c;">● 脏矩形模式</span>
+              </div>
+              <canvas id="sandSpark" width="300" height="54" style="width:100%;height:54px;display:block;"></canvas>
+            </div>
+
+            <div class="control-section">
+              <h4>🎛️ 关键旋钮与透视</h4>
+              <label class="toggle-row">
+                <input type="checkbox" id="sand-opt-debug" checked />
+                <span><strong>显示休眠遮罩与脏矩形红框</strong>（深色 = 休眠跳过，红框 = 本帧真正算的区域）</span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="sand-opt-heavy" />
+                <span><strong>📱 模拟低配机 / 复杂化学反应压力（12×）</strong>（打开后切回“暴力扫描”，肉眼感受直接掉帧卡顿！）</span>
+              </label>
+              <div class="toolbar-group" style="margin-top:2px;">
+                <span class="toolbar-label">分块大小：</span>
+                <button class="btn" data-chunk="16">16×16</button>
+                <button class="btn active" data-chunk="24">24×24</button>
+                <button class="btn" data-chunk="48">48×48</button>
+              </div>
+            </div>
+
+            <div class="bug-box">
+              <label class="toggle-row">
+                <input type="checkbox" id="sand-opt-bug" />
+                <span>⚠️ 复现经典暗坑：挖空时“忘记唤醒上方邻居”</span>
+              </label>
+              <div style="margin-top:6px;">
+                <strong>试一试：</strong>等沙山完全静止（全变暗休眠）后勾选此项，切换 <strong>💣 炸开/挖空</strong> 掏掉沙山底部——你会看到上面休眠的沙子离奇地<strong>悬空漂浮在半空中</strong>！
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prose-grid">
+        <div class="info-card full">
+          <h3>👀 效果感受：不用它 vs 用了它，到底差在哪？</h3>
+          <div class="ba-split">
+            <div class="ba-box before">
+              <strong>🔴 不用它（暴力全图扫描）</strong>
+              哪怕整座山早已纹丝不动，每帧依然死板地把全部 <code>34,560</code>（实战里常是 <code>100 万+</code>）个格子扫一遍。打开上面的 <strong>“模拟低配机压力”</strong> 切到暴力模式，立刻掉到卡顿幻灯片。
+            </div>
+            <div class="ba-box after">
+              <strong>🟢 用了它（分块休眠 + 脏矩形）</strong>
+              把地图切成小块，每块只维护一个紧贴“上一帧真正动过像素”的最小红框。沙子一停，红框瞬间收缩消失，整块进入休眠（耗时归零）；只在你撒沙、流水或爆炸的那道“动态浪头”上花算力！
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h3>🧩 怎么使用：3 步核心伪代码</h3>
+          <ol>
+            <li>地图按 <code>CS × CS</code> 切块，每块存<strong>本帧脏矩形</strong>和<strong>下帧脏矩形</strong>（双缓冲，避免边改边扫乱套）。</li>
+            <li>每帧只遍历 <code>active == true</code> 的区块，且只循环它红框内的像素。</li>
+            <li>只要某个像素移动或发生反应，就把 <code>(x-1..x+1, y-1..y+1)</code> 标脏写入下帧；若触及区块边界，顺手叫醒相邻块。</li>
+          </ol>
+          <pre class="code-block"><span class="cm">// 每帧开始：交换“本帧脏区”与“下帧脏区”</span>
+<span class="kw">for</span> (chunk <span class="kw">of</span> chunks) chunk.<span class="fn">swapAndClearNext</span>();
+
+<span class="kw">for</span> (chunk <span class="kw">of</span> chunks) {
+  <span class="kw">if</span> (!chunk.active) <span class="kw">continue</span>; <span class="cm">// 休眠跳过：0 开销！</span>
+  <span class="kw">for</span> (y = chunk.maxY; y &gt;= chunk.minY; y--) {
+    <span class="kw">for</span> (x = chunk.minX; x &lt;= chunk.maxX; x++) {
+      <span class="kw">if</span> (<span class="fn">stepPixel</span>(x, y)) {
+        <span class="fn">wakeArea</span>(x - <span class="num">1</span>, y - <span class="num">1</span>, x + <span class="num">1</span>, y + <span class="num">1</span>); <span class="cm">// 含跨块唤醒</span>
+      }
+    }
+  }
+}</pre>
+        </div>
+
+        <div class="info-card callout-pitfall">
+          <h3>🎯 适用场景 &amp; 什么时候千万别用</h3>
+          <p><strong>最适合的场景（立竿见影省 90%+ CPU）：</strong></p>
+          <ul>
+            <li><strong>2D 落沙 / 细胞自动机</strong>：《Noita》《粉尘玩具》的沙、水、火、酸液、毒气模拟。</li>
+            <li><strong>可破坏砖块 / 堆叠物理</strong>：《愤怒的小鸟》《围攻》里静止等待被撞塌的建筑城堡（Box2D 刚体休眠岛）。</li>
+            <li><strong>大地图静态地形更新</strong>：《泰拉瑞亚》《缺氧》远处静止的液体与温度扩散。</li>
+          </ul>
+          <p style="margin-top:10px;"><strong>什么时候别用：</strong></p>
+          <ul>
+            <li>全屏 90% 物体每帧都在剧烈移动的<strong>弹幕射击 / 赛车 / 割草</strong>——根本没人睡得着，维护脏矩形反而白添开销。</li>
+            <li><strong>经典暗坑</strong>：删除障碍物、爆炸挖坑或重力翻转时，必须主动调用 <code>wakeArea()</code> 叫醒周围休眠块，否则物体会“卡在空中发呆”（就像上面勾了暗坑开关那样！）。</li>
+          </ul>
+        </div>
+
+        <div class="info-card full callout-idea">
+          <h3>💡 制作人玩法脑洞：把“休眠唤醒”本身做成核心机制</h3>
+          <p style="margin:0;">
+            <strong>“别吵醒沉睡的世界”物理潜行塔防</strong>——整个地下遗迹堆满摇摇欲坠的巨石、油桶与脆弱石桥，全处于微妙的休眠静平衡中；你的脚步震动、射出的箭矢都会在地图上画出一圈发光的“唤醒涟漪”。
+            你可以轻手轻脚绕开休眠炸药堆，也可以故意往远处丢一颗小石子，点亮连锁唤醒链，把整座悬崖砸向底下的敌军大队！
+          </p>
+        </div>
+      </div>
+    </section>
+</article><article id="algo-214"><div class="entry"><div class="line"><b>#214</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>时间分片与帧预算调度（Time-Slicing &amp; Anytime Budget）</h2><dl><dt>大白话原理</dt><dd>玩家对“稳定 30 帧”的体感，远远好过“平时 120 帧、隔两秒猛卡 200 毫秒”！造成掉帧尖峰的罪魁祸首往往是某帧突然同时触发了 50 个寻路、一次地图生成或大批 AI 思考。<strong>时间分片</strong>把重活拆成可随时暂停的小步，给调度器定死一条铁律（比如“本帧只准花 2 毫秒做 AI/寻路”）：时间一到立刻保存现场交还主线程去渲染画面，剩下的留到下一帧接着算！</dd><dt>涌现魔力</dt><dd>彻底消灭令人血压飙升的“瞬卡、掉帧、音画撕裂”，哪怕在极弱的网页小游戏或低端安卓机上，帧时间曲线也能稳得像一把直尺！</dd><dt>神作参考</dt><dd><strong>《异星工厂（Factorio）》</strong>极致 UPS 帧预算管理、《环世界》、《星际争霸 II》分帧寻路队列、各路大厂开放世界流式任务调度器。</dd><dt>玩法脑洞</dt><dd><strong>“算力即行动力”的黑客策略战</strong>——把时间分片直接搬到 UI 上！你每回合只有 16 毫秒的“芯片预算”，必须在火控雷达、护盾计算、导弹制导和破解敌舰之间动态分配时间片，切太细就会出现延迟失误！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-215"><div class="entry"><div class="line"><b>#215</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>纹理图集、动态合批与 GPU 间接绘制（Texture Atlas, Batching &amp; Indirect Draw）</h2><dl><dt>大白话原理</dt><dd>很多游戏明明画面很简陋、显卡占用才 10%，帧数却卡在 25 帧——多半是死在了 <strong>Draw Call（绘制调用）瓶颈</strong>上！CPU 每画一张零散小图都要停下来跟 GPU 喊一次话、切一次材质，喊 3000 次 CPU 就累趴了。解决办法是三连击：把几百张小图标/精灵严丝合缝拼进一张<strong>纹理图集（Atlas）</strong>；把同材质物体的顶点自动<strong>动态合批（Batching）</strong>打包成一整箱发走；3D 超大场景更直接交给 <strong>GPU Compute Shader 间接绘制（Indirect Draw）</strong>，CPU 全程只喊 1 声“开画”，剩下全由 GPU 自己筛选自己画！</dd><dt>涌现魔力</dt><dd>在微信小游戏、H5、手游和低配集显上立竿见影——把 2000 次 Draw Call 压到 20 次以内，帧数常常直接从卡成 PPT 飙到满帧 60 FPS，手机发热与耗电暴降！</dd><dt>神作参考</dt><dd><strong>《吸血鬼幸存者》</strong>满屏万怪同屏合批、《杀戮尖塔》UI 图集、《刺客信条》《荒野大镖客 2》GPU Driven 渲染管线。</dd><dt>玩法脑洞</dt><dd><strong>“同材质共鸣”画风动作游戏</strong>——借鉴合批思想，同一张“图集世界”里的物体共享同一套物理和特效法则：把敌人染成和你武器相同的材质贴图，一刀挥出就能触发全屏同材质连锁暴击！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-216"><div class="entry"><div class="line"><b>#216</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>流式按需加载、虚拟纹理与 LRU 缓存（Asset Streaming, Virtual Texturing &amp; LRU Cache）</h2><dl><dt>大白话原理</dt><dd>低配手机和小游戏最致命的死法不是卡，而是<strong>直接 OOM 爆内存闪退</strong>！别傻傻在 Loading 界面把整张 4K 大图、200 首音效全塞进内存。把大贴图和无缝世界切成固定大小的“瓦片页（Tile Pages）”，像刷信息流一样只把当前视野需要的分辨率层级（<strong>Mipmap</strong>）异步加载进显存；内存中只维护一个固定容量的 <strong>LRU（最近最少使用）缓存池</strong>，新块进来就把最久没看过的旧块优雅卸载回收！</dd><dt>涌现魔力</dt><dd>哪怕游戏总资源高达几个 GB、或者是一张无限延伸的超大卷轴画卷，运行时峰值内存依然死死锁在几十到几百 MB 红线内，彻底告别低配机闪退与漫长黑屏读条！</dd><dt>神作参考</dt><dd><strong>《狂怒（RAGE）》</strong>MegaTexture 虚拟纹理鼻祖、《原神》开放世界异步流式加载、《微软飞行模拟》、各大无缝大地图手游。</dd><dt>玩法脑洞</dt><dd><strong>“有限记忆的梦境漫游”</strong>——把 LRU 缓存淘汰做成核心机制！主角的脑容量只能同时记住最近去过的 5 个房间；一旦你踏入第 6 个房间，最早那个房间就会被“卸载忘却”，里面的机关、尸体和追兵全部重置成全新样貌！</dd><dt>上手难度</dt><dd>★★★☆☆</dd></dl></div></article><article id="algo-217"><div class="entry"><div class="line"><b>#217</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>调色板索引与稀疏体素结构（Palette Indexing &amp; Sparse Voxel Octree）</h2><dl><dt>大白话原理</dt><dd>一个 16×16×16 的方块区块共有 4096 格，全游戏虽然有 5000 种方块（需要大整数存 ID），但<strong>单个小区块里通常只有 4–8 种方块</strong>（空气、泥土、石头、草）！《我的世界》的绝杀优化是<strong>局部调色板压缩（Palette）</strong>：每个区块自带一张只有 4 行的迷你字典，于是 4096 个格子每格只需要 <strong>2 个比特（bit）</strong>就能存完，内存暴降 87%！如果世界里大片都是空无一物的空气或纯色，再叠加<strong>稀疏体素八叉树（SVO）</strong>把整块纯空气直接合并成 1 个空节点！</dd><dt>涌现魔力</dt><dd>把原本动辄几十 GB 的超高精度体素世界或无限撤销历史，硬生生压成几十 MB 就能放进内存，顺手还让存档体积、网络同步流量和读档速度飞升！</dd><dt>神作参考</dt><dd><strong>《我的世界（Minecraft）》</strong>区块调色板存储、<strong>《拆迁（Teardown）》</strong>超高密度稀疏体素破坏、《Voxel Farm》。</dd><dt>玩法脑洞</dt><dd><strong>“调色板受限的炼金方块世界”</strong>——每个区域最多只允许存在 4 种物质（2-bit 调色板）！想要在这个房间里造出火焰或黄金，你必须先把房间里现有的某一种物质彻底挖空腾出字典槽位！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-218"><div class="entry"><div class="line"><b>#218</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>Barnes-Hut 层次近似与积分图（Barnes-Hut Tree &amp; Summed-Area Table）</h2><dl><dt>大白话原理</dt><dd>当屏幕上 1 万颗星球互相吸引、或 5000 只怪互相推挤时，两两算一遍需要 <code>10000 × 10000 = 1 亿次</code>（<code>O(N²)</code>），电脑当场冒烟！<strong>Barnes-Hut 算法</strong>极其聪明：用四叉树把远处那一团 500 颗星球打包当成<strong>“1 颗总质量放中心的超级大星”</strong>只算 1 次，瞬间把复杂度从 <code>O(N²)</code> 压成 <code>O(N log N)</code>！而在网格统计里（比如每秒查 1 万次“某矩形区域里有多少敌兵/总亮度”），提前花一瞬间算好二维前缀和<strong>积分图（Summed-Area Table）</strong>，此后无论查 10×10 还是 1000×1000 的区域总和，永远只需 <strong>4 次加减法（<code>O(1)</code>）</strong>！</dd><dt>涌现魔力</dt><dd>用极其优雅的数学降维，让以前只有超算才敢碰的“十万星系引力沙盒”“万级粒子流体力场”与“全图实时热区查询”在普通笔记本甚至浏览器里 60 帧丝滑起飞！</dd><dt>神作参考</dt><dd><strong>《宇宙沙盘（Universe Sandbox）》</strong>、《太阳帝国的原罪》、各路万级粒子引力玩具与实时热区/模糊统计。</dd><dt>玩法脑洞</dt><dd><strong>“引力团块操纵者”星际沙盒</strong>——不仅能发射单颗陨石，还能在星图上框选一片星群将它们近似成一颗“引力奇点”远程拖拽甩出，用宏观质心撬动整条银河旋臂！</dd><dt>上手难度</dt><dd>★★★☆☆</dd></dl></div></article><article id="algo-219"><div class="entry"><div class="line"><b>#219</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>位棋盘、紧凑位域与 SIMD 数据并行（Bitboard, Bit-Packing &amp; SIMD）</h2><dl><dt>大白话原理</dt><dd>很多新手用 <code>bool</code> 数组或臃肿对象存状态，一个“是否着火/是否可见”占好几个字节，CPU 读内存像坐绿皮火车一样等缓存！<strong>位棋盘（Bitboard）与紧凑位域</strong>直接把 64 个格子的状态或 64 个单位的开关压缩进<strong>区区 1 个 64 位整数</strong>，一次位与 <code>&amp;</code> / 移位 <code>&lt;&lt;</code> 指令瞬间完成全盘 64 格的碰撞、蔓延或合法步计算！如果再配合 <strong>SIMD（单指令多数据，如 Unity Burst / WebAssembly SIMD）</strong>，把 4–16 个怪物的坐标排成紧凑连续数组，CPU 一条指令同时给 8 只怪算出位移和伤害！</dd><dt>涌现魔力</dt><dd>把内存占用压榨到极限的同时，CPU 缓存命中率飙升，计算吞吐暴涨 8–64 倍——棋类 AI 能往前多算好几步，割草游戏和战略游戏同屏单位数直接多加一个零！</dd><dt>神作参考</dt><dd><strong>Stockfish</strong> 国际象棋引擎（位棋盘神作）、<strong>《亿万僵尸（They Are Billions）》</strong>、Unity DOTS/Burst 百万单位演示、经典主机卡带极限省内存代码。</dd><dt>玩法脑洞</dt><dd><strong>“位运算传染棋盘”极简策略</strong>——一张 8×8 棋盘就是一组 64-bit 能量位图；玩家的技能牌干脆就是 <code>左移</code>、<code>按位取反</code>、<code>异或清场</code>，一招瞬间把整张棋盘的敌我地形翻天覆地！</dd><dt>上手难度</dt><dd>★★★☆☆</dd></dl></div></article><article id="algo-220"><div class="entry"><div class="line"><b>#220</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>迭代热启动与离线预计算烘焙（Warm-Starting &amp; Precomputation / Baking）</h2><dl><dt>大白话原理</dt><dd>性能优化里最反常识的一句真理是：<strong>“最快的代码，就是运行时根本不用算的代码！”</strong> 一招叫<strong>离线预计算烘焙（Baking）</strong>——把死贵的光照反弹（Lightmap）、复杂 3D 寻路网格（NavMesh）、噪声图、甚至三角函数/音效混响全在打包前算好存成轻量查表，运行在老爷机上只做 0.01 毫秒查表就能白嫖次世代光影与流畅寻路；另一招叫<strong>迭代热启动（Warm-Starting）</strong>——物理堆叠和流体求解器别每帧从零瞎猜，直接把<strong>上一帧算出来的冲量结果当本帧起点</strong>，原本要算 40 轮才稳的积木塔，热启动后只需算 4 轮就稳如泰山！</dd><dt>涌现魔力</dt><dd>用 1/10 的设备要求跑出顶级大作的画面质感与物理稳定性——十年前的核显和千元机照样丝滑 60 帧，积木塔叠 50 层也不鬼畜乱抖！</dd><dt>神作参考</dt><dd><strong>《镜之边缘（Mirror&#x27;s Edge）》</strong>预烘焙光影封神至今、<strong>Box2D / Erin Catto</strong> 物理热启动规范、《半条命：Alyx》、一切高帧率手游的烘焙管线。</dd><dt>玩法脑洞</dt><dd><strong>“时间惯性叠加”物理叠叠乐</strong>——把热启动的“记忆上一帧力量”视觉化，积木塔会自动记住你刚才推过的每一次微震与应力记忆，玩家必须靠轻轻反推“消磁归零”才能抽出最底层的承重木块！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-21.html">← 上一卷</a><a href="vol-23.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第九卷：随机性、心流与“让玩家停不下来”的数学（81–90）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-08.html">← 上一卷</a><a href="vol-10.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第九卷：随机性、心流与“让玩家停不下来”的数学（81–90）</h1><span class="pill green">🎮 含交互沙盒</span><span class="pill red">🔗 Red Blob 延伸</span><p>核心关键词：<strong>懂人性的数学</strong>——玩家嘴上说要“绝对公平的随机”，身体却极度诚实地偏爱那些被数学精心“温柔包装”过的体验。</p>
+<div class="anchors"><a href="#algo-81" title="伪随机分布与洗牌袋（PRD &amp; Shuffle Bag）">🎮#81</a><a href="#algo-82" title="AI 导演系统（Director AI / 动态心流曲线）">🎮#82</a><a href="#algo-83" title="沃克别名采样法（Walker&#x27;s Alias Method）">🎮#83</a><a href="#algo-84" title="多臂老虎机算法（Multi-Armed Bandit / UCB1）">🎮#84</a><a href="#algo-85" title="动态技能评估（Elo / Glicko-2 / TrueSkill）">🎮#85</a><a href="#algo-86" title="泊松过程与指数分布（Poisson Process）">🎮#86</a><a href="#algo-87" title="土狼时间、输入缓冲与边缘微调（Coyote Time &amp; Input Buffering）">🎮#87</a><a href="#algo-88" title="缓动函数与动画曲线映射（Easing Curves / Overshoot）">🎮#88</a><a href="#algo-89" title="蒙特卡洛自动化平衡测试（Headless Bot Playtesting）">🎮#89</a><a href="#algo-90" title="齐普夫定律与幂律分布（Zipf&#x27;s Law &amp; Power Law）">🎮#90</a></div><article id="algo-81"><span class="pill green">🎮 含交互沙盒</span><section id="demo-81" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第九卷 · 随机性、心流与上头数学</span>
+      <span class="tag tag-diff">编号 #81 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>81. 伪随机分布与洗牌袋（PRD &amp; Shuffle Bag）</h2>
+    <p class="chapter-lead">
+      同样是 <strong>20% 暴击率</strong>，为什么真随机经常连黑 18 刀让人砸键盘，而《Dota 2》的 <strong>PRD</strong> 和《俄罗斯方块》的 <strong>洗牌袋</strong> 却让人觉得“手感超顺”？<strong>猛点下面“⚡ 狂砍 100 刀”，亲眼对比三者的最长连黑惨案！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-81.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">实战挥刀对比</span>
+        <button id="v81-hit-1" class="btn active-good">⚔️ 同步砍 1 刀</button>
+        <button id="v81-hit-20" class="btn">🔥 连砍 20 刀</button>
+        <button id="v81-hit-100" class="btn btn-action">⚡ 狂砍 100 刀看分布！</button>
+        <button id="v81-reset" class="btn">🔄 清零重测</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v81-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 上半区是三种随机机制最近 50 刀的<strong>金/灰出暴击序列</strong>（金块=暴击，灰块=普攻）；下半区实时画出<strong>“连黑间隔分布柱状图”</strong>——真随机的右尾惨不忍睹！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box bad">
+            <div class="metric-label">🔴 真随机最长连黑</div>
+            <div id="v81-metric-drought-true" class="metric-value">0 刀</div>
+            <div id="v81-metric-rate-true" class="metric-sub">实测暴击：0%</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">🟢 PRD / 洗牌袋最长连黑</div>
+            <div id="v81-metric-drought-prd" class="metric-value">0 / 0 刀</div>
+            <div id="v81-metric-rate-prd" class="metric-sub">绝无极端非酋！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 标称概率与袋子容量</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>目标暴击率 P（三者长期期望完全相同！）</span><b id="v81-val-p">20%</b></span>
+            <input id="v81-p" type="range" min="10" max="50" step="5" value="20" />
+          </label>
+          <div id="v81-prd-live" style="font-size:12.5px;background:var(--paper-soft);border:1px solid var(--border);border-radius:8px;padding:8px 10px;line-height:1.6;">
+            当前 PRD 下刀实际概率：<strong>5.6%</strong><br>
+            当前洗牌袋剩余：<strong>10 张（含 2 张暴击）</strong>
+          </div>
+        </div>
+
+        <div class="bug-box">
+          <strong>《俄罗斯方块》著名的 7-Bag 法则：</strong>把 7 种方块装进袋子洗匀抽完再装下一袋——数学上每种方块依然严格各占 <code>1/7</code>，但彻底杜绝了“连续 25 块都不给长条 I”的绝望体验！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：数学公平（真随机）vs 心理公平（PRD / 洗牌袋）</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 纯 <code>Math.random() &lt; 0.2</code></strong>
+          20% 概率下连续 15 刀不暴击的概率高达 <code>3.5%</code>——玩家每晚都能撞见好几次，直接怀疑你在后台偷偷暗改爆率！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 PRD 累进保底 &amp; 洗牌袋</strong>
+          PRD 每次没出暴击就把下次概率加一个增量 <code>C</code>（出了立刻清零重置）；洗牌袋按比例发牌抽完重洗——<strong>长期期望严丝合缝等于 20%，但彻底斩断非酋长尾！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：两种 5 行代码直接抄进项目</h3>
+      <ol>
+        <li><strong>Dota 2 式 PRD</strong>：20% 标称暴击率对应的常数 <code>C ≈ 0.0557</code>，第 <code>n</code> 刀未暴击时本刀概率为 <code>min(1, n * C)</code>，一旦暴击立刻 <code>n = 1</code>。</li>
+        <li><strong>洗牌袋（Shuffle Bag）</strong>：建数组塞入 <code>2</code> 个 <code>true</code> 和 <code>8</code> 个 <code>false</code>，Fisher-Yates 洗牌后逐个弹出，空了再重洗！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Dota 2 PRD（标称 20% → 常数 C = 0.0557）</span>
+<span class="kw">const</span> crit = Math.<span class="fn">random</span>() &lt; (streak * C);
+streak = crit ? <span class="num">1</span> : streak + <span class="num">1</span>;
+
+<span class="cm">// 洗牌袋：抽完重洗，绝不连黑超过 16 刀！</span>
+<span class="kw">if</span> (bag.length === <span class="num">0</span>) bag = <span class="fn">shuffle</span>([<span class="num">1</span>,<span class="num">1</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>]);
+<span class="kw">const</span> isCrit = bag.<span class="fn">pop</span>() === <span class="num">1</span>;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>全品类必装</strong>：暴击/闪避/格挡、抽卡保底、肉鸽刷房间/掉装备、音游/消除方块掉落、敌人攻击前摇选择。</li>
+        <li><strong>洗牌袋“可数牌”防作弊</strong>：如果是竞技对抗，袋子太小（如 5 张）高手能数出最后一张必暴击！把袋子容量放大到 20–30 张，或在还剩 25% 时提前重洗，就能兼顾防非酋与不可预测！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《透明洗牌袋策略肉鸽》</h3>
+      <p style="margin:0;">
+        把原本藏在后台的洗牌袋直接摆到屏幕上让玩家看见！比如你的暴击袋里剩 3 张普攻和 2 张暴击，你就能精准算准“先用轻攻击垫掉两张废牌，再拿大招稳吃必爆”——瞬间把看脸随机变成极度上头的策略博弈！
+      </p>
+    </div>
+  </div>
+</section>
+<a class="pill red" href="https://www.redblobgames.com/articles/probability/damage-rolls.html" target="_blank" rel="noopener">🔗 Red Blob Games 交互延伸</a></article><article id="algo-82"><span class="pill green">🎮 含交互沙盒</span><section id="demo-82" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第九卷 · 随机性、心流与上头数学</span>
+      <span class="tag tag-diff">编号 #82 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>82. AI 导演系统（Director AI / 动态心流曲线）</h2>
+    <p class="chapter-lead">
+      《求生之路》的关卡路线明明固定，为什么玩 100 遍依然每局像好莱坞大片一样跌宕起伏？<strong>切换下面三位不同性格的隐形导演，盯着实时“压力呼吸波形”看导演怎么暗中操控刷怪与送药！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-82.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">选择后台导演性格</span>
+        <button id="v82-dir-classic" class="btn active-good">🎬 经典名导（张弛有度波浪）</button>
+        <button id="v82-dir-gentle" class="btn">😇 温柔导师（慢节奏多补给）</button>
+        <button id="v82-dir-randy" class="btn active-bad">😈 疯狂 Randy（随机乱拍！）</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v82-act-hurt" class="btn active-bad">💥 模拟玩家遭重创</button>
+        <button id="v82-act-clear" class="btn">⚡ 玩家神操作清屏</button>
+        <button id="v82-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v82-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 上半区是实时战场演出，下半区是<strong>《求生之路》经典心流曲线</strong>——一旦你的压力值飙红见顶，经典名导会立刻切入<strong>🟢 喘息期（停刷怪 + 空投医疗包）</strong>让你长舒一口气！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v82-box-phase" class="metric-box good">
+            <div class="metric-label">导演当前剪辑阶段</div>
+            <div id="v82-metric-phase" class="metric-value" style="font-size:16px;">蓄力攀升</div>
+            <div id="v82-metric-act" class="metric-sub">逐步提高刷怪强度</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">玩家情绪压力值</div>
+            <div id="v82-metric-stress" class="metric-value">24%</div>
+            <div id="v82-metric-hp" class="metric-sub">玩家血量：100%</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 导演节拍阈值</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>高潮触发红线（压力冲破即进喘息期）</span><b id="v82-val-peak">78%</b></span>
+            <input id="v82-peak" type="range" min="50" max="95" step="5" value="78" />
+          </label>
+          <div id="v82-log" style="font-size:12px;background:var(--paper-soft);border:1px solid var(--border);border-radius:8px;padding:8px 10px;line-height:1.55;min-height:66px;color:var(--ink-muted);">
+            🎬 导演日志将在这里实时播报...
+          </div>
+        </div>
+
+        <div class="bug-box">
+          <strong>《求生之路》封神铁律：</strong><strong>“喘息期”比“高潮期”更重要！</strong>如果一直高压狂刷怪，玩家神经 3 分钟就麻木疲劳；只有在死里逃生后给 15 秒绝对安静的舔包喘息，下一波尸潮来袭才会重新心跳加速！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：固定时间轴刷怪 vs 动态情绪导演</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统固定刷怪表</strong>
+          大神打完 10 秒就无聊发呆，菜鸟还没捡完子弹下一波 Boss 又拍脸直接暴毙退游。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 AI 导演状态机（Build-Up → Peak → Relax）</strong>
+          实时用掉血量、周围敌人数和开火频率合成一条“情绪压力曲线”，<strong>动态缩放刷怪间隔与补给品掉率</strong>——让大神和菜鸟都能体验到同样惊险刺激的过山车节奏！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：4 阶段心流状态机</h3>
+      <ol>
+        <li>计算实时压力 <code>stress ∈ [0, 100]</code>（受击飙升、近身敌多上升、安全时缓慢衰减）。</li>
+        <li><strong>Build-Up（蓄力）</strong>：稳步刷怪推高压力，直到 <code>stress ≥ peakThreshold</code>。</li>
+        <li><strong>Peak（高潮维持）</strong>：保持紧张 4 秒，随后切入 <strong>Relax（强制喘息）</strong>——彻底停止刷怪并视血量悄悄在前方走廊塞一个血包，等压力回落后再开启下一轮！</li>
+      </ol>
+      <pre class="code-block"><span class="kw">if</span> (phase === <span class="num">'BUILD'</span> &amp;&amp; stress &gt;= peakThreshold) {
+  phase = <span class="num">'PEAK'</span>; peakTimer = <span class="num">4.0</span>;
+} <span class="kw">else if</span> (phase === <span class="num">'PEAK'</span> &amp;&amp; (peakTimer -= dt) &lt;= <span class="num">0</span>) {
+  phase = <span class="num">'RELAX'</span>; <span class="fn">stopSpawning</span>();
+  <span class="kw">if</span> (player.hp &lt; <span class="num">55</span>) <span class="fn">spawnMedkitAhead</span>(); <span class="cm">// 暗中雪中送炭！</span>
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《求生之路》合作射击、《环世界》故事讲述者、《异形：隔离》双层追踪 AI、肉鸽/生存类波次节奏控制。</li>
+        <li><strong>心理红线</strong>：导演的“放水与加压”必须<strong>足够隐晦</strong>！绝不能在玩家眼皮底下凭空变出血包或怪，而要利用视野盲区与拐角房间暗中投放。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《把导演做成可选角色》</h3>
+      <p style="margin:0;">
+        学《环世界》直接把后台数学曲线包装成三位性格鲜明的叙事者供玩家开局选择——“古典剧作家（标准波浪）”“铁血教官（阶梯高压）”“混沌疯子（完全无视压力随时双 Boss 砸脸）”，同一张地图白嫖三倍复玩乐趣！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-83"><span class="pill green">🎮 含交互沙盒</span><section id="demo-83" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第九卷 · 随机性、心流与上头数学</span>
+      <span class="tag tag-diff">编号 #83 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>83. 沃克别名采样法（Walker's Alias Method）</h2>
+    <p class="chapter-lead">
+      10,000 件不同权重的装备掉落池，如何做到每次抽奖只需 <strong>O(1) 一次查表 + 一次掷骰子</strong>？<strong>点一下“🪣 把高柱倒进矮柱切等高桶”，1 秒看懂这个堪称魔法的“劫富济贫切桶术”！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-83.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">两步看懂魔法</span>
+        <button id="v83-build" class="btn active-good">🪣 1. 切桶动画（劫富济贫拉平！）</button>
+        <button id="v83-draw-1" class="btn btn-action">🎰 2. O(1) 抽 1 发（看指针落点！）</button>
+        <button id="v83-draw-10k" class="btn">⚡ 瞬抽 10,000 次验准度</button>
+        <button id="v83-reset" class="btn">🔄 恢复原始权重柱</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v83-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>看 6 个等高双色桶！</strong>切完桶后，每只桶高度都严格等于平均值 <code>1.0</code>（下层是原装备，上层是借来的“别名装备”）——抽奖只需<strong>随机挑 1 只桶 + 扔 1 个 [0,1) 飞镖</strong>，绝对 O(1)！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">上次抽中战利品</div>
+            <div id="v83-metric-last" class="metric-value" style="font-size:16px;">等待抽奖</div>
+            <div id="v83-metric-path" class="metric-sub">仅 2 次 O(1) 随机！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">累计抽样总数</div>
+            <div id="v83-metric-total" class="metric-value">0 次</div>
+            <div class="metric-sub">误差趋近 0.0%</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>📊 理论爆率 vs 实测命中率</h4>
+          <div id="v83-stats-table" style="font-size:12px;line-height:1.7;font-variant-numeric:tabular-nums;"></div>
+        </div>
+
+        <div class="bug-box">
+          <strong>为什么它能吊打传统前缀和遍历？</strong>普通权重抽奖要遍历数组或二分查找（<code>O(N)</code> 或 <code>O(log N)</code>）；别名法把所有不等高柱子通过“高柱补矮柱”切成 <code>N</code> 个等高双色方格，此后<strong>无论掉落池有 6 件还是 60 万件装备，永远 1 步命中！</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：遍历找区间 vs O(1) 飞镖落桶</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统权重累加扫描（O(N)）</strong>
+          掉落池塞进 5000 种词缀装备时，怪物一死爆 50 件装备要反复循环扫描几十万次。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 沃克别名法（预处理 O(N)，采样绝对 O(1)）</strong>
+          开服或进图时花 0.2ms 预处理出 <code>prob[i]</code> 和 <code>alias[i]</code> 两张极小数组；后面不管刷一百万件装备，每次只需 <code>1 次取整 + 1 次浮点比较</code>！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：两行采样代码（快到离谱！）</h3>
+      <ol>
+        <li><strong>预处理切桶（O(N)）</strong>：把所有权重乘以 <code>N / sum</code>（均值变成 1），分成“小于 1 的矮柱队列”和“大于 1 的高柱队列”；每次从高柱切一截把矮柱补满到 1，记录补进来的 <code>alias[small] = large</code>！</li>
+        <li><strong>采样抽奖（O(1)）</strong>：随机挑一个桶号 <code>col</code>，再掷一个 <code>[0, 1)</code> 随机数，小于 <code>prob[col]</code> 就中下层 <code>col</code>，否则中上层 <code>alias[col]</code>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// O(1) 权重抽奖核心——真的只有 2 行！</span>
+<span class="kw">const</span> col = Math.<span class="fn">floor</span>(Math.<span class="fn">random</span>() * N);
+<span class="kw">const</span> item = (Math.<span class="fn">random</span>() &lt; prob[col]) ? col : alias[col];</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《暗黑》《流放之路》海量词缀掉落池、肉鸽卡牌/遗物池、程序化地图纹理与粒子属性加权抽样。</li>
+        <li><strong>何时不适合</strong>：如果你的权重<strong>每一毫秒都在剧烈变化</strong>（每次抽完都要改 5000 个物品的权重），重建别名表的 O(N) 开销就不划算了，动态高频改权请改用<strong>线段树 / Fenwick 树（O(log N)）</strong>。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《百万词缀刷宝狂欢》</h3>
+      <p style="margin:0;">
+        有了 O(1) 别名采样做底座，你可以毫无顾忌地往游戏里塞进几万种稀有度各异的奇葩词缀和掉落事件——哪怕满屏 500 只怪同时爆炸掉出 2000 件带复杂权重的装备，帧率纹丝不动满帧爆金光！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-84"><span class="pill green">🎮 含交互沙盒</span><section id="demo-84" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第九卷 · 随机性、心流与上头数学</span>
+      <span class="tag tag-diff">编号 #84 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>84. 多臂老虎机算法（Multi-Armed Bandit / UCB1）</h2>
+    <p class="chapter-lead">
+      面前有 5 台隐藏爆率各异的神秘老虎机，你只有有限筹码：<strong>既想猛薅目前最香的那台（利用），又怕错过还没试过的隐藏大奖机（探索）！</strong>点一下“▶ UCB1 自动试探”，看数学怎么优雅平衡两者！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-84.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">算法自动试探</span>
+        <button id="v84-step-1" class="btn active-good">🎰 UCB1 试拉 1 次</button>
+        <button id="v84-run-50" class="btn btn-action">⏩ 自动连拉 50 次！</button>
+        <button id="v84-reset" class="btn">🔄 换一套隐藏大奖机</button>
+      </div>
+      <div class="toolbar-group">
+        <label class="toggle-row" style="font-size:12.5px;align-items:center;">
+          <input type="checkbox" id="v84-opt-peek" />
+          <span>👁️ 偷看每台机器隐藏的真实中奖率</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v84-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>也可以直接点击任意一台老虎机亲自手动拉杆！</strong>每台上方绿条 = 历史均分，<strong>黄条 = UCB1 好奇心探索加分</strong>（拉得越少黄条越长，逼着算法先雨露均沾再集中收割！）</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">累计拉杆 / 累计中奖</div>
+            <div id="v84-metric-score" class="metric-value">0 / 0</div>
+            <div id="v84-metric-rate" class="metric-sub">综合回报率：0%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">选对隐藏大奖机占比</div>
+            <div id="v84-metric-best" class="metric-value">0%</div>
+            <div class="metric-sub">越往后越精准锁死头奖！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 好奇心旋钮（UCB1 探索系数 c）</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>探索好奇心 c（0=短视贪心 · 2.5=爱尝鲜）</span><b id="v84-val-c">1.4</b></span>
+            <input id="v84-c" type="range" min="0" max="2.5" step="0.1" value="1.4" />
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试把“探索系数 c”拖到 <code>0</code> 再重置连拉 50 次：</strong>如果大奖机刚好第一把倒霉没中奖，纯贪心算法会立刻把它打入冷宫一辈子不再碰它！加上 <code>c·√(ln T / n)</code> 后，算法绝不会因为一次非酋而错失真爱！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：纯随机推关卡 vs 懂你喜好的 UCB1 推荐器</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统均匀随机事件池</strong>
+          玩家明明最爱打“高风险赌徒房”、极度讨厌“漫长推箱子房”，游戏却依然机械地 50/50 瞎刷，很快磨光热情。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 多臂老虎机 UCB1（乐观面对不确定性）</strong>
+          每当玩家玩完某类房间/机制，用停留投入度或胜负张力给该臂打分；UCB1 自动把 75% 房间倾斜到玩家最上头的类型，同时保留 25% 好奇心不断塞入新鲜机制防腻味！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：只有 1 行公式的 UCB1 评分</h3>
+      <ol>
+        <li>为每个候选项记录两个数：已尝试次数 <code>n[i]</code> 和累计满意度 <code>reward[i]</code>。</li>
+        <li>每次决策计算 <code>UCB = (reward[i] / n[i]) + c * sqrt(ln(totalPulls) / n[i])</code>，挑分数最高的那一项！</li>
+        <li>（这也是第 4 卷 #35 MCTS 蒙特卡洛树搜索最核心的同款公式！）</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// UCB1 = 已知平均爽度（利用）+ 未充分探索加分（探索）</span>
+<span class="kw">const</span> score = (arm.wins / arm.pulls)
+            + c * Math.<span class="fn">sqrt</span>(Math.<span class="fn">log</span>(totalPulls) / arm.pulls);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：自适应肉鸽房间/事件池、个性化关卡与任务推荐、AI 试探对手怕哪一招（动态出招策略）、A/B 线上数值自动调优。</li>
+        <li><strong>防“口味固化”技巧</strong>：玩家玩久了喜好会变（比如后期腻了想换换口味）——给历史统计加一个<strong>指数遗忘衰减（如每轮 ×0.95）</strong>，算法就能敏锐察觉你的新欢！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《越打越懂你的读心魔王》</h3>
+      <p style="margin:0;">
+        Boss 拥有 5 套截然不同的进攻流派（快攻、弹幕、召唤、破盾、投技），每回合用 UCB1 悄悄记录哪套流派最能打中你！第一阶段它在试探你的习惯，第二阶段突然专挑你最怕的那招连环压制，逼着你必须临场改打法！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-85"><span class="pill green">🎮 含交互沙盒</span><section id="demo-85" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第九卷 · 随机性、心流与上头数学</span>
+      <span class="tag tag-diff">编号 #85 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>85. 动态技能评估（Elo / Glicko-2）</h2>
+    <p class="chapter-lead">
+      为什么有些游戏新手连赢 10 把还在青铜虐菜，而好的排位系统 5 把就能精准定级？<strong>设定下面玩家的“隐藏真实实力”，猛点“⚔️ 打一局”，亲眼对比 🔴 传统 Elo 与 🟢 Glicko-2（带置信区间带）谁先锁死真水平！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-85.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">模拟天梯对局</span>
+        <button id="v85-play-1" class="btn active-good">⚔️ 打 1 局定级赛</button>
+        <button id="v85-play-10" class="btn btn-action">⏩ 连打 10 局！</button>
+        <button id="v85-smurf" class="btn">🚀 突然开窍（真实实力 +400！）</button>
+        <button id="v85-reset" class="btn">🔄 新建白板账号</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v85-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 白色虚线 = 你的隐藏真实实力；<strong>绿色半透明绸带 = Glicko-2 的不确定度（RD 置信区间）</strong>——新号前 5 局步子迈得极大极速定级，老号带宽收窄稳如泰山！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box bad">
+            <div class="metric-label">🔴 传统 Elo 估算分</div>
+            <div id="v85-metric-elo" class="metric-value">1200</div>
+            <div id="v85-metric-elo-err" class="metric-sub">误差：450 分</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">🟢 Glicko-2 估算 ± RD</div>
+            <div id="v85-metric-glk" class="metric-value">1200 ± 350</div>
+            <div id="v85-metric-glk-err" class="metric-sub">误差：450 分</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 玩家真实实力与定级参数</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>玩家隐藏真实实力（天梯真段位）</span><b id="v85-val-true">1650 分</b></span>
+            <input id="v85-true" type="range" min="800" max="2200" step="50" value="1650" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>传统 Elo 步长 K 值</span><b id="v85-val-k">32</b></span>
+            <input id="v85-k" type="range" min="10" max="64" step="2" value="32" />
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>Glicko-2 最天才的设计——不确定度 RD：</strong><br>
+          • 刚建的新号 <code>RD = 350</code>（系统知道“我还不了解你”），赢一把暴涨 +150 分，5 把就能把炸鱼大神踢上钻石；<br>
+          • 久经沙场的老号 <code>RD = 45</code>，偶尔失手输一局绝不会暴跌掉段；久不上线 RD 又会自动变宽重新校准！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：一刀切 Elo vs 懂“把握程度”的 Glicko-2</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统固定 K 值 Elo</strong>
+          K 设小了，高手开小号要虐菜 40 局才能上分；K 设大了，老手连输两把心态直接崩盘掉两个大段。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Glicko-2（分值 R + 不确定度 RD）</strong>
+          不仅估计你多强，还记录<strong>系统对你有多大把握</strong>——新号定级快如闪电，老号稳如老狗，而且拿它给<strong>单机人机/关卡难度</strong>打分同样神准！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：期望胜率公式 + 动态步长更新</h3>
+      <ol>
+        <li>计算玩家 A 面对对手 B 的预期胜率：<code>E = 1 / (1 + 10^((Rb - Ra) / 400))</code>（差 400 分意味着 91% 胜率！）。</li>
+        <li>打完一局（胜 <code>1</code> / 负 <code>0</code>），按 <code>新分 = 旧分 + 步长 * (实际结果 - 预期胜率)</code> 更新；爆冷赢高手加分极多，虐菜几乎不加分！</li>
+        <li>Glicko 思路只需把步长与 <code>RD²</code> 挂钩，每打完一局按公式缩小 <code>RD</code> 即可！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 1. 预期胜率：两人差 200 分 ≈ 76% 胜率</span>
+<span class="kw">const</span> expected = <span class="num">1</span> / (<span class="num">1</span> + Math.<span class="fn">pow</span>(<span class="num">10</span>, (oppRating - myRating) / <span class="num">400</span>));
+<span class="cm">// 2. 动态步长受不确定度 RD 放大，打越多局 RD 越收窄</span>
+<span class="kw">const</span> step = (rd * rd) / (rd * rd + <span class="num">40000</span>) * <span class="num">280</span>;
+myRating += step * (actualWin - expected);
+rd = Math.<span class="fn">max</span>(<span class="num">40</span>, rd * <span class="num">0.88</span>);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：PVP 排位匹配、异步对战（《自走棋》《背包乱斗》镜像阵容匹配）、单机自适应 AI 陪练、玩家关卡工坊难度自动评级（玩家和关卡互打 Elo！）。</li>
+        <li><strong>心理体验暗坑</strong>：千万别直接把真实的原始 Elo 分当“赛季段位”暴露给休闲玩家——真实 Elo 到平衡点后胜率是 50%、分数长期横盘不动。把 <strong>隐藏 MMR（用来匹配）</strong> 和 <strong>外显赛季段位（靠连胜保护/活跃缓慢攀升）</strong> 拆开，玩家留存率直接翻倍！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《玩家与关卡互打 Elo 的无尽塔》</h3>
+      <p style="margin:0;">
+        不仅给玩家算 Elo，也把社区玩家制作的每一关当成“对手”算一个动态 Elo！菜鸟过不去就给关卡加分、大神秒通就给关卡减分——系统自动把每个玩家精准匹配到和自己同分段的关卡，永远停在“差一口气就能过”的极致心流区！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-86"><span class="pill green">🎮 含交互沙盒</span><section id="demo-86" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第九卷 · 随机性、心流与上头数学</span>
+      <span class="tag tag-diff">编号 #86 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>86. 泊松过程与指数分布（Poisson Process）</h2>
+    <p class="chapter-lead">
+      为什么每隔 3 秒准时来一只怪像“流水线打卡”毫无惊喜，而真实世界里顾客、流星、鱼咬钩总是“一会冷清、一会扎堆”？<strong>对比上下两条刷怪/来客时间轴，打开“晚高峰波浪 λ(t)”，看 <code>-ln(U)/λ</code> 如何一秒赋予世界“活人感”！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-86.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">事件到达模式</span>
+        <button id="v86-mode-homo" class="btn active-good">🌊 恒定速率 λ（标准泊松）</button>
+        <button id="v86-mode-peak" class="btn">🌆 昼夜高峰 λ(t)（非齐次泊松）</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v86-speed-1" class="btn active">1× 实时</button>
+        <button id="v86-speed-3" class="btn">3× 加速</button>
+        <button id="v86-reset" class="btn">🔄 清空重测</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v86-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 上轨 = 死板固定冷却（每 1/λ 秒准点刷新）；中轨 = 泊松过程自然涌现（偶有连续扎堆高潮与喘息空白）；下区 = 真实间隔直方图自动贴合橙色理论指数曲线！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box bad">
+            <div class="metric-label">🤖 固定定时已生成</div>
+            <div id="v86-metric-fixed" class="metric-value">0</div>
+            <div id="v86-metric-fixed-gap" class="metric-sub">恒定间隔：1.00 s</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">🌠 泊松过程已生成</div>
+            <div id="v86-metric-pois" class="metric-value">0</div>
+            <div id="v86-metric-pois-gap" class="metric-sub">上次间隔：—</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 到达率调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>平均每秒到达次数 λ</span><b id="v86-val-lambda">1.2 次/秒</b></span>
+            <input id="v86-lambda" type="range" min="0.4" max="3.0" step="0.1" value="1.2" />
+          </label>
+          <div id="v86-burst-box" class="bug-box" style="margin-top:8px;">
+            <strong>观察“聚类错觉”：</strong>平均每秒 1.2 个事件，依然会有 <strong>22%</strong> 的间隔短于 0.2 秒（瞬间连刷 2~3 个，制造刺激小高潮！），也会偶尔出现 3 秒宁静（让玩家松一口气）。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：机械节拍器 vs 呼吸感泊松过程</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 固定间隔 Timer（每隔 2.0s 必刷一个）</strong>
+          玩家 10 秒就摸清节奏，像在工厂拧螺丝；既没有意外扎堆的肾上腺素飙升，也没有暴风雨前的宁静。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 泊松过程（指数分布间隔 <code>-ln(U)/λ</code>）</strong>
+          自然界最真实的随机到达模型——平均数量完全可控，却自带“无记忆性”：永远猜不到下一颗流星、下一条大鱼或下一波顾客哪一秒突然涌来！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：一行公式生成下一次触发倒计时</h3>
+      <ol>
+        <li>设定平均到达率 <code>λ</code>（例如商店平均每分钟来 3 位客人，则 <code>λ = 3/60 = 0.05</code> 人/秒）。</li>
+        <li>每次事件触发后，用反变换采样 <code>dt = -Math.log(Math.random()) / lambda</code> 算出下一次倒计时。</li>
+        <li>想做“午市/晚市高峰”？只需让 <code>λ(t)</code> 随时间曲线波动（非齐次泊松 / 稀疏法），餐饮模拟瞬间封神！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 一行代码告别死板固定定时器！</span>
+<span class="kw">function</span> <span class="fn">nextPoissonDelay</span>(lambdaPerSec) {
+  <span class="kw">const</span> u = Math.<span class="fn">max</span>(<span class="num">1e-7</span>, Math.<span class="fn">random</span>()); <span class="cm">// 防止 log(0)</span>
+  <span class="kw">return</span> -Math.<span class="fn">log</span>(u) / lambdaPerSec;
+}
+<span class="cm">// 下一次闪电 / 鱼咬钩 / 顾客推门倒计时：</span>
+timer = <span class="fn">nextPoissonDelay</span>(<span class="num">1.2</span>);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：钓鱼游戏咬钩等待、模拟经营（奶茶店/医院/机场）顾客到达、太空/生存游戏的陨石与雷电、环境音效（远处鸟鸣/雨滴）。</li>
+        <li><strong>极端长尾暗坑</strong>：纯指数分布没有上限，极小概率会出现“等了 40 秒鱼还不咬钩”把玩家等睡着。实战中加一个 <strong>最大保底截断 <code>Math.min(dt, maxWait)</code></strong> 和最小防重叠间隔 <code>minGap</code>，既保留呼吸感又绝不冷场！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《午夜拉面摊的泊松心跳》</h3>
+      <p style="margin:0;">
+        普通顾客用平滑泊松过程进店，但每当末班电车进站（<code>λ(t)</code> 突然拉高 5 倍），就会爆发一波 20 秒的“醉汉扎堆高峰”；而“美食评论家”则藏在一条极低 <code>λ</code> 的独立泊松轨道里——你永远不知道他会在冷清时还是忙到起飞时推门而入！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-87"><span class="pill green">🎮 含交互沙盒</span><section id="demo-87" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第九卷 · 随机性、心流与上头数学</span>
+      <span class="tag tag-diff">编号 #87 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>87. 土狼时间、输入缓冲与边缘微调（平台跳跃手感三件套）</h2>
+    <p class="chapter-lead">
+      为什么《蔚蓝》《空洞骑士》跳起来丝滑如黄油，而自己写的物理引擎总觉得“我明明按了空格怎么没跳起来”？<strong>你可以直接用键盘 <code>← → + 空格</code> 亲自上手跳，或者切到“🤖 自动演示”逐一开关三大宽容外挂，亲眼看系统如何暗中救下你的每一次失误！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-87.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">手感三大宽容外挂（试试全关 vs 全开！）</span>
+        <label class="toggle-chip"><input id="v87-opt-coyote" type="checkbox" checked /> 🐺 土狼时间 (120ms)</label>
+        <label class="toggle-chip"><input id="v87-opt-buffer" type="checkbox" checked /> ⏱️ 输入缓冲 (120ms)</label>
+        <label class="toggle-chip"><input id="v87-opt-corner" type="checkbox" checked /> 🧲 顶角微调 (±8px)</label>
+      </div>
+      <div class="toolbar-group">
+        <button id="v87-mode-auto" class="btn active-good">🤖 自动演示三连救场</button>
+        <button id="v87-mode-play" class="btn">🎮 亲自玩 (←→/AD + 空格)</button>
+        <button id="v87-reset" class="btn">🔄 重置位置</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v87-canvas" class="demo-canvas" width="720" height="420" tabindex="0"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 试着<strong>把三个开关全关掉</strong>再看自动演示：角色立刻在悬崖边坠落、落地前早按失灵、头擦天花板角被直接弹回——这就是“严苛物理”和“顶级手感”的全部秘密！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">✨ 暗中救场总次数</div>
+            <div id="v87-metric-saves" class="metric-value">0</div>
+            <div id="v87-metric-last" class="metric-sub">最近触发：等待中</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🐺/⏱️ 实时宽容窗口</div>
+            <div id="v87-metric-win" class="metric-value">地面就绪</div>
+            <div id="v87-metric-mode" class="metric-sub">模式：自动演示</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 宽容度毫秒调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>土狼 / 缓冲宽容窗口</span><b id="v87-val-ms">120 ms</b></span>
+            <input id="v87-ms" type="range" min="40" max="240" step="20" value="120" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>三件套各自救什么场？</strong><br>
+            • <strong>🐺 土狼时间</strong>：脚已踏出悬崖 0.12 秒内按跳依然有效（画布上亮金色残影）<br>
+            • <strong>⏱️ 输入缓冲</strong>：落地前 0.12 秒提前按跳，脚沾地瞬间无缝起跳<br>
+            • <strong>🧲 顶角微调</strong>：起跳头顶只擦到天花板最边角 8px，自动往旁边挤过去不撞停！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：诚实的物理引擎 vs “善意撒谎”的动作手感</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 严苛精确物理（0ms 宽容）</strong>
+          人眼反应有 150ms 延迟，玩家以为自己在悬崖边按了跳，其实已经掉下去 2 帧了。结果：键盘被砸，差评“按键延迟/吃输入”！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 手感三件套（善意作弊）</strong>
+          系统悄悄帮玩家圆了 0.1 秒的时间误差和 8 像素的空间误差——玩家完全察觉不到系统在放水，只会由衷感叹<strong>“卧槽我刚才这波极限操作也太帅了吧！”</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：两个倒计时器 + 一个横向试探</h3>
+      <ol>
+        <li><strong>土狼计时器</strong>：在地面时 <code>coyote = 0.12</code>，离地后每帧递减；按跳时只要 <code>coyote &gt; 0</code> 就允许起跳！</li>
+        <li><strong>缓冲计时器</strong>：按下跳跃键时 <code>jumpBuf = 0.12</code>，每帧递减；只要满足 <code>jumpBuf &gt; 0 &amp;&amp; coyote &gt; 0</code> 立刻起跳并双清零！</li>
+        <li><strong>顶角微调</strong>：上升撞天花板时，检查左右偏移 ±8px 是否畅通，通就直接平移挤过去！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每帧更新这两个 120ms 宽容计时器（仅 6 行核心代码！）</span>
+coyote  = onGround ? <span class="num">0.12</span> : Math.<span class="fn">max</span>(<span class="num">0</span>, coyote - dt);
+jumpBuf = jumpPressed ? <span class="num">0.12</span> : Math.<span class="fn">max</span>(<span class="num">0</span>, jumpBuf - dt);
+
+<span class="kw">if</span> (jumpBuf &gt; <span class="num">0</span> &amp;&amp; coyote &gt; <span class="num">0</span>) {
+  vy = -JUMP_SPEED;
+  coyote = <span class="num">0</span>; jumpBuf = <span class="num">0</span>; <span class="cm">// 消耗掉，防止二段跳</span>
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：一切 2D/3D 平台跳跃（《蔚蓝》《马里奥》《空洞骑士》）、动作游戏闪避/弹反缓冲（魂系翻滚预输入）、甚至卡牌拖拽吸附与点击热区扩大。</li>
+        <li><strong>窗口过大反噬</strong>：土狼时间超过 <code>180ms</code> 会让玩家明显觉得“脚踩空气在飞”破坏真实感；输入缓冲超过 <code>150ms</code> 会导致玩家想取消跳跃却在落地时自动跳进岩浆。黄金甜点区是 <strong>80ms–130ms</strong>！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《把“手感宽容”做成可升级的装备》</h3>
+      <p style="margin:0;">
+        一款硬核动作 Roguelike，初始状态给足标准 100ms 土狼时间；但你可以捡到一件诅咒遗物叫<strong>“土狼的狂妄”</strong>——它把土狼时间延长到整整 <strong>0.6 秒</strong>，让你真的能冲出悬崖凌空跑两步再起跳，把底层手感机制直接玩成核心能力！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-88"><span class="pill green">🎮 含交互沙盒</span><section id="demo-88" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第九卷 · 随机性、心流与上头数学</span>
+      <span class="tag tag-diff">编号 #88 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>88. 缓动函数与动画曲线映射（Easing Curves &amp; Overshoot）</h2>
+    <p class="chapter-lead">
+      同样是让弹窗弹出、数字跳大、小球飞向终点，为什么匀速 <code>Linear</code> 像十年前的 PPT，而加上 <strong>过冲回弹（OutBack / OutElastic）</strong> 瞬间有了《小丑牌 Balatro》般的爽感？<strong>点击下方不同曲线或狂点“🃏 触发倍率暴击”，亲眼感受 6 条数学曲线的物理质感差距！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-88.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">动画触发器</span>
+        <button id="v88-play" class="btn active-good">▶️ 六条曲线同步竞速</button>
+        <button id="v88-balatro" class="btn btn-action">🃏 触发倍率暴击 ×4！</button>
+        <label class="toggle-chip"><input id="v88-loop" type="checkbox" checked /> 🔁 自动循环播放</label>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v88-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧 = 6 条缓动曲线 <code>f(t)</code> 实时轨迹与竞速滑块（点击任意一条可设为右侧主演出曲线）；右侧 = <strong>《小丑牌》风格卡牌弹出 + 倍率暴击反馈预览器</strong>！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🎨 当前主演出曲线</div>
+            <div id="v88-metric-curve" class="metric-value">OutBack</div>
+            <div id="v88-metric-feel" class="metric-sub">手感：冲过头再弹回，爽脆！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📈 当前映射值 f(t)</div>
+            <div id="v88-metric-val" class="metric-value">1.00</div>
+            <div id="v88-metric-t" class="metric-sub">进度 t = 1.00</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 演出节奏与弹性参数</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>单次动画时长</span><b id="v88-val-dur">0.85 s</b></span>
+            <input id="v88-dur" type="range" min="0.25" max="1.8" step="0.05" value="0.85" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>OutBack 过冲力度 (c1)</span><b id="v88-val-overshoot">1.70</b></span>
+            <input id="v88-overshoot" type="range" min="0.5" max="4.0" step="0.1" value="1.7" />
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>UI 动画黄金口诀（背下来就能提升 80% 质感）：</strong><br>
+          • <strong>元素入场</strong>用 <code>EaseOut</code> / <code>OutBack</code>（瞬间冲进视野，慢慢停稳）<br>
+          • <strong>元素退场</strong>用 <code>EaseIn</code>（干脆利落加速消失，绝不拖泥带水）<br>
+          • <strong>拒绝 <code>Linear</code></strong>，除非它是旋转风扇或匀速进度条！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：死板匀速 Linear vs 过冲回弹 OutBack / Elastic</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 匀速线性插值 <code>f(t) = t</code></strong>
+          从 0 瞬间跳到恒定速度，到终点瞬间急刹车归零——现实世界里没有任何有质量的物体这样运动，眼睛一眼就看出廉价塑料感。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 非线性缓动（OutBack / OutElastic / OutBounce）</strong>
+          短短一行多项式，就给冰冷的像素赋予了<strong>质量、惯性与弹性</strong>！尤其是 <code>OutBack</code> 冲过 <code>1.0</code> 再弹回的瞬间，是卡牌暴击和宝箱弹出的“多巴胺开关”。
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：把进度 <code>t ∈ [0,1]</code> 塞进缓动函数</h3>
+      <ol>
+        <li>计算归一化时间进度 <code>t = Math.min(1, elapsed / duration)</code>。</li>
+        <li>不要直接拿 <code>t</code> 做插值，先过一遍 <code>e = easeOutBack(t)</code>（注意：过冲曲线的 <code>e</code> 允许短时大于 <code>1.0</code>！）。</li>
+        <li>用 <code>pos = start + (end - start) * e</code> 同时驱动位移、缩放和旋转！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 最万金油的“爽感弹窗/暴击”曲线：easeOutBack</span>
+<span class="kw">function</span> <span class="fn">easeOutBack</span>(t, c1 = <span class="num">1.70158</span>) {
+  <span class="kw">const</span> c3 = c1 + <span class="num">1</span>;
+  <span class="kw">return</span> <span class="num">1</span> + c3 * Math.<span class="fn">pow</span>(t - <span class="num">1</span>, <span class="num">3</span>) + c1 * Math.<span class="fn">pow</span>(t - <span class="num">1</span>, <span class="num">2</span>);
+}
+<span class="cm">// 卡牌缩放直接从 0.2 冲到 1.12 再稳稳弹回 1.0！</span>
+card.scale = <span class="num">0.2</span> + (<span class="num">1.0</span> - <span class="num">0.2</span>) * <span class="fn">easeOutBack</span>(t);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：卡牌出牌与结算暴击（《小丑牌》《炉石传说》）、抽卡开箱弹窗、伤害数字跳字、按钮按压回弹、镜头切场运镜。</li>
+        <li><strong>透明度越界坑</strong>：<code>OutBack</code> 和 <code>OutElastic</code> 的返回值会短时超过 <code>1.0</code> 或低于 <code>0.0</code>！拿它驱动 <code>scale</code> 或 <code>position</code> 极爽，但拿它驱动 <code>opacity</code> 必须做 <code>clamp(0, 1)</code>，否则某些渲染引擎会闪烁报错。另外高频弹窗时长别超过 <strong>0.25s–0.35s</strong>，太慢会挡操作！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《根据“暴击倍数”动态升级缓动曲线》</h3>
+      <p style="margin:0;">
+        在数值肉鸽里，普通加分只用安静的 <code>OutQuad</code>；触发 ×2 倍率切换为清脆的 <code>OutBack</code>；触发 ×10 超级核爆时，不仅换成狂震的 <code>OutElastic</code>，还同步拉长 40ms 顿帧（Hitstop）与音调爬升——只靠改缓动函数，玩家闭着眼睛都能听出和看出“这把胡大了”！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-89"><span class="pill green">🎮 含交互沙盒</span><section id="demo-89" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第九卷 · 随机性、心流与上头数学</span>
+      <span class="tag tag-diff">编号 #89 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>89. 蒙特卡洛自动化平衡测试（Headless Bot Playtesting）</h2>
+    <p class="chapter-lead">
+      策划手动改完一张卡的攻击力，怎么知道它会不会在 100 万玩家手里变成 80% 胜率的“版本毒瘤”？<strong>拖动下面四大流派的数值滑块，点一下“⚡ 1 秒狂跑 10,000 场无头对战”，让机器人军团瞬间帮你抓出破坏平衡的超模流派！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-89.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">无头模拟控制台</span>
+        <button id="v89-run-10k" class="btn active-good">⚡ 1 秒跑 10,000 场模拟！</button>
+        <button id="v89-preset-broken" class="btn btn-action">💣 注入超模补丁（看毒瘤预警）</button>
+        <button id="v89-preset-balanced" class="btn">⚖️ 恢复黄金平衡配置</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v89-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧 = 四大流派（狂战 / 剧毒贼 / 烈焰法 / 冰霜坦）实时胜率柱状图（45%–55% 为绿色健康带，超标立刻亮红警报）；右侧 = 4×4 克制关系热力矩阵！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v89-box-health" class="metric-box good">
+            <div class="metric-label">🩺 版本平衡健康度</div>
+            <div id="v89-metric-health" class="metric-value">平衡健康</div>
+            <div id="v89-metric-spread" class="metric-sub">最大胜率差：3.2%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🤖 模拟吞吐量</div>
+            <div id="v89-metric-runs" class="metric-value">10,000 场</div>
+            <div id="v89-metric-ms" class="metric-sub">耗时：12 ms</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 实时热修流派数值（改完自动重跑！）</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>⚔️ 狂战士 · 单次攻击力</span><b id="v89-val-war">26</b></span>
+            <input id="v89-war" type="range" min="16" max="42" step="1" value="26" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>☠️ 剧毒贼 · 每回合叠毒层数</span><b id="v89-val-rog">7</b></span>
+            <input id="v89-rog" type="range" min="3" max="14" step="1" value="7" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>🔥 烈焰法 · 暴击率</span><b id="v89-val-mag">36%</b></span>
+            <input id="v89-mag" type="range" min="15" max="75" step="3" value="36" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>❄️ 冰霜坦 · 每回合护盾值</span><b id="v89-val-tnk">15</b></span>
+            <input id="v89-tnk" type="range" min="6" max="28" step="1" value="15" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：靠“我觉得差不多”拍脑袋 vs 10,000 场暴力穷举</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 纯人工手测（1 天顶多打 20 局）</strong>
+          20 局样本误差高达 ±22%，连“叠毒层数多加 2 层会让剧毒贼把坦克彻底融化”这种隐蔽克制链都测不出来，上线当天就被玩家喷上热搜。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 无头蒙特卡洛（剥离渲染，12 毫秒跑 10,000 局）</strong>
+          因为不画任何画面和动画，纯逻辑帧能飙到 <strong>每秒百万次战斗</strong>！不仅立刻标红超模流派，连“石头剪刀布”的 4×4 克制矩阵都能一眼看穿！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：把战斗逻辑与渲染彻底解耦</h3>
+      <ol>
+        <li>写核心战斗引擎时严禁混入 <code>DOM / Unity Transform / 动画等待</code>，保证它是一个纯函数 <code>simulateFight(buildA, buildB)</code>。</li>
+        <li>写一个极简策略 Bot（甚至纯随机/贪心出牌），在循环里跑 <code>N = 10000</code> 场两两循环赛。</li>
+        <li>自动统计胜率区间与平均回合数，把偏离 <code>45%–55%</code> 的流派标红报警，甚至写进 Git CI 每次提交自动跑！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 纯逻辑无头对战：10000 场只需 ~10 毫秒！</span>
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; <span class="num">10000</span>; i++) {
+  <span class="kw">const</span> winner = <span class="fn">simulateHeadlessFight</span>(buildA, buildB);
+  wins[winner]++;
+}
+<span class="kw">if</span> (wins[a] / <span class="num">10000</span> &gt; <span class="num">0.58</span>) <span class="fn">alert</span>(<span class="str">"⚠️ 检测到超模毒瘤流派！"</span>);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：卡牌构筑（《杀戮尖塔》《炉石》）、自走棋/背包乱斗、RPG 数值公式、经济系统通胀模拟、SLG 兵种克制验证。</li>
+        <li><strong>Bot 智商盲区</strong>：蒙特卡洛 Bot 很擅长查“数值硬伤”，但可能发现不了人类玩家的“脏套路连招”。解决办法是给每个流派写 <strong>2~3 套贪心优先级策略</strong>，并把“极高胜率且极低回合数”的极端对局日志导出供策划复盘！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《把平衡测试器直接送给玩家当“演武场”》</h3>
+      <p style="margin:0;">
+        在自走棋或肉鸽卡牌里，直接开放一个“⚡ 1,000 场量子推演”按钮：玩家搭好自己脑洞大开的奇葩配装后，一键让它和全服 Top 100 镜像阵容瞬间互殴 1,000 场，3 秒弹出胜率雷达图和“最怕哪个流派”——连调配装的过程本身都变成了超上头的玩法！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-90"><span class="pill green">🎮 含交互沙盒</span><section id="demo-90" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第九卷 · 随机性、心流与上头数学</span>
+      <span class="tag tag-diff">编号 #90 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>90. 齐普夫定律与幂律分布（Zipf's Law &amp; Power Law）</h2>
+    <p class="chapter-lead">
+      为什么很多随机生成的宇宙、地牢或掉落表玩 10 分钟就腻了？因为它们用了<strong>均匀分布</strong>——每个星球差不多大、每件装备差不多强，世界一片死水！<strong>一键切换“均匀死水”与“幂律奇观”，拖动指数 <code>s</code>，亲眼看 1% 的超级黑洞和传说神装如何瞬间点燃整个宇宙的探索欲！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-90.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">世界生成法则</span>
+        <button id="v90-mode-zipf" class="btn active-good">🌌 幂律分布（90% 平凡 + 1% 奇观）</button>
+        <button id="v90-mode-uniform" class="btn">📏 均匀分布（全员差不多大）</button>
+      </div>
+      <div class="toolbar-group">
+        <label class="toggle-chip"><input id="v90-loglog" type="checkbox" /> 📐 双对数坐标（看经典直线！）</label>
+        <button id="v90-regen" class="btn">🎲 重生一片星系</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v90-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧 = 120 颗星球的星图（悬停查看星球等级与体量）；右侧 = 排名 vs 体量分布曲线（勾选 <strong>📐 双对数坐标</strong>，幂律曲线会瞬间拉成一条完美的宇宙直线！）。</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🌟 史诗/奇观占比</div>
+            <div id="v90-metric-wonders" class="metric-value">2 颗 (1.7%)</div>
+            <div id="v90-metric-top1" class="metric-sub">最大星体是平均的 14.2×</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📊 前 20% 占总权重</div>
+            <div id="v90-metric-pareto" class="metric-value">76.4%</div>
+            <div id="v90-metric-gini" class="metric-sub">帕累托二八效应：极强</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 幂律陡峭度调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>齐普夫指数 s（越大贫富差距越极端）</span><b id="v90-val-s">1.15</b></span>
+            <input id="v90-s" type="range" min="0.2" max="2.0" step="0.05" value="1.15" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>自然界最普遍的“不公平法则”：</strong><br>
+            排名第 <code>r</code> 的事物规模正比于 <code>1 / r^s</code>——第 1 大的城市是第 2 大的 2 倍、第 10 大的 10 倍；正因为有 90% 的平凡尘埃做陪衬，遇见那 <strong>1% 的双星奇观或金色传说</strong> 时，大脑才会炸出核弹级的多巴胺！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：均匀平庸的“假随机” vs 层次分明的幂律世界</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 均匀分布（<code>random(10, 20)</code>）</strong>
+          全宇宙 120 颗星球尺寸都在 10~20 之间，没有渺小到可怜的小行星，也没有遮天蔽日的超级巨星——逛完第 3 颗你就再也不想点开第 4 颗了。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 幂律 / 齐普夫分布（<code>1 / r^s</code>）</strong>
+          90% 的普通星体构成真实宏大的背景板，9% 的稀有生态提供中段惊喜，<strong>1% 的终极奇观（黑洞/戴森球/神话装备）</strong> 成为全服玩家口口相传的打卡圣地！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：两行帕累托采样生成“有奇观的数值”</h3>
+      <ol>
+        <li>若是离散排名表（如词频、城镇人口、掉落品级），直接按权重 <code>w[r] = 1 / Math.pow(r, s)</code> 归一化（再配合 <strong>#83 别名法</strong> O(1) 抽取）。</li>
+        <li>若是连续属性（如星球半径、怪物赏金、装备词条），用帕累托反变换 <code>minVal / Math.pow(Math.random(), 1 / alpha)</code>！</li>
+        <li>把生成的最大值设一个合理上限 <code>cap</code>，防止极罕见样本把画面撑爆。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 离散齐普夫权重：排名 r = 1..N，指数 s ≈ 1.0~1.3</span>
+<span class="kw">const</span> weights = Array.<span class="fn">from</span>({ length: N }, (_, i) =&gt; <span class="num">1</span> / Math.<span class="fn">pow</span>(i + <span class="num">1</span>, s));
+
+<span class="cm">// 连续幂律采样：90% 贴近最小值，1% 爆出几十倍超级奇观！</span>
+<span class="kw">function</span> <span class="fn">samplePowerLaw</span>(minVal, alpha = <span class="num">1.5</span>, cap = <span class="num">50</span>) {
+  <span class="kw">const</span> u = Math.<span class="fn">max</span>(<span class="num">1e-6</span>, Math.<span class="fn">random</span>());
+  <span class="kw">return</span> Math.<span class="fn">min</span>(cap, minVal / Math.<span class="fn">pow</span>(u, <span class="num">1</span> / alpha));
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：开放世界/太空探索奇观密度（《无人深空》《群星》）、城镇与帝国人口规模、装备稀有度阶梯、NPC 财富与拍卖行物价模拟。</li>
+        <li><strong>纯随机脸黑坑</strong>：幂律意味着 1% 的超级奇观可能刚好刷在地图最偏僻的角落，导致玩家玩 20 小时一颗都没见过！实战中请用 <strong>分层齐普夫</strong>：把地图划分为若干星区，每个大星区强制保底投放 1 颗前 1% 的奇观，确保探索永远有高光！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《按齐普夫定律生成的“谣言酒馆”》</h3>
+      <p style="margin:0;">
+        地牢里 90% 的宝箱是普通补给，9% 是强力蓝紫装，只有 1% 是能彻底改变通关路线的神话遗物——但每次回城，酒馆里的 NPC 都会按齐普夫权重自动讨论最稀有的奇观流言，引导玩家顺着线索主动去寻找那 1% 的传奇！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-08.html">← 上一卷</a><a href="vol-10.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第十二卷：卡牌、肉鸽与数值构筑数学（111–120）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-11.html">← 上一卷</a><a href="vol-13.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第十二卷：卡牌、肉鸽与数值构筑数学（111–120）</h1><span class="pill green">🎮 含交互沙盒</span><p>核心关键词：<strong>让人凌晨三点还想“再开一把”的数学机器</strong>——肉鸽和卡牌表面拼画风，骨子里拼的是概率分布、乘区组合与反馈循环。</p>
+<div class="anchors"><a href="#algo-111" title="超几何分布（Hypergeometric Distribution）">🎮#111</a><a href="#algo-112" title="叠乘 vs 叠加乘区设计（Additive vs Multiplicative Scaling）">🎮#112</a><a href="#algo-113" title="双曲边际递减曲线（Hyperbolic Diminishing Returns）">🎮#113</a><a href="#algo-114" title="标签协同矩阵（Tag Synergy Matrix）">🎮#114</a><a href="#algo-115" title="经济水龙头与水槽模型（Faucet-Sink Loop）">🎮#115</a><a href="#algo-116" title="贪婪博弈模型（Push-Your-Luck &amp; 凯利直觉）">🎮#116</a><a href="#algo-117" title="成长曲线与锯齿心流（Power Curves &amp; Sawtooth Difficulty）">🎮#117</a><a href="#algo-118" title="牌库循环与“删牌经济学”（Deck Cycling Math）">🎮#118</a><a href="#algo-119" title="事件总线与触发钩子栈（Event Bus &amp; Trigger Priority Stack）">🎮#119</a><a href="#algo-120" title="独立随机流与防 SL 种子树（Seeded RNG Streams）">🎮#120</a></div><article id="algo-111"><span class="pill green">🎮 含交互沙盒</span><section id="demo-111" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十二卷 · 卡牌、肉鸽与数值构筑数学</span>
+      <span class="tag tag-diff">编号 #111 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>111. 超几何分布（Hypergeometric Distribution — 起手天胡率计算器）</h2>
+    <p class="chapter-lead">
+      牌库一共 30 张，塞 4 张核心神卡，开局摸 5 张到底有多大概率天胡摸到至少 1 张？为什么《炉石》《杀戮尖塔》的牌库规模和起手张数都精准卡在黄金甜点？<strong>拖动牌库总数 N、核心张数 K 和起手抽牌 n，一键模拟 1000 次真抽牌，亲眼看实测分布严丝合缝贴合超几何理论柱状图！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-111.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">发牌器实测</span>
+        <button id="v111-draw" class="btn active-good">🃏 发一手起手牌！</button>
+        <button id="v111-sim" class="btn btn-action">⚡ 蒙特卡洛模拟 1,000 局对比</button>
+        <button id="v111-reset" class="btn">🔄 清零统计</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v111-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 上半区 = 实时抽出的手牌展示（金色卡 = 核心神卡，蓝灰卡 = 普通牌）；下半区 = <strong>精确超几何理论分布（蓝柱） vs 1000 次实测频率（金点）</strong>！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v111-box-p1" class="metric-box good">
+            <div class="metric-label">🌟 至少摸到 1 张概率</div>
+            <div id="v111-metric-p1" class="metric-value">53.8%</div>
+            <div id="v111-metric-p0" class="metric-sub">卡手(0张)风险：46.2%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🎲 实测抽牌统计</div>
+            <div id="v111-metric-sim" class="metric-value">0 局</div>
+            <div id="v111-metric-obs" class="metric-sub">实测至少 1 张：—</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 牌库构筑三参数</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>牌库总张数 N（删牌就是缩 N！）</span><b id="v111-val-N">30 张</b></span>
+            <input id="v111-N" type="range" min="10" max="60" step="1" value="30" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>核心神卡数量 K</span><b id="v111-val-K">4 张</b></span>
+            <input id="v111-K" type="range" min="1" max="12" step="1" value="4" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>起手抽牌张数 n</span><b id="v111-val-n">5 张</b></span>
+            <input id="v111-n" type="range" min="1" max="10" step="1" value="5" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：拍脑袋凑卡组 vs 精准把控“起手天胡与卡手率”</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 误用放回抽样（二项分布）估算</strong>
+          忽略“每摸出一张废牌，牌库里神卡浓度就会飙升”的不放回特性，算出来的卡手率误差巨大。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 超几何分布公式 <code>C(K,k)·C(N-K,n-k) / C(N,n)</code></strong>
+          毫秒级精准回答“加 1 张起手牌”或“删 3 张废牌”能把天胡率从 53% 拉到多少——<strong>卡牌策划的必备数学听诊器！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：组合数 5 行算出精确概率</h3>
+      <ol>
+        <li>写一个无溢出组合数函数 <code>comb(n, k)</code>。</li>
+        <li>摸到恰好 <code>k</code> 张核心牌的概率 = <code>comb(K, k) * comb(N - K, n - k) / comb(N, n)</code>。</li>
+        <li>“至少摸到 1 张”直接用 <code>1 - P(k = 0)</code> 一步算出！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 超几何分布：N 张牌库、K 张核心，抽 n 张恰好中 k 张的概率</span>
+<span class="kw">function</span> <span class="fn">hypergeom</span>(N, K, n, k) {
+  <span class="kw">return</span> (<span class="fn">comb</span>(K, k) * <span class="fn">comb</span>(N - K, n - k)) / <span class="fn">comb</span>(N, n);
+}
+<span class="kw">const</span> atLeastOne = <span class="num">1</span> - <span class="fn">hypergeom</span>(<span class="num">30</span>, <span class="num">4</span>, <span class="num">5</span>, <span class="num">0</span>); <span class="cm">// 53.8%！</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：DBG 卡牌构筑（《杀戮尖塔》《万智牌》《炉石》）、自走棋共享卡池搜卡概率、不放回扭蛋机保底设计。</li>
+        <li><strong>起手换牌（Mulligan）体验倍增</strong>：如果按超几何算出 46% 卡手率太折磨，只需允许玩家开局免费换一次手牌（Mulligan），至少摸到 1 张核心牌的概率立刻飙升至 <strong>78%</strong> 以上，挫败感瞬间减半！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《直接把超几何胜率表做成 HUD 的赌场肉鸽》</h3>
+      <p style="margin:0;">
+        干脆在发牌器旁边实时显示“下一抽爆出王炸的超几何概率 <code>37.5%</code>”——玩家可以消耗金币在抽牌前偷偷撕掉牌库里的垃圾牌，眼睁睁看着概率条从 37% 飙升到 85% 再梭哈下注！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-112"><span class="pill green">🎮 含交互沙盒</span><section id="demo-112" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十二卷 · 卡牌、肉鸽与数值构筑数学</span>
+      <span class="tag tag-diff">编号 #112 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>112. 叠乘 vs 叠加乘区设计（《小丑牌 Balatro》核爆数学）</h2>
+    <p class="chapter-lead">
+      同样拿了 6 张强化牌，为什么新手把 6 张全堆在同一个“加法池”里只打出 <strong>700 分</strong>，而懂乘区的高手拆成「筹码 × +倍率 × ×倍率」却能一发飙到 <strong><code>1.2e7</code> 天文核爆</strong>？<strong>自由装卸下方 5 个小丑槽位，点击“🃏 逐张弹跳结算！”，亲眼见证《小丑牌》令人头皮发麻的指数级多巴胺雪球！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-112.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">《小丑牌》乘区结算台</span>
+        <button id="v112-score" class="btn active-good">🃏 出牌！逐张弹跳结算</button>
+        <button id="v112-pre-add" class="btn">🔴 新手全堆 +倍率（叠加平淡）</button>
+        <button id="v112-pre-mul" class="btn btn-action">🔥 大师跨乘区 ×3 叠乘（核爆！）</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v112-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>点击画布上任意一张小丑牌可切换它的词条（<code>+80 筹码</code> / <code>+15 倍率</code> / <code>×2.5 叠乘</code>）！</strong>看结算光柱从左到右噼里啪啦逐张引爆，同时下方对比“纯叠加 vs 跨乘区叠乘”的指数差距！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">💥 本手牌最终总分</div>
+            <div id="v112-metric-total" class="metric-value">0</div>
+            <div id="v112-metric-formula" class="metric-sub">筹码 × 倍率</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📈 相比纯叠加放大倍数</div>
+            <div id="v112-metric-ratio" class="metric-value">1.0×</div>
+            <div id="v112-metric-order" class="metric-sub">顺序提示：先 + 再 × 最赚！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 基础牌型筹码与倍率</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>基础筹码 Chips</span><b id="v112-val-chips">60</b></span>
+            <input id="v112-chips" type="range" min="20" max="200" step="10" value="60" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>《小丑牌》隐藏策略深度——摆放顺序也影响结果！</strong><br>
+            如果把 <code>×3</code> 放在 <code>+20</code> 左边：<code>(4 × 3) + 20 = 32</code>；<br>
+            把 <code>+20</code> 放在 <code>×3</code> 左边：<code>(4 + 20) × 3 = 72</code>！<strong>仅仅调换两张牌的左右位置，伤害直接翻倍！</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：单一加法池（越堆越稀释）vs 独立乘区核爆</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 所有强化全堆进同一个加法池</strong>
+          第 1 件“+50% 伤害”让你变强 50%；第 5 件“+50%”只让你实际变强 16%（严重边际稀释），后期越捡装备越索然无味。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 3~4 个独立乘区（<code>基础 × 加法区 × 独立叠乘 × 触发次数</code>）</strong>
+          引导玩家自己悟出“跨乘区配装”与“先加后乘排序”，一瞬间就能把几百分滚雪球成 <code>1e12</code> 科学计数法，成就感直接爆表！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：从左到右按序管线结算（5 行核心）</h3>
+      <ol>
+        <li>初始化 <code>chips = baseChips, mult = baseMult</code>。</li>
+        <li>按玩家摆放顺序从左到右遍历每张小丑/遗物：遇到 <code>+Chips</code> 加筹码、遇到 <code>+Mult</code> 加倍率、遇到 <code>×Mult</code> 乘倍率！</li>
+        <li>最后 <code>finalScore = chips * mult</code>，每步加 0.25s 弹跳动画 + 音调爬升！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 《小丑牌》顺序敏感结算：先加后乘，跨乘区指数爆发！</span>
+<span class="kw">for</span> (<span class="kw">const</span> card <span class="kw">of</span> jokerSlots) {
+  <span class="kw">if</span> (card.type === <span class="str">'ADD_CHIPS'</span>) chips += card.val;
+  <span class="kw">if</span> (card.type === <span class="str">'ADD_MULT'</span>)  mult  += card.val;
+  <span class="kw">if</span> (card.type === <span class="str">'MUL_MULT'</span>)  mult  *= card.val;
+}
+<span class="kw">const</span> totalScore = chips * mult;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：卡牌构筑（《小丑牌》）、暗黑类 ARPG 词条（《流放之路》区分 Increased 叠加与 More 叠乘！）、肉鸽割草武器构筑。</li>
+        <li><strong>32 位整数溢出崩溃坑</strong>：独立叠乘一旦胡起来，分数分分钟突破 <code>2,147,483,647</code>（Int32 上限）直接变成负数！务必全程用 <code>64-bit Float (double)</code> 或 BigNumber 库，突破 1 亿自动切 <code>1.24e9</code> 科学计数法，反而更显霸气！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《允许玩家拖动遗物顺序的“乘区流水线”》</h3>
+      <p style="margin:0;">
+        别把遗物做成静态无序图标！把屏幕顶部做成一条从左到右的<strong>可见结算流水线</strong>——每放一个技能，光球依次撞过玩家自己排好序的 6 个遗物槽，让“排兵布阵先加后乘”变成全游戏最上头的策略时刻！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-113"><span class="pill green">🎮 含交互沙盒</span><section id="demo-113" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十二卷 · 卡牌、肉鸽与数值构筑数学</span>
+      <span class="tag tag-diff">编号 #113 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>113. 双曲边际递减曲线（Hyperbolic Diminishing Returns — 护甲与技能急速）</h2>
+    <p class="chapter-lead">
+      为什么《英雄联盟》《魔兽争霸 3》的护甲减伤公式要写成 <strong><code>减伤 = 护甲 / (护甲 + 100)</code></strong>？看着“100 护甲减 50%，200 护甲才减 66.7%”好像亏了，其实你的<strong>有效血量（EHP）严格线性暴涨 +100%、永不亏属性、也永不突破 100% 变无敌！</strong><strong>拖动护甲滑块，亲眼看双曲线如何奇迹般拉出一条完美直线 EHP！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-113.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">护甲公式对比实验</span>
+        <button id="v113-preset-100" class="btn active-good">🛡️ 100 护甲 (减伤 50%)</button>
+        <button id="v113-preset-300" class="btn">🛡️ 300 护甲 (减伤 75%)</button>
+        <button id="v113-preset-600" class="btn btn-action">🛡️ 600 护甲 (减伤 85.7%)</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v113-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧 = <strong>减伤率双曲线</strong>（平滑逼近 100% 绝不穿帮无敌，对比红色线性减伤在 100 处直接爆炸！）；右侧 = <strong>有效血量 EHP 曲线</strong>——竟然是一条绝对公平的笔直斜线！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🛡️ 当前物理减伤率</div>
+            <div id="v113-metric-dr" class="metric-value">50.0%</div>
+            <div id="v113-metric-take" class="metric-sub">承伤倍率：0.50×</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">❤️ 等效血量 EHP（基础 1000）</div>
+            <div id="v113-metric-ehp" class="metric-value">2,000 HP</div>
+            <div id="v113-metric-gain" class="metric-sub">每 +100 护甲稳赚 +1000 EHP!</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 护甲与常数 K 调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>当前角色护甲值 Armor</span><b id="v113-val-armor">100</b></span>
+            <input id="v113-armor" type="range" min="0" max="600" step="10" value="100" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>半衰常数 K（减伤 50% 所需护甲）</span><b id="v113-val-k">100</b></span>
+            <input id="v113-k" type="range" min="50" max="200" step="10" value="100" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>数学史上最优雅的数值奇迹：</strong><br>
+            <code>EHP = HP / (1 - Armor/(Armor+K)) = HP × (1 + Armor/K)</code>！<br>
+            这就是为什么《英雄联盟》把“冷却缩减 CDR”也全改成了同款双曲公式的<strong>“技能急速 Ability Haste”</strong>——每点急速收益永远恒定，彻底告别 40% 上限烦恼！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：危险的线性百分比减伤 vs 稳如泰山的双曲公式</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 线性百分比（<code>DR = armor * 0.5%</code>）</strong>
+          前期堆 20% 减伤感觉没用，后期从 80% 堆到 95% 肉度直接暴涨 4 倍，堆到 100% 直接触发无敌 Bug！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 双曲公式（<code>DR = armor / (armor + K)</code>）</strong>
+          1 点护甲永远实打实提供 <code>+1%</code> 有效血量，前期不弱、后期不崩、永远不需硬写“上限 80%”的丑陋补丁！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：一行代码统一护甲、技能急速与闪避</h3>
+      <ol>
+        <li>护甲承伤系数：<code>damageMult = K / (K + armor)</code>（连减法都省了！）。</li>
+        <li>技能冷却时间：<code>realCD = baseCD * (100 / (100 + haste))</code>（100 急速 = 施法频率翻倍！）。</li>
+        <li>若护甲被破甲减成负数：可用对称镜像公式 <code>2 - K / (K - armor)</code> 防止除以零！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 一行双曲公式：护甲减伤 &amp; 技能急速冷却（绝不越界崩坏！）</span>
+<span class="kw">const</span> dmgTaken = rawDmg * (K / (K + armor));
+<span class="kw">const</span> finalCD  = baseCD * (<span class="num">100</span> / (<span class="num">100</span> + abilityHaste));</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>几乎所有 RPG/MOBA/肉鸽必装</strong>：护甲/魔抗减伤、技能急速（CDR 替代品）、闪避率、暴击抗性、移速软上限。</li>
+        <li><strong>负护甲除以零红线</strong>：当游戏里有“破甲 -150”技能导致 <code>armor + K === 0</code> 时，直接除会炸出 <code>Infinity</code> 秒杀全图！务必对 <code>armor &lt; 0</code> 走分支 <code>2 - K / (K - armor)</code>，平滑过渡到最高 2 倍易伤！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《把护甲和血量的“黄金配比”做成可视天平》</h3>
+      <p style="margin:0;">
+        肉鸽商店里同时卖“+100 最大生命”和“+15 护甲”：由于 <code>EHP = HP × (1 + Armor/100)</code> 是两个数的乘积，玩家像做小学几何“周长一定正方形面积最大”一样，把血量和护甲均衡配比才能肉出奇迹！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-114"><span class="pill green">🎮 含交互沙盒</span><section id="demo-114" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十二卷 · 卡牌、肉鸽与数值构筑数学</span>
+      <span class="tag tag-diff">编号 #114 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>114. 标签协同矩阵（Tag Synergy Matrix — 跨流派构筑核爆）</h2>
+    <p class="chapter-lead">
+      为什么《杀戮尖塔》《背包乱斗》《哈迪斯》里随便捡几件道具，就能意外拼出连开发者都没想过的“跨界邪道永动机”？因为策划在设计卡牌前，先画了一张<strong>二维标签协同矩阵</strong>，确保每张桥梁卡同时踩中 2 个标签！<strong>点击画布矩阵里的交叉格子点亮“跨界桥梁卡”，亲眼看原本孤立的流派瞬间连成供电闭环！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-114.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">流派协同架构师（点击矩阵格子开关桥梁卡！）</span>
+        <button id="v114-pre-silo" class="btn">🔴 孤立孤岛卡池（零跨界）</button>
+        <button id="v114-pre-bridge" class="btn active-good">🟢 黄金跨界桥梁矩阵（涌现连招！）</button>
+        <button id="v114-sim" class="btn btn-action">⚡ 模拟一次随机构筑抽牌</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v114-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧 = <strong>5×5 标签协同矩阵</strong>（行=触发条件标签，列=产出收益标签，直接点击格子点亮/熄灭桥梁卡！）；右侧 = <strong>流派供电网络图</strong>，一旦连成彩色闭环，构筑组合数呈指数飙升！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v114-box-syn" class="metric-box good">
+            <div class="metric-label">🔗 涌现跨界流派组合</div>
+            <div id="v114-metric-combos" class="metric-value">18 套</div>
+            <div id="v114-metric-loops" class="metric-sub">检测到永动闭环：2 个！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🃏 活跃桥梁卡占比</div>
+            <div id="v114-metric-bridges" class="metric-value">7 / 12 张</div>
+            <div id="v114-metric-card" class="metric-sub">悬停矩阵格子查看卡面</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🃏 当前选中交叉格的跨界卡面</h4>
+          <div id="v114-card-detail" class="bug-box">
+            把鼠标移到左侧矩阵任意格子上，查看这张跨界桥梁卡如何把两个流派焊在一起！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：互不相干的“单色孤岛”vs 双标签跨界桥梁矩阵</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统单标签孤岛设计（火只配火、毒只配毒）</strong>
+          拿到火系起手就只能闭着眼全拿火卡，其他 80% 掉落全是废纸，玩 3 局就全看透了。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 双标签桥梁矩阵（<code>触发标签 A → 产出标签 B</code>）</strong>
+          只要加一张“<em>每当你弃牌时，给所有着火敌人叠 3 层毒</em>”，瞬间把<strong>弃牌流 + 火焰流 + 剧毒流</strong>三条河打通，涌现出成百上千种神仙杂交套路！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：建卡前先填满 5×5 标签交叉表</h3>
+      <ol>
+        <li>选定 5~6 个核心机制标签（如 <code>🔥燃烧、☠️剧毒、🃏弃牌、🛡️叠甲、⚡抽牌</code>）。</li>
+        <li>对角线填“本系基础卡”（如 <code>🔥→🔥</code>），<strong>非对角线专门设计“跨界桥梁卡”</strong>（如 <code>🛡️→🔥</code> 护甲越高火焰越猛）。</li>
+        <li>保证任意两个标签之间至多 2 步就能连通，绝不留“死孤岛”！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每张肉鸽卡只声明 [输入触发标签] → [输出收益标签]</span>
+<span class="kw">const</span> bridgeCards = [
+  { name: <span class="str">"余烬毒雾"</span>, inTag: <span class="str">'BURN'</span>,    outTag: <span class="str">'POISON'</span> },
+  { name: <span class="str">"毒血换牌"</span>, inTag: <span class="str">'POISON'</span>,  outTag: <span class="str">'DISCARD'</span> },
+  { name: <span class="str">"弃焰焚城"</span>, inTag: <span class="str">'DISCARD'</span>, outTag: <span class="str">'BURN'</span> } <span class="cm">// 三流派闭环！</span>
+];</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：肉鸽卡牌（《杀戮尖塔》《怪物火车》）、背包/自走棋羁绊（《背包乱斗》）、动作肉鸽双重祝福（《哈迪斯》）。</li>
+        <li><strong>别把所有卡都做成杂交卡</strong>：如果 100% 都是需要双条件才生效的桥梁卡，玩家前 3 关会凑不齐组件直接卡死。黄金比例是 <strong>50% 单系基石卡 + 35% 双标签桥梁卡 + 15% 通用万金油卡</strong>！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《让玩家自己焊标签的“流派拼装工坊”》</h3>
+      <p style="margin:0;">
+        直接把标签做成可插拔的左右两半符文：左边插「每当获得护盾时」，右边插「随机弃掉 1 张牌并触发火焰爆炸」——让玩家亲手填满自己的协同矩阵，每一局都在发明新流派！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-115"><span class="pill green">🎮 含交互沙盒</span><section id="demo-115" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十二卷 · 卡牌、肉鸽与数值构筑数学</span>
+      <span class="tag tag-diff">编号 #115 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>115. 经济水龙头与水槽模型（Faucet-Sink Loop — 防通胀经济水箱）</h2>
+    <p class="chapter-lead">
+      为什么很多模拟经营和肉鸽玩到第 20 分钟，玩家兜里躺着 999,999 金币再也没有买东西的欲望？因为<strong>水龙头（产出）远大于水槽（永久销毁）</strong>导致严重通胀！<strong>拧动下方水龙头与动态递增水槽开关，亲眼看水箱里的金币水位如何从“通胀爆仓”回归“永远差一点点就买得起”的黄金心流带！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-115.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">游戏经济水箱模拟</span>
+        <button id="v115-pre-inflate" class="btn">🔴 恶性通胀（水龙头狂开无水槽）</button>
+        <button id="v115-pre-gold" class="btn active-good">🟢 动态水槽稳态（递增刷新费！）</button>
+        <button id="v115-pre-dry" class="btn">🏜️ 经济紧缩（穷到弃坑）</button>
+        <button id="v115-reset" class="btn">🔄 重置经济周期</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v115-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧 = <strong>动态金币水箱</strong>（上方绿色水龙头哗哗进金币，下方红色水槽持续抽水；中间绿色虚线框就是“永远差一点点就能买梦中情物”的黄金健康水位！）；右侧 = 货币总量与物价通胀趋势折线！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v115-box-econ" class="metric-box good">
+            <div class="metric-label">💰 经济系统健康诊断</div>
+            <div id="v115-metric-state" class="metric-value">健康稳态</div>
+            <div id="v115-metric-gold" class="metric-sub">玩家持币：480 G</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🚰 净流速 (进 − 出)</div>
+            <div id="v115-metric-net" class="metric-value">+2 /秒</div>
+            <div id="v115-metric-sink" class="metric-sub">动态税率/刷新费：已开启</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 拧动水龙头与水槽阀门</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🟢 水龙头产出速度（打怪/卖菜）</span><b id="v115-val-in">55 G/s</b></span>
+            <input id="v115-in" type="range" min="10" max="120" step="5" value="55" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>🔴 基础水槽消耗（买药/修理）</span><b id="v115-val-out">35 G/s</b></span>
+            <input id="v115-out" type="range" min="0" max="120" step="5" value="35" />
+          </label>
+          <label class="toggle-chip" style="margin-top:6px;"><input id="v115-dyn" type="checkbox" checked /> 📈 开启累进动态水槽（钱越多消耗越快！）</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：静态固定价格（中后期钱变废纸）vs 动态累进水槽</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 只有水龙头 + 固定低价商店</strong>
+          前期 100 金币精打细算，后期每关掉 5000 金币而商品永远卖 50 块，整个经济系统直接死亡。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 负反馈动态水槽（<code>Sink = base + k × Gold</code>）</strong>
+          类似《杀戮尖塔》删牌每次涨价 +25、《小丑牌》商店刷新费每次 +1——钱越多越敢豪赌刷新，系统像恒温空调一样自动把金币水位稳稳拉回<strong>“永远充满渴望”的甜蜜区！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：给水槽加上“随资产/次数递增”的负反馈</h3>
+      <ol>
+        <li>盘点全游戏所有<strong>水龙头（打怪、任务、利息）</strong>和<strong>水槽（删牌、刷新、强化、税金）</strong>。</li>
+        <li>记住：玩家之间交易不是水槽（钱只是换了个口袋）！只有<strong>永久把金币从系统销毁</strong>才算真水槽！</li>
+        <li>给高频核心水槽加上累进公式：<code>rerollCost = 5 + rerollsThisShop * 2</code>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 负反馈动态水槽：自动稳住货币水位，彻底告别中后期通胀！</span>
+<span class="kw">const</span> inflow  = faucetRate;
+<span class="kw">const</span> outflow = baseSink + (dynamicSink ? gold * <span class="num">0.045</span> : <span class="num">0</span>);
+gold = Math.<span class="fn">max</span>(<span class="num">0</span>, gold + (inflow - outflow) * dt);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：肉鸽商店（《杀戮尖塔》《小丑牌》《以撒》）、模拟经营（《星露谷》《异星工厂》）、MMO/SLG 长线经济。</li>
+        <li><strong>别做“让人心梗的惩罚水槽”</strong>：直接收 30% 强制房产税会让玩家觉得策划在抢钱！顶级水槽都是<strong>“玩家心甘情愿冲上去花钱的爽感黑洞”</strong>——比如无限递增的商店刷新、自定义皮肤装饰、高风险高回报的附魔重铸！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《身背复利高利贷的金融走钢丝肉鸽》</h3>
+      <p style="margin:0;">
+        开局你就欠了地狱银行 500 金币，每过一关利息滚雪球 +20%（巨型动态水槽）！你必须在“花钱买神装变强”和“留钱还债防破产”之间刀尖跳舞，每花 1 块钱都心跳加速！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-116"><span class="pill green">🎮 含交互沙盒</span><section id="demo-116" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十二卷 · 卡牌、肉鸽与数值构筑数学</span>
+      <span class="tag tag-diff">编号 #116 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>116. 贪婪博弈模型（Push-Your-Luck &amp; 凯利直觉）</h2>
+    <p class="chapter-lead">
+      《恶魔轮盘（Buckshot Roulette）》和《逃离塔科夫》为什么让人明知再贪一步就会倾家荡产，手指却死活不肯按“安全撤离”？秘密就在<strong>指数递增的诱饵 × 线性爬升的爆雷概率</strong>！<strong>亲自下场玩一局“💎 深渊挖矿贪婪博弈”，看你是见好就收的数学大师，还是红眼梭哈的赌狗！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-116.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">深渊挖矿贪婪实测</span>
+        <button id="v116-dig" class="btn active-good">⛏️ 再往下挖一层！（倍率 ×1.6）</button>
+        <button id="v116-cash" class="btn btn-action">🏃 见好就收！立刻撤离存银行</button>
+        <button id="v116-reset" class="btn">🔄 重开新矿井</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v116-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧 = 深渊矿层电梯（越深宝箱越闪耀、塌方红警越刺眼！）；右侧 = <strong>数学期望收益 EV 峰值曲线</strong>——亲眼看“理性最优撤离层”究竟在哪一层，以及人性为什么总忍不住多点那最后一下！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v116-box-pot" class="metric-box good">
+            <div class="metric-label">💎 当前背包装载战利品</div>
+            <div id="v116-metric-pot" class="metric-value">100 G</div>
+            <div id="v116-metric-risk" class="metric-sub">下层塌方归零概率：12%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🏦 已安全撤离存款</div>
+            <div id="v116-metric-bank" class="metric-value">0 G</div>
+            <div id="v116-metric-ev" class="metric-sub">再挖一步期望 EV：+40.8 G</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 贪婪数学曲线参数</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>每层收益膨胀倍率</span><b id="v116-val-mul">1.60×</b></span>
+            <input id="v116-mul" type="range" min="1.25" max="2.10" step="0.05" value="1.60" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>绝妙的数学停止点（Optimal Stopping）：</strong><br>
+            设下一层存活率为 <code>S</code>、收益倍率为 <code>M</code>：只要 <strong><code>S × M &gt; 1.0</code></strong>，从数学期望上就应该继续赌；一旦 <code>S × M &lt; 1.0</code> 就该立刻撤离！把“正好越过临界点那一层”摆在玩家面前，心跳直接拉满！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：无聊线性通关奖励 vs 心跳加速的 Push-Your-Luck</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 固定过关发工资（无撤离抉择）</strong>
+          玩家不需要做任何风险决策，打赢就拿奖、打输就怪策划数值太难。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 贪婪博弈（随时可撤离，但下一把诱惑翻倍）</strong>
+          把<strong>“什么时候停手”的决策权 100% 交给玩家</strong>——即使最后踩雷爆仓，玩家也绝不骂游戏，只会懊恼狂笑“刚才收手就好了，再来一把！”
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：两行最优停止判定 + 递增风险表</h3>
+      <ol>
+        <li>每深入一层 <code>d</code>，战利品按 <code>pot = base * M^d</code> 指数膨胀，塌方概率按 <code>risk = min(0.85, 0.08 + d * 0.10)</code> 线性爬升。</li>
+        <li>计算下一步期望增量 <code>deltaEV = pot * ((1 - risk) * M - 1)</code>。</li>
+        <li>把 <code>deltaEV</code> 刚刚由正转负的那一层做成视觉最高光，勾引玩家红眼梭哈！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Push-Your-Luck 最优停手临界点：当 (1 - risk) * mult &lt; 1 时该撤了！</span>
+<span class="kw">const</span> survive = <span class="num">1</span> - riskAtDepth(depth + <span class="num">1</span>);
+<span class="kw">const</span> nextEV  = currentPot * survive * rewardMult;
+<span class="kw">const</span> shouldCashOut = nextEV &lt; currentPot;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：撤离射击/挖矿（《逃离塔科夫》《穹顶守护者》）、赌局肉鸽（《恶魔轮盘》《小丑牌》双倍盲注）、开箱/强化赌狗机制。</li>
+        <li><strong>绝不让第 1 步就暴毙！</strong>：如果玩家刚进矿井第 1 步（10% 风险）就连续两次暴毙归零，会直接怀疑系统暗箱操作。给前 1~2 步设置极低风险或<strong>免费保底护盾</strong>，先让玩家尝到翻倍甜头，再在 35%–50% 区间拉满心跳！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《给玩家一把“透视下一发实弹率”的恶魔怀表》</h3>
+      <p style="margin:0;">
+        不仅让玩家赌下一层，还允许消耗一次稀有道具直接偷看当前矿层的真实塌方概率和数学期望 EV——在“理性数学”与“红眼贪婪”之间反复横跳，节目效果直接拉爆！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-117"><span class="pill green">🎮 含交互沙盒</span><section id="demo-117" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十二卷 · 卡牌、肉鸽与数值构筑数学</span>
+      <span class="tag tag-diff">编号 #117 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>117. 成长曲线与锯齿心流（Power Curves &amp; Sawtooth Difficulty）</h2>
+    <p class="chapter-lead">
+      为什么有些 RPG 玩家从 1 级升到 50 级却觉得“升了个寂寞”？因为怪物血量和玩家攻击同步线性涨（<strong>动态等级缩放陷阱</strong>）！而《吸血鬼幸存者》《哈迪斯》用<strong>“玩家阶梯质变 × 怪物锯齿波”</strong>精确造出“受苦 → 顿悟割草 → 遭遇新墙”的成瘾过山车！<strong>一键对比两种成长曲线，亲眼看玩家爽度差值区域的变化！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-117.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">20 分钟单局节奏设计台</span>
+        <button id="v117-mode-saw" class="btn active-good">🟢 阶梯质变 + 锯齿难度波（极度上头！）</button>
+        <button id="v117-mode-flat" class="btn">🔴 同步线性缩放（升级了个寂寞！）</button>
+        <button id="v117-play" class="btn btn-action">▶️ 播放 20 分钟心流试玩探针</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v117-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>绿色填色区 = 玩家战力碾压怪物（无双割草爽感！）</strong>；<strong>红色填色区 = 怪物压迫感陡增（倒逼寻找下一次质变！）</strong>；下方情绪心电图实时追踪玩家 20 分钟的多巴胺起伏！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v117-box-feel" class="metric-box good">
+            <div class="metric-label">🎢 当前分钟玩家体感</div>
+            <div id="v117-metric-feel" class="metric-value">🔥 无双割草！</div>
+            <div id="v117-metric-min" class="metric-sub">时间轴：第 0.0 分钟</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">⚔️ 战力压制比 (玩家/怪)</div>
+            <div id="v117-metric-ratio" class="metric-value">1.45×</div>
+            <div id="v117-metric-peaks" class="metric-sub">全局限质变爽点：4 次</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 质变阶梯幅度调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>武器进化 / 换装质变增幅</span><b id="v117-val-spike">1.6×</b></span>
+            <input id="v117-spike" type="range" min="1.1" max="2.4" step="0.1" value="1.6" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么每升 1 级只给 “+2% 攻击” 毫无感觉？</strong><br>
+            人脑对 10% 以下的连续微调完全麻木！把 5 次小升级打包成一次<strong>“武器进化质变（+60% + 视觉特效翻倍）”</strong>，玩家就能在接下来 2 分钟里痛快割草，紧接着再撞上下一波精英怪墙！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：永远 1:1 苦战的同步缩放 vs 呼吸感锯齿心流</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 同步线性缩放（你涨 10%，怪也立刻涨 10%）</strong>
+          1 级砍史莱姆要 3 刀，50 级拿传说圣剑砍史莱姆还要 3 刀——玩家彻底丧失成长反馈与刷装备动力！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 阶梯质变 × 锯齿难度波（Sawtooth Flow）</strong>
+          刻意让玩家战力和怪物强度<strong>错峰交替领先</strong>：吃苦 90 秒 → 合成超武质变碾压 120 秒 → 进新层再吃苦，循环往复让人凌晨三点还停不下来！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：先画双曲线，再按曲线填波次与装备节点</h3>
+      <ol>
+        <li>画出时间轴 <code>t ∈ [0..20min]</code>，在 <code>4 / 9 / 14 / 18 min</code> 设置玩家的质变阶梯（如超武合成/大遗物）。</li>
+        <li>让怪物曲线在质变后故意保持 <strong>2 分钟平缓平台期</strong>（让玩家尽情享受碾压！）。</li>
+        <li>在下次质变前 1 分钟陡然拉高精英波次强度，倒逼玩家期待下一次进化！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 错峰双曲线：玩家走阶梯跃升，怪物走延迟锯齿爬坡</span>
+<span class="kw">const</span> playerPower  = base * Math.<span class="fn">pow</span>(spikeMult, Math.<span class="fn">floor</span>(min / <span class="num">4.5</span>));
+<span class="kw">const</span> monsterPower = base * Math.<span class="fn">pow</span>(<span class="num">1.14</span>, min) * (<span class="num">0.85</span> + <span class="num">0.3</span> * ((min % <span class="num">4.5</span>) / <span class="num">4.5</span>));
+<span class="kw">const</span> funRatio     = playerPower / monsterPower; <span class="cm">// &gt;1.2 割草，&lt;0.9 压迫！</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：幸存者类割草（《吸血鬼幸存者》）、动作肉鸽（《哈迪斯》《死亡细胞》）、RPG 章节装备跨度设计。</li>
+        <li><strong>“压迫期太长”劝退红线</strong>：红色压迫区如果持续超过 2~3 分钟还不给玩家质变出口，玩家就会直接弃游！把每一次苦战精准控制在<strong>“咬咬牙再撑 40 秒就能合成神器”</strong>的长度！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《每关开头送 30 秒“无双验货期”》</h3>
+      <p style="margin:0;">
+        每当玩家在商店合成一件新传说装备，下一关前 30 秒故意刷出一波脆皮小怪海——专门让玩家把新装备的逆天特效爽个够，再让真正强悍的精英怪登场，留存率直接起飞！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-118"><span class="pill green">🎮 含交互沙盒</span><section id="demo-118" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十二卷 · 卡牌、肉鸽与数值构筑数学</span>
+      <span class="tag tag-diff">编号 #118 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>118. 牌库循环与“删牌经济学”（《杀戮尖塔》Deck Cycling Math）</h2>
+    <p class="chapter-lead">
+      为什么《杀戮尖塔》新手总爱见卡就拿把牌库塞到 35 张，而老手却宁愿花 100 金币去商店<strong>删掉一张平庸的初始打击牌</strong>？因为神卡的释放频率严格等于 <code>抽牌数 / 牌库总数</code>——<strong>删掉垃圾牌 = 直接给所有核心神卡加倍加速！</strong><strong>在下方亲手“➕ 乱塞平庸牌”或“✂️ 花钱删废牌”，对比 12 回合内的神卡爆发总伤害！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-118.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">《杀戮尖塔》牌库瘦身实验室</span>
+        <button id="v118-trim" class="btn active-good">✂️ 删掉 1 张废牌（加速循环！）</button>
+        <button id="v118-bloat" class="btn">➕ 贪心塞 2 张平庸牌</button>
+        <button id="v118-turn" class="btn btn-action">🃏 推进 1 回合抽牌测试</button>
+        <button id="v118-reset" class="btn">🔄 重置 15 张初始牌库</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v118-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧 = 环形循环牌库转盘（🌟 2 张金色核心神卡 + 灰色初始废牌），每回合抽出 5 张；右侧 = <strong>牌库厚度 N vs 每回合平均爆发 DPS 曲线</strong>——看删到 7 张时如何实现“每回合必摸神卡永动机”！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v118-box-cyc" class="metric-box good">
+            <div class="metric-label">🔄 牌库循环周期 N/D</div>
+            <div id="v118-metric-cyc" class="metric-value">3.0 回合/轮</div>
+            <div id="v118-metric-size" class="metric-sub">当前牌库：15 张（含 2 神卡）</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">💥 期望每回合总伤害</div>
+            <div id="v118-metric-dps" class="metric-value">47.3 /回合</div>
+            <div id="v118-metric-turns" class="metric-sub">已演练：0 回合 · 摸神卡 0 次</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 每回合抽牌数 D</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>每回合基础抽牌数 D</span><b id="v118-val-d">5 张</b></span>
+            <input id="v118-d" type="range" min="3" max="8" step="1" value="5" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>反直觉但致命精准的公式：</strong><br>
+            假设神卡打 50 伤、初始废牌打 6 伤：在 25 张臃肿牌库里，每 5 回合才摸到 1 次神卡；删到 <strong>8 张精简牌库</strong> 后，每 1.6 回合就甩一次大招，<strong>总输出直接翻 2.5 倍！</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：臃肿 30 张垃圾山 vs 精炼 7 张极速永动循环</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 见卡就拿（30 张臃肿牌库）</strong>
+          每回合摸上来满手都是 6 点伤害的初始废牌，核心神卡沉在牌库底 6 回合不见人影，直接被 Boss 拍死。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 主动断舍离删牌（精简至 7~10 张）</strong>
+          把“跳过拿牌”和“付费删牌”当成最强的成长手段——让玩家体验到<strong>“做减法竟然比做加法更强”</strong>的顶级策略顿悟！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：用期望公式精准定价“删牌服务”</h3>
+      <ol>
+        <li>计算单张牌的平均收益 <code>avgVal = sum(cardDmg) / deckSize</code>，每回合期望输出 = <code>drawCount * avgVal</code>。</li>
+        <li>只要一张新牌的强度低于当前 <code>avgVal</code>，拿进牌库就是在<strong>稀释变弱</strong>！</li>
+        <li>为了防玩家无脑删成 3 张无限循环，给商店删牌加上递增价格 <code>75 + removedCount * 25</code>（联动 #115 动态水槽！）。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每回合期望爆发：牌库越薄 N 越小，神卡出现频率呈 1/N 暴涨！</span>
+<span class="kw">const</span> cycleTurns = deck.length / drawPerTurn;
+<span class="kw">const</span> expectedDmgPerTurn = drawPerTurn * (totalDeckPower / deck.length);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：DBG 卡牌构筑（《杀戮尖塔》《怪物火车》《领土》）、背包/技能轮盘肉鸽、自走棋羁绊精简。</li>
+        <li><strong>必须提供“跳过选牌（Skip）”按钮！</strong>：很多新手做卡牌肉鸽时强制玩家过关必须 3 选 1 塞进牌库——这会直接毁掉整个删牌经济学深度！允许跳过拿牌，是 DBG 构筑游戏诞生的第一条铁律！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《开局满身 40 个技能的“遗忘肉鸽”》</h3>
+      <p style="margin:0;">
+        反其道而行之！开局直接送你 40 张花里胡哨但极度臃肿的技能卡，每打赢一关的战利品不是拿新卡，而是<strong>狠心永久遗忘掉 3 张拖后腿的旧招式</strong>——从杂乱无章一路修剪成 5 张绝世神功！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-119"><span class="pill green">🎮 含交互沙盒</span><section id="demo-119" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十二卷 · 卡牌、肉鸽与数值构筑数学</span>
+      <span class="tag tag-diff">编号 #119 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>119. 事件总线与触发钩子栈（Event Bus &amp; Trigger Stack — 肉鸽核爆连锁）</h2>
+    <p class="chapter-lead">
+      《以撒的结合》《杀戮尖塔》《小丑牌》里，为什么 4 个互不相识的普通遗物凑在一起，轻轻挨一下打居然能引发<strong>“受伤 → 掉金币 → 捡币回血 → 回血放闪电 → 闪电炸死怪再掉金币”</strong>的逆天核爆连锁？秘密全在<strong>解耦的事件总线（Event Bus）+ 防死循环递归护栏</strong>！<strong>勾选开启下方 5 个遗物，点一下“⚔️ 触发一次普通受击”，亲眼看信号脉冲引爆满屏多米诺骨牌！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-119.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">肉鸽遗物连锁实验台</span>
+        <button id="v119-fire" class="btn active-good">⚔️ 触发 1 次“玩家受伤 (OnHurt)”！</button>
+        <button id="v119-toggle-loop" class="btn btn-action">♾️ 装上第 5 遗物（开启永动自循环！）</button>
+        <button id="v119-clear" class="btn">🧹 清空事件日志</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v119-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>点击画布上任意遗物节点可单独装卸它！</strong>观察金色信号数据包沿着事件总线（<code>OnHurt → OnGold → OnHeal → OnZap → OnHurt</code>）依次跳动结算，超过最大栈深（12 层）时红色护栏瞬间截断防游戏卡死！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v119-box-chain" class="metric-box good">
+            <div class="metric-label">⚡ 本次连锁触发总次数</div>
+            <div id="v119-metric-chain" class="metric-value">0 连环</div>
+            <div id="v119-metric-guard" class="metric-sub">递归保护栈：安全 (0/12)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">💥 连锁总伤害 / 收益</div>
+            <div id="v119-metric-dmg" class="metric-value">0 伤害</div>
+            <div id="v119-metric-gold" class="metric-sub">累计产出金币：0 G</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>📜 事件总线实时触发堆栈</h4>
+          <div id="v119-log" style="font-size:11.5px;background:var(--paper-soft);border:1px solid var(--border);border-radius:8px;padding:8px 10px;line-height:1.6;min-height:104px;font-family:ui-monospace,monospace;">
+            点击“⚔️ 触发 1 次受击”观看多米诺连锁引爆…
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：千行 <code>if(hasRelicA)</code> 意大利面 vs 广播事件总线</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 把遗物效果硬编码塞进 <code>takeDamage()</code></strong>
+          每加第 51 个遗物都要把全项目十几个战斗函数翻个底朝天，耦合到崩溃，更不可能产生跨遗物涌现连锁。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 发布-订阅事件总线（<code>bus.emit('OnHurt', ctx)</code>）</strong>
+          每个遗物完全不知道其他遗物的存在，只管自己“听什么事件、发什么事件”——当你写完 50 个独立遗物，<strong>宇宙级核爆连招会自己长出来！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：带递归深度护栏的 10 行事件总线</h3>
+      <ol>
+        <li>把战斗拆成标准事件广播：<code>OnAttack / OnHurt / OnGold / OnHeal / OnKill</code>。</li>
+        <li>遗物装备时调用 <code>bus.on('OnHurt', handler)</code> 注册监听，卸下时注销。</li>
+        <li><strong>铁律</strong>：在 <code>emit()</code> 入口检查 <code>depth &gt; MAX_DEPTH</code>，防止玩家凑出永动死循环把游戏直接栈溢出干崩！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 带递归防爆栈护栏的肉鸽核心事件总线！</span>
+<span class="kw">function</span> <span class="fn">emit</span>(event, payload, depth = <span class="num">0</span>) {
+  <span class="kw">if</span> (depth &gt;= MAX_CHAIN_DEPTH) <span class="kw">return</span>; <span class="cm">// 防永动死循环卡死！</span>
+  <span class="kw">for</span> (<span class="kw">const</span> listener <span class="kw">of</span> listeners[event] || []) {
+    <span class="fn">listener</span>(payload, (nextEv, p) =&gt; <span class="fn">emit</span>(nextEv, p, depth + <span class="num">1</span>));
+  }
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>肉鸽/卡牌/自走棋绝对核心</strong>：《以撒》《杀戮尖塔》《小丑牌》《雨中冒险 2》《吸血鬼幸存者》。</li>
+        <li><strong>视觉别一帧全算完！</strong>：如果在 0.001ms 内瞬间把 12 层连锁全算完直接跳个结果，玩家完全看不懂发生了什么！把每次 <code>emit</code> 放进一个 <strong>动画表现队列（每步间隔 120ms 弹跳发光）</strong>，玩家就能像看《小丑牌》一样高潮迭起地欣赏自己的神级连招！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《故意放开 30 层递归上限的“合法破局肉鸽”》</h3>
+      <p style="margin:0;">
+        大多数游戏害怕玩家卡出无限连锁而疯狂削弱；你可以反过来把事件总线的 <strong>20 层连环触发</strong> 做成官方成就“⚡ 算力过载！”——玩家一旦拼出闭环，画面震颤飙出 20 声连环音爆把 Boss 秒成灰，爽到直接发视频安利全网！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-120"><span class="pill green">🎮 含交互沙盒</span><section id="demo-120" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十二卷 · 卡牌、肉鸽与数值构筑数学</span>
+      <span class="tag tag-diff">编号 #120 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>120. 独立随机流与防 SL 种子树（Seeded RNG Streams）</h2>
+    <p class="chapter-lead">
+      为什么在很多单机游戏里，玩家读档后故意先“挥空一刀”再去开宝箱，居然真的能把烂装备洗成金色传说（俗称<strong>垫刀 SL 大法</strong>）？因为全游戏偷懒共用了 1 个全局 <code>Random()</code>！<strong>点一下“⚔️ 先挥空刀再开箱”，亲眼对比 🔴 单一全局流（垫刀成功作弊！）vs 🟢 独立子随机流树（任你砍一百刀，箱子里依然纹丝不动！）。</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-120.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">防垫刀 SL 对比实测（种子：<code>DRAGON-777</code>）</span>
+        <button id="v120-open" class="btn active-good">🎁 直接开 3 个宝箱</button>
+        <button id="v120-sl" class="btn btn-action">⚔️ 读档先“挥空 1 刀垫刀”再开箱！</button>
+        <button id="v120-seed" class="btn">🎲 换一个每日挑战种子</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v120-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 上半区 = <strong>🔴 单一全局 RNG 队列</strong>（挥空一刀偷吃掉了队列第 1 个随机数，导致后面所有宝箱掉落瞬间错位被洗牌！）；下半区 = <strong>🟢 独立种子树（战斗流 / 宝箱流 / 商店流完全隔离！）</strong>！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v120-box-sl" class="metric-box bad">
+            <div class="metric-label">🔴 单一全局流开箱结果</div>
+            <div id="v120-metric-global" class="metric-value">等待开箱</div>
+            <div id="v120-metric-gstat" class="metric-sub">垫刀影响：极易篡改！</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">🟢 独立子流树开箱结果</div>
+            <div id="v120-metric-stream" class="metric-value">等待开箱</div>
+            <div id="v120-metric-sstat" class="metric-sub">垫刀影响：0%（100% 免疫！）</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🌳 当前主种子派生的 3 条独立子流</h4>
+          <div id="v120-seed-info" class="bug-box">
+            主种子：<strong><code>DRAGON-777</code></strong><br>
+            • <code>combatRNG = hash(seed, "COMBAT")</code><br>
+            • <code>chestRNG  = hash(seed, "CHEST")</code><br>
+            • <code>shopRNG   = hash(seed, "SHOP")</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：一锅炖全局 <code>Math.random()</code> vs 隔离派生子随机流</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 单一全局随机源</strong>
+          玩家多走两步触发一只野怪，就把整张地图的商店商品和宝箱掉落全冲乱了；做“每日挑战排行榜”时更是彻底没法公平对比！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 种子派生树（<code>Seeded RNG Streams</code>）</strong>
+          每个系统独占自己的确定性 Mulberry32 随机数生成器——既让全服玩家输入同一串 6 位种子词打出完全一致的每日挑战，又 <strong>100% 免疫跨系统垫刀干扰</strong>！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：Mulberry32 确定性 PRNG + 命名空间派生</h3>
+      <ol>
+        <li>绝不用无法设种子的 <code>Math.random()</code>，改用 6 行纯确定性 <code>mulberry32(seed)</code>。</li>
+        <li>用主种子拼上模块名哈希出独立子流：<code>rng.chest = mulberry32(hash(masterSeed + ':chest'))</code>。</li>
+        <li>甚至连“第 3 层第 2 个宝箱”都可以直接 <code>hash(masterSeed, floor, chestId)</code>，不管先开哪个顺序结果都永恒一致！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 6 行工业级确定性 PRNG（Mulberry32）+ 独立子流派生！</span>
+<span class="kw">function</span> <span class="fn">mulberry32</span>(a) {
+  <span class="kw">return</span> () =&gt; {
+    a |= <span class="num">0</span>; a = a + <span class="num">0x6D2B79F5</span> | <span class="num">0</span>;
+    <span class="kw">let</span> t = Math.<span class="fn">imul</span>(a ^ a &gt;&gt;&gt; <span class="num">15</span>, <span class="num">1</span> | a);
+    t = t + Math.<span class="fn">imul</span>(t ^ t &gt;&gt;&gt; <span class="num">7</span>, <span class="num">61</span> | t) ^ t;
+    <span class="kw">return</span> ((t ^ t &gt;&gt;&gt; <span class="num">14</span>) &gt;&gt;&gt; <span class="num">0</span>) / <span class="num">4294967296</span>;
+  };
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>所有肉鸽/策略/联机必装</strong>：《杀戮尖塔》《以撒》《小丑牌》《洞穴探险》每日挑战、Bug 100% 精准复现。</li>
+        <li><strong>画面粒子别碰逻辑流！</strong>：哪怕拆了子流，千万别让“雨滴落点、火花颜色、飘字偏移”去消耗战斗或掉落 RNG——所有纯视觉装饰统一走单独的 <code>vfxRNG</code>（或 <code>Math.random()</code>），确保开高画质和低画质绝不会导致游戏结果不同步！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《把种子基因变成社交口令的“爽局分享码”》</h3>
+      <p style="margin:0;">
+        玩家打出一把天胡爽局后，结算页自动生成一串好记的种子口令（如 <code>金龙-暴雨-777</code>）——朋友复制口令开局，遇到的地图、商店和宝箱 100% 一模一样，全群瞬间卷起“同一副牌谁打的分最高”的裂变传播！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-11.html">← 上一卷</a><a href="vol-13.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

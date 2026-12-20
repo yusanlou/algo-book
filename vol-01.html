@@ -1,0 +1,1264 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第一卷：群体、生命与自组织（01–10）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-02.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第一卷：群体、生命与自组织（01–10）</h1><span class="pill green">🎮 含交互沙盒</span><p>核心关键词：<strong>涌现（Emergence）</strong>——单个个体蠢萌简单，成百上千个互相联动，就会长出仿佛有灵魂的宏观生命感。</p>
+<div class="anchors"><a href="#algo-1" title="Boids 群体算法（分离 · 对齐 · 凝聚）">🎮#01</a><a href="#algo-2" title="Couzin 三区与视觉盲区模型">🎮#02</a><a href="#algo-3" title="蚁群算法与黏菌模拟（ACO / Physarum）">🎮#03</a><a href="#algo-4" title="康威生命游戏与连续生命游戏（Cellular Automata &amp; Lenia）">🎮#04</a><a href="#algo-5" title="遗传算法与神经进化（Genetic Algorithm &amp; NEAT）">🎮#05</a><a href="#algo-6" title="捕食者-猎物生态方程（Lotka-Volterra）">🎮#06</a><a href="#algo-7" title="维切克相变模型（Vicsek Model）">🎮#07</a><a href="#algo-8" title="糖域人工社会模型（Sugarscape）">🎮#08</a><a href="#algo-9" title="朗顿蚂蚁（Langton&#x27;s Ant）">🎮#09</a><a href="#algo-10" title="库拉莫托同步模型（Kuramoto Model）">🎮#10</a></div><article id="algo-1"><span class="pill green">🎮 含交互沙盒</span><section id="demo-1" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-life">第一卷 · 群体、生命与自组织</span>
+      <span class="tag tag-diff">编号 #01 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>01. Boids 群体算法（分离 · 对齐 · 凝聚）</h2>
+    <p class="chapter-lead">
+      没有“领头鸟”，也没有写死任何队形路径——仅仅 3 条极其蠢萌的邻居规则，就能让 180 条小鱼像拥有集体灵魂一样丝滑绕障、分流又合拢！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-1.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">预设对比</span>
+        <button id="v01-preset-none" class="btn">🔴 关掉 3 规则（各自乱飞）</button>
+        <button id="v01-preset-flock" class="btn active-good">🟢 标准优雅鱼群（After）</button>
+        <button id="v01-preset-tight" class="btn">🌪️ 紧密飞剑阵</button>
+        <button id="v01-preset-chaos" class="btn">💥 社恐炸裂（纯排斥）</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="toolbar-label">鼠标交互</span>
+        <button id="v01-mouse-repel" class="btn active">🪨 扔石子吓散</button>
+        <button id="v01-mouse-attract" class="btn">📣 吹哨子聚拢</button>
+        <button id="v01-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v01-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 在画布里移动或按住鼠标：试试把鱼群一劈为二，再看它们自动丝滑合拢！</span>
+          <span id="v01-status">群体数：160 · 实时涌现中</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">群体一致度（对齐率）</div>
+            <div id="v01-metric-align" class="metric-value">0%</div>
+            <div class="metric-sub">越接近 100% 队形越齐</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">平均最近邻距离</div>
+            <div id="v01-metric-dist" class="metric-value">0 px</div>
+            <div class="metric-sub">衡量拥挤 vs 散开</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 三条黄金规则权重（实时拖动！）</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>1. 分离 Separation（别撞我）</span><b id="v01-val-sep">1.6</b></span>
+            <input id="v01-sep" type="range" min="0" max="3.5" step="0.1" value="1.6" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>2. 对齐 Alignment（跟大家同向）</span><b id="v01-val-ali">1.2</b></span>
+            <input id="v01-ali" type="range" min="0" max="3.5" step="0.1" value="1.2" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>3. 凝聚 Cohesion（别掉队）</span><b id="v01-val-coh">1.0</b></span>
+            <input id="v01-coh" type="range" min="0" max="3.5" step="0.1" value="1.0" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>感知视野半径</span><b id="v01-val-rad">58 px</b></span>
+            <input id="v01-rad" type="range" min="20" max="120" step="2" value="58" />
+          </label>
+        </div>
+
+        <div class="control-section">
+          <label class="toggle-row">
+            <input type="checkbox" id="v01-opt-debug" checked />
+            <span><strong>透视 1 号鱼的视野圈与受力向量</strong>（直观看到每条规则怎么拉扯它的方向）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试拉爆单个参数：</strong>把 <strong>分离</strong> 拖到 <code>0</code>，整个鱼群会瞬间坍缩叠成一个诡异的“黑洞点”；把 <strong>对齐</strong> 拖到 <code>0</code>，它们只会聚成一团苍蝇乱嗡嗡！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：没有 Boids vs 加上 Boids，差在哪里？</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 不用它（各自走直线或硬绑编队）</strong>
+          要么像无头苍蝇互相穿模叠在一起，要么像死板的阅兵方阵——遇到一块石头卡成一坨，毫无生物的呼吸感与灵性。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 用了它（3 条局部微力叠加）</strong>
+          每条个体只看身边 <code>50px</code> 内的邻居，没有任何全局指挥官，却自动涌现出优雅的流线编队、遇敌分流再合拢的生命奇观！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：每帧 3 步叠加 Steering Force</h3>
+      <ol>
+        <li>对每个 Boid，找出视野半径 <code>R</code> 内的所有邻居（单位多时配空间哈希 <code>#43</code>）。</li>
+        <li>分别算出三个单位方向的转向力：远离过近邻居（分离）、匹配邻居平均速度（对齐）、朝邻居质心加速（凝聚）。</li>
+        <li>按权重相加、限制最大转向力与速度上限，平滑更新位置即可。</li>
+      </ol>
+      <pre class="code-block"><span class="kw">for</span> (b <span class="kw">of</span> boids) {
+  <span class="kw">const</span> nbs = <span class="fn">getNeighbors</span>(b, radius);
+  <span class="kw">const</span> fSep = <span class="fn">steerAway</span>(b, nbs) * wSep;
+  <span class="kw">const</span> fAli = <span class="fn">matchVelocity</span>(b, nbs) * wAli;
+  <span class="kw">const</span> fCoh = <span class="fn">seekCenter</span>(b, nbs) * wCoh;
+  b.vel = <span class="fn">clampSpeed</span>(b.vel + fSep + fAli + fCoh);
+  b.pos += b.vel * dt;
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《ABZÛ》深海鱼群、空中飞鸟/蝙蝠氛围装饰、太空无人机舰队、修仙“活体飞剑阵”、肉鸽召唤物随从群。</li>
+        <li><strong>性能暗坑</strong>：500 只以上直接两两遍历是 <code>O(N²)</code>（25 万次），务必配合<strong>空间网格/四叉树（#43）</strong>，或者每个个体只抽查最近的 6–7 个邻居！</li>
+        <li><strong>手感暗坑</strong>：只靠凝聚很容易在角落卡死，务必给墙壁加一层柔和的提前回转力，并限制最大转角速率（否则会瞬间 180° 抽搐）。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：把三条权重直接交给玩家当技能！</h3>
+      <p style="margin:0;">
+        <strong>《牧群魔法师》</strong>——你不能直接用 WASD 操控 300 只绵羊/灵兽，左手扔“响雷石”（局部拉爆分离，把羊群劈开绕过狼群），右手吹“聚灵哨”（拉高凝聚+对齐，让羊群拧成高速羊洪流冲破木栅栏）！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-2"><span class="pill green">🎮 含交互沙盒</span><section id="demo-2" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-life">第一卷 · 群体、生命与自组织</span>
+      <span class="tag tag-diff">编号 #02 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>02. Couzin 三区与视觉盲区模型（Couzin Zones &amp; Blind Spot）</h2>
+    <p class="chapter-lead">
+      比 Boids 更真实也更震撼：把周围切成三个互斥的同心圈，再加上<strong>脑后视觉盲区</strong>——只拖一根“对齐圈宽度”滑杆，群体就会发生<strong>乱团 → 巨型空心漩涡 → 铁壁阵列</strong>的物理相变！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-2.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">一键切换三大相态</span>
+        <button id="v02-phase-swarm" class="btn">☁️ 散漫蜂群（无序团）</button>
+        <button id="v02-phase-torus" class="btn active-good">🌀 空心旋转漩涡（Torus）</button>
+        <button id="v02-phase-parallel" class="btn">➡️ 高度平行阵列</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v02-reset" class="btn">🔄 重置群体</button>
+        <button id="v02-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v02-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 移动鼠标扮演<strong>潜行捕猎者</strong>：从生物正面靠近会立刻吓散它们，但偷偷贴进它们<strong>脑后的灰色盲区</strong>，它们完全看不见你！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v02-box-state" class="metric-box good">
+            <div class="metric-label">当前涌现相态</div>
+            <div id="v02-metric-phase" class="metric-value" style="font-size:17px;">空心漩涡</div>
+            <div class="metric-sub">自动由局部半径决定</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">极化度 / 旋转度</div>
+            <div id="v02-metric-order" class="metric-value">0.00 / 0.00</div>
+            <div class="metric-sub">平行度 vs 绕心旋转度</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 同心三区与盲区旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>中圈：对齐区宽度 Δr_o（核心相变开关！）</span><b id="v02-val-align">16 px</b></span>
+            <input id="v02-align" type="range" min="0" max="60" step="1" value="16" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>外圈：吸引区半径 r_a</span><b id="v02-val-attract">92 px</b></span>
+            <input id="v02-attract" type="range" min="40" max="150" step="2" value="92" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>脑后视觉盲区角度</span><b id="v02-val-blind">80°</b></span>
+            <input id="v02-blind" type="range" min="0" max="160" step="5" value="80" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>最大转向角速度（转弯笨拙度）</span><b id="v02-val-turn">5.0°/帧</b></span>
+            <input id="v02-turn" type="range" min="1.5" max="12" step="0.5" value="5.0" />
+          </label>
+        </div>
+
+        <div class="control-section">
+          <label class="toggle-row">
+            <input type="checkbox" id="v02-opt-zones" checked />
+            <span><strong>透视 1 号个体的三色同心圈 + 脑后灰色盲区</strong></span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v02-opt-predator" checked />
+            <span><strong>启用鼠标潜行者测试</strong>（仅当进入对方视野扇形才触发逃逸）</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：为什么它比 Boids 多出“空心漩涡”和“真实盲区”？</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 普通 Boids（三个力无脑相加）</strong>
+          不管距离多近都在同时算吸引和排斥，而且 360° 全向长眼——很难自然形成海洋记录片里那种震撼的“巨型空心鱼球漩涡”，做潜行游戏时敌人更是像后脑勺长眼睛。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Couzin 模型（排斥绝对优先 + 三圈分层 + 视觉盲区）</strong>
+          只要有人闯入最内层红圈，<strong>立刻无视其他规则只管躲避</strong>；中圈窄时形成空心旋转鱼球，中圈拉宽则瞬间变身铁壁方阵，而且还自带“集体记忆”（滞后相变）！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：带优先级的 3 步判定</h3>
+      <ol>
+        <li>先做角度过滤：把落在自己<strong>脑后盲区夹角</strong>里的邻居和玩家全部忽略。</li>
+        <li>检查内圈（排斥区）：只要有 ≥1 个邻居在排斥半径内，<strong>只计算远离它们的方向并直接返回</strong>。</li>
+        <li>否则把中圈邻居的朝向（对齐）和外圈邻居的方向（吸引）平均，再按<strong>最大转弯角速度</strong>缓缓拧头。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 1. 脑后盲区直接看不见</span>
+<span class="kw">if</span> (<span class="fn">angleBetween</span>(me.dir, toOther) &gt; PI - blindAngle / <span class="num">2</span>) <span class="kw">continue</span>;
+<span class="cm">// 2. 排斥区拥有最高一票否决权</span>
+<span class="kw">if</span> (repelNeighbors.length &gt; <span class="num">0</span>) {
+  desiredDir = -<span class="fn">sumUnitVectors</span>(repelNeighbors);
+} <span class="kw">else</span> {
+  desiredDir = <span class="fn">avgAlign</span>(orientZone) + <span class="fn">avgAttract</span>(attractZone);
+}
+me.dir = <span class="fn">rotateTowards</span>(me.dir, desiredDir, maxTurnRate * dt);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：硬核潜行刺杀（严格视觉扇形）、海洋鱼球奇观、骑兵/战机带转弯半径约束的编队模拟。</li>
+        <li><strong>调参暗坑</strong>：想稳定出现漂亮的“空心大漩涡”，<code>对齐区宽度</code> 必须很小（约 <code>10–20px</code>）而 <code>吸引区</code> 较大，并且需要给一点柔和的转弯速度上限；如果转弯不限速，鱼群会直接原地抖成乱麻。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：把敌群逼成“原地打转的空心漩涡”一网打尽</h3>
+      <p style="margin:0;">
+        <strong>《盲区刺客 / 牧鱼捕手》</strong>——敌人严格服从 Couzin 盲区模型，你贴着尾后死角游走完全隐身；更绝的是，只要你绕着外圈轻轻吓唬把敌群的局部对齐打破，整队巡逻兵就会被你诱导卷进一个自顾自转圈的“死亡漩涡”，趁机一颗手雷全收！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-3"><span class="pill green">🎮 含交互沙盒</span><section id="demo-3" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-life">第一卷 · 群体、生命与自组织</span>
+      <span class="tag tag-diff">编号 #03 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>03. 蚁群算法与黏菌模拟（ACO / Physarum）</h2>
+    <p class="chapter-lead">
+      2000 只完全没有地图、没有寻路算法的“瞎子”，只靠<strong>闻气味 + 留气味</strong>，几秒内就在屏幕上长出堪比血管和东京地铁网的发光脉络，被墙切断还能自己绕路自愈！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-3.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">画笔工具</span>
+        <button class="btn active" data-v03-tool="food">🍯 涂抹食物/美味气味</button>
+        <button class="btn" data-v03-tool="wall">🧱 画障碍墙（试试切断路线！）</button>
+        <button class="btn" data-v03-tool="fear">☠️ 喷恐惧气味</button>
+        <button class="btn" data-v03-tool="erase">🧹 擦除障碍</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v03-preset-web" class="btn active-good">🧬 血管脉络（黏菌）</button>
+        <button id="v03-preset-colony" class="btn">🐜 蚁巢采粮环路</button>
+        <button id="v03-clear" class="btn">🔄 重置</button>
+        <button id="v03-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v03-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 在发光脉络中间画一堵 <strong>🧱 障碍墙</strong> 把通道截断，盯着看 3 秒——黏菌会像活体神经一样自己试出新的绕行捷径！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">实时探索粒子数</div>
+            <div id="v03-metric-agents" class="metric-value">1,800</div>
+            <div class="metric-sub">0 次 A* 寻路调用！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">气味场网格浓度</div>
+            <div id="v03-metric-trail" class="metric-value">0%</div>
+            <div class="metric-sub">信息素覆盖活跃度</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 黏菌神经网关键旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>触角探测距离 Sensor Dist</span><b id="v03-val-sdist">11 px</b></span>
+            <input id="v03-sdist" type="range" min="4" max="24" step="1" value="11" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>触角张角 Sensor Angle</span><b id="v03-val-sangle">32°</b></span>
+            <input id="v03-sangle" type="range" min="10" max="75" step="2" value="32" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>气味挥发速度 Decay（越快越健忘）</span><b id="v03-val-decay">0.94</b></span>
+            <input id="v03-decay" type="range" min="0.82" max="0.99" step="0.01" value="0.94" />
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试玩坏它：</strong>把 <strong>挥发速度</strong> 拉到 <code>0.99</code>（几乎不挥发），旧路线永远不消失，切墙后整个网络会死锁在旧遗迹里；拉到 <code>0.82</code>（秒忘），刚走过的路瞬间散光，连不成网！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：A* 寻路 vs 信息素自组织网络，差在哪？</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统寻路（每个单位各算一条最短路）</strong>
+          地图一被炸开或造新墙，全军 2000 只虫子必须瞬间重算寻路，CPU 飙红，而且所有虫子像机器人一样走成死板的一条单像素折线。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 蚁群 / Physarum 黏菌（环境即内存）</strong>
+          地图本身存一张“信息素浓度图”。短路径往返频率高、气味叠加越来越浓形成正反馈，长弯路慢慢挥发淘汰——<strong>不需要任何寻路代码，路网自己长出、自动绕障、自动优化！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3 步核心循环（极适合放 GPU Shader！）</h3>
+      <ol>
+        <li><strong>三触角嗅探（Sense）</strong>：每只粒子往前左、正前、前右三个点采样气味图浓度 <code>FL / F / FR</code>。</li>
+        <li><strong>偏向转向 + 留味（Move &amp; Deposit）</strong>：哪边气味浓就往哪边转一点，走一步，并在脚下网格加一点气味值。</li>
+        <li><strong>全图扩散 + 挥发（Diffuse &amp; Decay）</strong>：每帧给气味图做一次极轻的 3×3 模糊扩散，再整体乘以 <code>0.94</code> 挥发。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每只黏菌只看前方的左/中/右三个像素</span>
+<span class="kw">const</span> fL = <span class="fn">sample</span>(a.x, a.y, a.angle - sensorAngle);
+<span class="kw">const</span> fC = <span class="fn">sample</span>(a.x, a.y, a.angle);
+<span class="kw">const</span> fR = <span class="fn">sample</span>(a.x, a.y, a.angle + sensorAngle);
+<span class="kw">if</span> (fL &gt; fC &amp;&amp; fL &gt; fR) a.angle -= turnSpeed;
+<span class="kw">else if</span> (fR &gt; fC &amp;&amp; fR &gt; fL) a.angle += turnSpeed;
+<span class="fn">moveForward</span>(a);
+trail[a.cell] += depositAmount; <span class="cm">// 每帧末全图做扩散×挥发</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《地下蚁国》虫群采粮、异星活体菌毯视觉特效、肉鸽地图自动长出有机公路/血管脉络、气味诱导塔防。</li>
+        <li><strong>什么时候别用</strong>：需要<strong>精确、立刻、100% 走通复杂迷宫</strong>的主角或 Boss（信息素需要“试错收敛时间”，遇到细长死胡同会绕半天，精准导航还是交给 A* / 流场）。</li>
+        <li><strong>性能优化绝配</strong>：信息素图用 1/2 或 1/4 屏幕分辨率就足够丝滑，甚至能直接搬进 GPU Compute Shader 轻松跑 100 万只黏菌！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《气味魔法师塔防》</h3>
+      <p style="margin:0;">
+        你不造炮塔，手里只有两罐喷雾——<strong>“美味诱饵”</strong>和<strong>“恐惧毒雾”</strong>！趁着潮水般的敌军虫群涌来，你在拐角画一个闭合美味圆环，亲眼把整支敌军骗进“蚂蚁死亡漩涡”原地转圈累死，或者喷一堵恐惧墙把它们逼进岩浆坑！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-4"><span class="pill green">🎮 含交互沙盒</span><section id="demo-4" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-life">第一卷 · 群体、生命与自组织</span>
+      <span class="tag tag-diff">编号 #04 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>04. 康威生命游戏与元胞自动机（Cellular Automata &amp; Lenia）</h2>
+    <p class="chapter-lead">
+      没有引擎、没有重力、没有 AI——黑白格子只数身边 8 个邻居决定下一帧生死，居然能凭空长出<strong>自己飞行的滑翔机、连发子弹的太空炮台，甚至图灵完备的计算机</strong>！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-4.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">投放经典“活体蓝图”</span>
+        <button id="v04-preset-gun" class="btn active-good">🔫 滑翔机发射炮（Gosper Gun）</button>
+        <button id="v04-preset-pulsar" class="btn">✨ 脉冲星振荡器</button>
+        <button id="v04-preset-soup" class="btn">🧫 原始生命汤（随机演化）</button>
+        <button id="v04-clear" class="btn">🧹 清空手画</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v04-step" class="btn">⏭ 单步演化</button>
+        <button id="v04-pause" class="btn btn-action">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v04-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 在画布里直接点击或拖动<strong>播撒活细胞</strong>（右键或擦除模式点灭），哪怕只改炮台旁边 1 颗格子，整座炮台都会瞬间坍缩或异变！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">当前演化代数</div>
+            <div id="v04-metric-gen" class="metric-value">0</div>
+            <div class="metric-sub">全盘同步刷新</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">存活细胞数</div>
+            <div id="v04-metric-alive" class="metric-value">0</div>
+            <div class="metric-sub">青色 = 新生，深绿 = 稳定</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 规则集与演化速度（换条规则变个世界！）</h4>
+          <div class="toolbar-group">
+            <button class="btn active" data-v04-rule="B3/S23">经典生命 B3/S23</button>
+            <button class="btn" data-v04-rule="B36/S23">复制者 HighLife</button>
+            <button class="btn" data-v04-rule="B3/S12345">迷宫生长 Maze</button>
+            <button class="btn" data-v04-rule="B5678/S45678">洞穴平滑 Cave</button>
+          </div>
+          <label class="slider-row" style="margin-top:4px;">
+            <span class="slider-head"><span>演化速度</span><b id="v04-val-speed">15 代/秒</b></span>
+            <input id="v04-speed" type="range" min="1" max="45" step="1" value="15" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v04-opt-trail" checked />
+            <span><strong>开启“幽灵余晖”</strong>（淡化显示刚死去细胞的轨迹，滑翔机航线一目了然）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试切到 <code>洞穴平滑 Cave</code> + 点“原始生命汤”：</strong>你会亲眼看见满屏杂乱噪点在 5 步内自动平滑凝固成一张极其自然的<strong>地牢洞穴地图</strong>——这就是《泰拉瑞亚》洞穴生成器的同款底层魔法！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：2 条小学算术规则，为何能长出太空战舰和地牢洞穴？</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统手写脚本行为</strong>
+          想让机关发射子弹、瘟疫蔓延、洞穴圆润自然，需要写几百行复杂的状态机和几何平滑代码，规则一多互相打架。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 元胞自动机（B/S 邻居数规则）</strong>
+          只需改写 <code>B（几邻出生）/ S（几邻存活）</code> 两个数字：<code>B3/S23</code> 长出滑翔机炮台，<code>B3/S12345</code> 自动长出完整迷宫，<code>B5678/S45678</code> 5 步雕出自然洞穴！升级到连续小数版 <strong>Lenia</strong> 甚至能长出游动的发光水母。
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：双缓冲网格防“串帧”</h3>
+      <ol>
+        <li>准备两张同样大小的二维数组：<code>curr</code>（本代）和 <code>next</code>（下代）——<strong>千万别在同一张数组上原地改！</strong></li>
+        <li>遍历每个格子，数它周围 8 个邻居有几个活着的（<code>n</code>）。</li>
+        <li>按 <code>B/S</code> 规则写入 <code>next[x][y]</code>，全盘算完后交换 <code>curr</code> 与 <code>next</code>。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 经典 B3/S23 只要 4 行代码！</span>
+<span class="kw">for</span> (y = <span class="num">0</span>; y &lt; H; y++) <span class="kw">for</span> (x = <span class="num">0</span>; x &lt; W; x++) {
+  <span class="kw">const</span> n = <span class="fn">countAliveNeighbors8</span>(curr, x, y);
+  <span class="kw">if</span> (curr[y][x]) next[y][x] = (n === <span class="num">2</span> || n === <span class="num">3</span>) ? <span class="num">1</span> : <span class="num">0</span>;
+  <span class="kw">else</span>            next[y][x] = (n === <span class="num">3</span>) ? <span class="num">1</span> : <span class="num">0</span>;
+}
+[curr, next] = [next, curr]; <span class="cm">// 严禁原地修改！</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：程序化洞穴生成（《以撒》《泰拉瑞亚》）、活体瘟疫/火焰/菌毯蔓延、逻辑机关解谜（《Cell Machine》）、像素落沙（结合 #11 与 #213）。</li>
+        <li><strong>头号新手暗坑</strong>：直接在原数组上边读边写——会导致左上角的更新立刻污染右下角，整个对称结构直接歪掉！必须用<strong>双缓冲（Ping-Pong Buffer）</strong>。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《活体符文炮台对攻》</h3>
+      <p style="margin:0;">
+        双方在 30×30 的魔法棋盘上各自只有 10 点法力播撒种子；按下“启动”后，规则自动演化——你摆出一个迷你滑翔机冲向敌方阵地，对方则靠一只 4 格稳态“护盾方块”精准拦截，甚至在半路反手种出吞噬炮台！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-5"><span class="pill green">🎮 含交互沙盒</span><section id="demo-5" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-life">第一卷 · 群体、生命与自组织</span>
+      <span class="tag tag-diff">编号 #05 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>05. 遗传算法与神经进化（Genetic Algorithm &amp; NEAT）</h2>
+    <p class="chapter-lead">
+      不写一行避障代码！先随机放出 60 枚乱飞乱撞的“智障火箭”，每一代淘汰撞墙的、让飞得最靠近终点的杂交变异——<strong>只要 10 秒，亲眼看着它们自己“悟”出绕墙神走位！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-5.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">进化加速</span>
+        <button id="v05-speed-1" class="btn active">▶ 1× 实时观察</button>
+        <button id="v05-speed-5" class="btn">⏩ 5× 加速进化</button>
+        <button id="v05-skip-10" class="btn active-good">🚀 一键跳过 10 代！</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v05-preset-wall" class="btn">🧱 标准单墙</button>
+        <button id="v05-preset-maze" class="btn">🌀 S 形弯道</button>
+        <button id="v05-reset" class="btn">🔄 从第 1 代重来</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v05-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>拖曳画布里的橙色障碍墙</strong>（或者把它们彻底封死一侧）——观察已经学会绕路的火箭群如何遭遇“环境剧变”，并在几代内重新进化出新路线！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">当前进化代数</div>
+            <div id="v05-metric-gen" class="metric-value">第 1 代</div>
+            <div id="v05-metric-hits" class="metric-sub">抵达终点：0 / 60</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">历史最佳适应度</div>
+            <div id="v05-metric-best" class="metric-value">0 分</div>
+            <div id="v05-metric-avg" class="metric-sub">本代均分：0</div>
+          </div>
+        </div>
+
+        <div class="sparkline-wrap">
+          <div class="sparkline-title">
+            <span>历代最优适应度曲线（绿色 = 正在学会！）</span>
+            <span style="color:#53d69c;">越高越聪明</span>
+          </div>
+          <canvas id="v05-chart" width="300" height="58" style="width:100%;height:58px;display:block;"></canvas>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 进化核心旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>变异率 Mutation（探索 vs 稳定）</span><b id="v05-val-mut">4%</b></span>
+            <input id="v05-mut" type="range" min="0" max="25" step="1" value="4" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>精英保留比例 Elitism</span><b id="v05-val-elite">15%</b></span>
+            <input id="v05-elite" type="range" min="0" max="40" step="5" value="15" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v05-opt-champ" checked />
+            <span><strong>高亮“上代冠军”的绿色飞行轨迹</strong></span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试把变异率拖到 <code>0%</code> 或 <code>25%</code>：</strong><code>0%</code> 会迅速近亲繁殖卡死在墙前；<code>25%</code> 则像每代都在疯狂失忆，刚刚学会的走位下一代又全忘光了！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：手写寻路 AI vs 让种群自己进化出解法</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统手写规则 AI</strong>
+          你必须提前替 AI 想好所有情况（“撞左墙往右拐、撞坑跳过”），只要关卡地形一变奇葩，AI 立刻卡死原地抽搐。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 遗传算法 / NEAT 神经进化</strong>
+          你只需要定义<strong>“什么叫干得好（适应度函数）”</strong>，哪怕根本不知道怎么绕过你刚拖歪的墙，种群也会通过“适者生存 + 杂交 + 微变异”在十几代内自己悟出鬼才路线！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：经典的 4 步进化闭环</h3>
+      <ol>
+        <li><strong>编码基因（DNA）</strong>：把每只生物的行动（一组推力向量，或小神经网络权重）存成数组。</li>
+        <li><strong>实战打分（Fitness）</strong>：跑完一轮后按离终点距离、用时、是否撞墙算分（撞墙扣 80% 分，抵达奖 3 倍分）。</li>
+        <li><strong>择优杂交（Selection &amp; Crossover）</strong>：保留前 15% 精英直通下代，其余按分数权重抽父母拼基因。</li>
+        <li><strong>随机变异（Mutation）</strong>：每个基因位以 <code>2%–5%</code> 概率轻微抖动，引入全新可能性。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每代结算：精英保留 + 轮盘赌杂交 + 微变异</span>
+pop.<span class="fn">sort</span>((a, b) =&gt; b.fitness - a.fitness);
+nextPop = pop.<span class="fn">slice</span>(<span class="num">0</span>, eliteCount); <span class="cm">// 冠军永不退化</span>
+<span class="kw">while</span> (nextPop.length &lt; POP_SIZE) {
+  <span class="kw">const</span> child = <span class="fn">crossover</span>(<span class="fn">pickWeighted</span>(pop), <span class="fn">pickWeighted</span>(pop));
+  nextPop.<span class="fn">push</span>(<span class="fn">mutate</span>(child, mutationRate));
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：宠物育种/斗蛐蛐游戏（《物种：人工生命》《The Bibites》）、物理生物步态训练、肉鸽/策略游戏的离线数值压测机器人。</li>
+        <li><strong>头号设计暗坑——适应度作弊（Reward Hacking）</strong>：如果你只给“活得久”加分，AI 会学会找个角落原地装死不动！适应度函数必须给连续的“坡度引导”（比如离目标越近分越高），不能只有 0/1 输赢。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《上帝驯兽师训练场》</h3>
+      <p style="margin:0;">
+        玩家不能直接修改宠物基因，只能当<strong>“魔鬼教练”</strong>去改造训练场——今天放岩浆逼它们进化出耐火跳跃，明天架起窄独木桥逼它们进化出平衡步态，练出绝世奇葩神兽后上传擂台跟全服玩家的进化物种打架！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-6"><span class="pill green">🎮 含交互沙盒</span><section id="demo-6" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-life">第一卷 · 群体、生命与自组织</span>
+      <span class="tag tag-diff">编号 #06 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>06. 捕食者-猎物生态方程（Lotka-Volterra）</h2>
+    <p class="chapter-lead">
+      不写一句“第 30 天触发饥荒剧情”——只靠两行小学加减乘除的生克公式，草原里的兔子与狼就会永不停歇地此消彼长！<strong>试试点一下“猎杀一半狼群”，亲眼看生态怎么雪崩反噬。</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-6.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">上帝干预（试试蝴蝶效应！）</span>
+        <button id="v06-hunt-wolves" class="btn active-bad">🔫 猎杀 60% 狼群</button>
+        <button id="v06-hunt-rabbits" class="btn">🏹 捕猎 50% 兔子</button>
+        <button id="v06-add-wolves" class="btn">🐺 空投 15 只狼</button>
+        <button id="v06-add-rabbits" class="btn">🐇 放生 30 只兔</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v06-reset" class="btn">🔄 恢复生态平衡</button>
+        <button id="v06-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v06-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 上半区是实时奔跑的草原生态，下半区是同步绘制的<strong>兔（绿线）vs 狼（红线）双波浪周期曲线</strong>——注意红峰永远比绿峰慢半拍！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🐇 当前兔子数量</div>
+            <div id="v06-metric-prey" class="metric-value">60</div>
+            <div class="metric-sub">绿线：猎物/资源</div>
+          </div>
+          <div class="metric-box bad">
+            <div class="metric-label">🐺 当前狼群数量</div>
+            <div id="v06-metric-pred" class="metric-value">20</div>
+            <div class="metric-sub">红线：捕食者</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 四大生态参数（α, β, δ, γ）</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>兔子繁殖率 α</span><b id="v06-val-alpha">0.60</b></span>
+            <input id="v06-alpha" type="range" min="0.2" max="1.2" step="0.05" value="0.60" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>狼群捕食效率 β</span><b id="v06-val-beta">0.020</b></span>
+            <input id="v06-beta" type="range" min="0.008" max="0.045" step="0.002" value="0.020" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>狼群自然饥饿率 γ</span><b id="v06-val-gamma">0.45</b></span>
+            <input id="v06-gamma" type="range" min="0.15" max="0.95" step="0.05" value="0.45" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v06-opt-cap" checked />
+            <span><strong>加入“草地环境承载力上限”</strong>（关掉可观察经典无限震荡，打开则贴近真实生态防兔子炸爆屏）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试疯狂点击“🔫 猎杀狼群”：</strong>直觉以为“杀狼能保护兔子”，结果狼一绝种，兔子立刻暴涨把草啃光，反而引发更惨烈的生态崩盘或物种灭绝！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：写死刷怪表 vs 活体生态波形</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统刷怪 / 固定物价表</strong>
+          每天固定刷 10 只狼、20 只兔，玩家把森林杀光第二天又原地满血刷新——世界像一块死气沉沉的塑料背景板。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Lotka-Volterra 耦合方程</strong>
+          兔子多 → 狼吃撑暴涨 → 兔子被吃崩 → 狼饿死回落 → 兔子卷土重来。<strong>两行公式自带永不枯竭的繁荣与饥荒周期，且玩家的每一次狩猎都会真实撼动整条曲线！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：两行微分方程（欧拉步进）</h3>
+      <ol>
+        <li>记猎物数量为 <code>x</code>，捕食者数量为 <code>y</code>。</li>
+        <li>每帧（或游戏内每天）用极小步长 <code>dt</code> 更新两者的变化量 <code>dx, dy</code>。</li>
+        <li>别只套在“狼吃兔”上——把 <code>x, y</code> 换成<strong>“商队 vs 海盗”“矿产库存 vs 投机商”“小怪 vs 赏金猎人”</strong>完全通用！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// x = 兔子(猎物), y = 狼(捕食者)</span>
+<span class="kw">const</span> dx = (alpha * x * (<span class="num">1</span> - x / carryCap) - beta * x * y) * dt;
+<span class="kw">const</span> dy = (delta * x * y - gamma * y) * dt;
+x = Math.<span class="fn">max</span>(<span class="num">0</span>, x + dx);
+y = Math.<span class="fn">max</span>(<span class="num">0</span>, y + dy);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《Eco》《饥荒》《矮人要塞》动植物循环、开放世界“商队 vs 强盗”动态遭遇、市场泡沫与崩盘周期。</li>
+        <li><strong>头号数值暗坑</strong>：纯离散时间步进 + 没设“最低保底迁入”时，只要 <code>y</code> 掉到 <code>0</code>（物种灭绝），方程永远不会再长出狼来！实际游戏里务必加一个极小的<strong>“外来迁入底噪 +0.05/天”</strong>，或允许极罕见的“灭绝成就结局”。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《蝴蝶效应赏金猎人》</h3>
+      <p style="margin:0;">
+        村长悬赏每张狼皮 50 金币。贪心的玩家如果连刷三天把狼群杀绝，下周森林里的兔子和野猪会疯长啃光全村麦田，村子直接爆发大饥荒、商店面包涨价 10 倍，逼着你不得不花重金去邻国买狼回来“生态放生”！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-7"><span class="pill green">🎮 含交互沙盒</span><section id="demo-7" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-life">第一卷 · 群体、生命与自组织</span>
+      <span class="tag tag-diff">编号 #07 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>07. 维切克相变模型（Vicsek Model）</h2>
+    <p class="chapter-lead">
+      比 Boids 更极简的物理奇迹：全员恒速，每帧只做<strong>“跟邻居方向取平均 + 一点恐慌噪声”</strong>。慢慢拖动下面那根<strong>“恐慌噪声”滑杆</strong>，你会亲眼看见整支军队像水结冰一样突然“咔嚓”相变！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-7.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">士气状态一键切换</span>
+        <button id="v07-mode-rout" class="btn active-bad">😱 炸营溃散（高噪声 η=4.2）</button>
+        <button id="v07-mode-crit" class="btn">⚡ 临界边缘（η=1.8 微妙拉扯）</button>
+        <button id="v07-mode-charge" class="btn active-good">🛡️ 铁骑齐冲（低噪声 η=0.3）</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v07-horn" class="btn btn-action">📯 吹响主将号角（瞬间压低噪声！）</button>
+        <button id="v07-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v07-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 箭头颜色代表朝向角度：混乱时满屏彩虹乱撞，一旦噪声跨过临界阈值，<strong>几秒内全屏箭头会神奇地染成同一种颜色整齐划一！</strong></span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v07-box-phi" class="metric-box good">
+            <div class="metric-label">宏观序参量 Φ（一致度）</div>
+            <div id="v07-metric-phi" class="metric-value">0.00</div>
+            <div id="v07-metric-state" class="metric-sub">0 = 散沙，1 = 铁板一块</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">当前恐慌噪声 η</div>
+            <div id="v07-metric-eta" class="metric-value">0.30</div>
+            <div class="metric-sub">跨过 ~1.8 剧烈相变</div>
+          </div>
+        </div>
+
+        <div class="sparkline-wrap">
+          <div class="sparkline-title">
+            <span>序参量 Φ 实时变化（从 0 飙到 1 的相变阶跃）</span>
+            <span style="color:#53d69c;">Φ ∈ [0, 1]</span>
+          </div>
+          <canvas id="v07-chart" width="300" height="54" style="width:100%;height:54px;display:block;"></canvas>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 核心相变旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>恐慌噪声幅度 η（最爽的滑杆！）</span><b id="v07-val-eta">0.30 rad</b></span>
+            <input id="v07-eta" type="range" min="0" max="5.5" step="0.05" value="0.30" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>战友互看半径 R</span><b id="v07-val-rad">48 px</b></span>
+            <input id="v07-rad" type="range" min="16" max="100" step="2" value="48" />
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试在画布里点一下“投掷恐慌炮弹”：</strong>鼠标点击任意位置会在局部注入高噪声——你能直观看到局部混乱怎么像瘟疫一样蔓延，或者被周围整齐的大军迅速“感化同化”！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：为什么不需要写 `if (士气 &lt; 30) 溃败()`？</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统开关式士气系统</strong>
+          血条掉到 30% 时全军同一毫秒齐刷刷转身逃跑，像按了统一遥控器一样机械生硬，毫无战场情绪传染的层次感。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 维切克物理相变（连续参数 → 宏观突变）</strong>
+          只需给每个小兵一个<strong>噪声旋钮 <code>η</code></strong>。平时哪怕挨几箭，周围战友还会把动摇的人拉回阵列；一旦主将阵亡让全军噪声跨过临界点，整支大军就会像雪崩一样自发土崩瓦解！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：全书最简洁的 5 行物理公式</h3>
+      <ol>
+        <li>所有粒子恒定速率 <code>v</code> 移动，每个粒子只存坐标和朝向角 <code>θ</code>。</li>
+        <li>找出半径 <code>R</code> 内邻居（含自己），用 <code>atan2(sumSin, sumCos)</code> 求平均角（<strong>千万别直接算角度平均值，0° 和 359° 平均会错成 180°！</strong>）。</li>
+        <li>加上随机噪声 <code>[-η/2, +η/2]</code>，更新朝向并前进一步。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 注意：角度平均必须用 sin/cos 向量合成！</span>
+<span class="kw">let</span> sx = <span class="num">0</span>, sy = <span class="num">0</span>;
+<span class="kw">for</span> (nb <span class="kw">of</span> <span class="fn">neighbors</span>(p, R)) { sx += Math.<span class="fn">cos</span>(nb.a); sy += Math.<span class="fn">sin</span>(nb.a); }
+<span class="kw">const</span> avgAngle = Math.<span class="fn">atan2</span>(sy, sx);
+p.nextAngle = avgAngle + (Math.<span class="fn">random</span>() - <span class="num">0.5</span>) * eta;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：古代战场士气/溃散系统、僵尸群/民众恐慌骚乱传染、极简抽象艺术游戏、低性能消耗的廉价群体特效（计算量比 Boids 还低一半！）。</li>
+        <li><strong>头号数学暗坑</strong>：新手直接拿 <code>(a1 + a2) / 2</code> 求角度平均——结果朝东偏北 <code>1°</code> 和朝东偏南 <code>359°</code> 的两个兵，平均出来居然掉头往正西 <code>180°</code> 跑！永远用 <code>atan2(Σsin, Σcos)</code>。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《旗手与斩将》微型战场</h3>
+      <p style="margin:0;">
+        你的军队有 200 名套用维切克模型的小兵，根本不听键盘直接指挥——你操控的只有<strong>挥舞大旗的主将</strong>！靠近哪片散兵，你周围的恐慌噪声就会骤降把他们吸进冲锋洪流；同理，你单骑突阵斩杀敌方旗手，敌军噪声瞬间暴涨，亲眼欣赏千军万马自动炸营互踩的爽感！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-8"><span class="pill green">🎮 含交互沙盒</span><section id="demo-8" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-life">第一卷 · 群体、生命与自组织</span>
+      <span class="tag tag-diff">编号 #08 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>08. 糖域人工社会模型（Sugarscape）</h2>
+    <p class="chapter-lead">
+      一张藏着两座“黄金糖山”的格子岛，撒下 140 个天生视力和饭量略有不同的小人——没有写一行经济学代码，<strong>30 秒内就会自发涌现大迁徙、超级大都市与触目惊心的贫富悬殊！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-8.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">社会实验开关</span>
+        <button id="v08-event-famine" class="btn active-bad">🌪️ 触发“北方糖山枯竭”大迁徙</button>
+        <button id="v08-event-tax" class="btn">⚖️ 劫富济贫（均分一半糖）</button>
+        <button id="v08-reset" class="btn">🔄 重开百年文明</button>
+        <button id="v08-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v08-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 黄色越亮糖越肥沃；小人越红越富有、越灰越饥饿。点击画布任意处可手动“撒下新糖矿”，观察流民如何闻风迁徙！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">存活人口 / 时代轮次</div>
+            <div id="v08-metric-pop" class="metric-value">140</div>
+            <div id="v08-metric-tick" class="metric-sub">第 0 季</div>
+          </div>
+          <div id="v08-box-gini" class="metric-box bad">
+            <div class="metric-label">贫富差距（基尼系数）</div>
+            <div id="v08-metric-gini" class="metric-value">0.00</div>
+            <div id="v08-metric-top" class="metric-sub">前 10% 掌握 0% 财富</div>
+          </div>
+        </div>
+
+        <div class="sparkline-wrap">
+          <div class="sparkline-title">
+            <span>全岛财富分布直方图（越右越富 · 自动呈长尾分化！）</span>
+            <span style="color:#ffd580;">穷 → 富</span>
+          </div>
+          <canvas id="v08-hist" width="300" height="58" style="width:100%;height:58px;display:block;"></canvas>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 文明法则旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>土地糖分再生速度</span><b id="v08-val-grow">1 格/季</b></span>
+            <input id="v08-grow" type="range" min="0" max="3" step="1" value="1" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v08-opt-reborn" checked />
+            <span><strong>允许饿死后在随机边缘“新移民补员”</strong>（模拟代际更替与边缘流民涌入）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试点一下“⚖️ 劫富济贫”然后盯着基尼系数看 10 秒：</strong>哪怕把所有人的财富强制均分，只要每个人的<strong>视野和代谢基因</strong>依然存在微小差异，社会很快又会重新拉开贫富鸿沟！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：手写国家兴衰剧本 vs 规则自己长出社会史</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统经营游戏（固定资源点 + 静态市民）</strong>
+          城市繁荣度只是一条人工配好的数值条，富人区和贫民窟都是策划手工摆出来的布景，毫无“活社会”的震撼力。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Sugarscape（微观个体异质性 + 有限资源再生）</strong>
+          只需给每个小人随机分配 <code>视野 1–6 格</code> 和 <code>每步消耗 1–4 糖</code>，再让它们只按“朝视野内最肥的空地走并吃光”行动——<strong>大城市聚集、马太效应、气候难民大迁徙全都是自然长出来的！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：极简的 4 步回合循环</h3>
+      <ol>
+        <li>地图每格存当前糖量 <code>sugar</code> 与肥力上限 <code>maxSugar</code>（放 2 座高斯山峰）。</li>
+        <li>每个小人随机出生带 3 个属性：<code>vision</code>（视野）、<code>metabolism</code>（每步耗糖）、<code>wealth</code>（存糖）。</li>
+        <li>每回合打乱小人顺序（防先手特权）：看上下左右 <code>vision</code> 格内最肥的空地，搬过去吃光，扣掉 <code>metabolism</code>；糖 <code>≤ 0</code> 饿死。</li>
+        <li>全图每格糖分按 <code>growRate</code> 回复直到 <code>maxSugar</code>。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每个小人一生只做这 4 行决定！</span>
+<span class="kw">const</span> bestCell = <span class="fn">findRichestEmptyInVision</span>(agent, agent.vision);
+<span class="fn">moveTo</span>(agent, bestCell);
+agent.wealth += bestCell.sugar - agent.metabolism;
+bestCell.sugar = <span class="num">0</span>;
+<span class="kw">if</span> (agent.wealth &lt;= <span class="num">0</span>) <span class="fn">die</span>(agent);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《矮人要塞》《环世界》级模拟经营底座、微观文明观察沙盒、策略游戏的动态人口迁徙与贸易中心生成。</li>
+        <li><strong>头号隐蔽暗坑</strong>：每回合千万不要按固定数组下标 `0, 1, 2...` 顺序让小人行动！否则编号靠前的小人永远抢到最肥的糖、必然成为首富。<strong>每回合必须 Fisher-Yates 随机洗牌行动顺序！</strong></li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《像素小岛百年史》极简上帝沙盒</h3>
+      <p style="margin:0;">
+        把糖山换成灵脉/矿山，再加一条规则——“拥有超过 80 块糖的富人可以修路建集市收过路费”，玩家作为岛神只有 3 种神迹（降雨肥田、降旱灾逼迁徙、立新法收税），光靠观察百年间帝国崛起与流民起义就足够做成百万销量的桌面挂机神作！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-9"><span class="pill green">🎮 含交互沙盒</span><section id="demo-9" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-life">第一卷 · 群体、生命与自组织</span>
+      <span class="tag tag-diff">编号 #09 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>09. 朗顿蚂蚁（Langton's Ant）</h2>
+    <p class="chapter-lead">
+      全书最让人起鸡皮疙瘩的“混沌中突然开窍”：规则只有 2 句话（白格右转、黑格左转），前 10,000 步像疯子一样乱涂鸦，<strong>走到第 10,400 步时居然毫无征兆地修出一条笔直通向宇宙尽头的高速公路！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-9.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">时间机器</span>
+        <button id="v09-speed-slow" class="btn">🐢 慢放看懂 2 条规则</button>
+        <button id="v09-speed-fast" class="btn active">⚡ 极速演化（80步/帧）</button>
+        <button id="v09-jump-highway" class="btn active-good">🚀 一键直奔第 10,400 步看高速路！</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="toolbar-label">多色规则变体</span>
+        <button class="btn active" data-v09-rule="RL">经典 RL（高速路）</button>
+        <button class="btn" data-v09-rule="RLR">三色 RLR（混沌星云）</button>
+        <button class="btn" data-v09-rule="LLRR">四色 LLRR（对称神殿）</button>
+        <button id="v09-reset" class="btn">🔄 重置</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v09-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 点击画布可在任意位置<strong>空降一只新蚂蚁</strong>！看看两只蚂蚁相撞后如何把彼此修好的高速路拆成绚丽花纹！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">累计爬行步数</div>
+            <div id="v09-metric-steps" class="metric-value">0</div>
+            <div id="v09-metric-phase" class="metric-sub">阶段：初期对称 / 混沌</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">蚂蚁数 / 当前规则</div>
+            <div id="v09-metric-info" class="metric-value">1 只 · RL</div>
+            <div class="metric-sub">白→右转 · 黑→左转</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🧭 规则口诀（真的只有 2 句话！）</h4>
+          <div style="font-size:13px;color:var(--ink-muted);line-height:1.6;">
+            1. 脚下是<strong>浅色格（R）</strong>：顺时针右转 90°，把格子翻成下一种颜色，前进一步。<br>
+            2. 脚下是<strong>深色格（L）</strong>：逆时针左转 90°，把格子翻成下一种颜色，前进一步。
+          </div>
+          <button id="v09-pause" class="btn" style="margin-top:4px;">⏸ 暂停 / ▶ 继续</button>
+        </div>
+
+        <div class="bug-box">
+          <strong>强烈推荐体验：</strong>先点 <strong>🐢 慢放</strong> 看 3 秒确认规则有多蠢萌，再猛点 <strong>🚀 一键直奔第 10,400 步</strong>——你会亲眼见证一团彻底无序的涂鸦右下角突然“啪”地伸出一条极具周期美感的斜向高速大道！再试试切到 <strong>四色 LLRR</strong>，它会自动画出极其对称的外星神殿！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：2 行代码如何产生“不可预测的涌现”？</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 普通随机漫步（Random Walk）</strong>
+          每步随机上下左右走，走一百万步也只是一团毫无结构的散沙，永远不会突然涌现秩序。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 朗顿蚂蚁（确定性 + 改写环境记忆）</strong>
+          全程<strong>零随机数</strong>！因为蚂蚁会翻转脚下格子给自己留“路标”，前 10,000 步像混沌怪兽一样狂舞，第 10,400 步时居然锁定了一个 104 步循环的“修路机器”一路冲向无穷远！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：全书最短的 6 行可玩算法</h3>
+      <ol>
+        <li>准备一张二维整数网格 <code>grid[y][x]</code>，值表示当前颜色索引 <code>0 .. rule.length-1</code>。</li>
+        <li>读出规则字符串（如 <code>"RL"</code> 或 <code>"LLRR"</code>）中对应当前颜色的转向指令。</li>
+        <li>转向 → 颜色加一取模 → 沿新朝向前进一格，循环往复。</li>
+      </ol>
+      <pre class="code-block"><span class="kw">const</span> color = grid[ant.y][ant.x];
+ant.dir = (ant.dir + (rule[color] === <span class="num">'R'</span> ? <span class="num">1</span> : <span class="num">3</span>)) % <span class="num">4</span>;
+grid[ant.y][ant.x] = (color + <span class="num">1</span>) % rule.length;
+ant.x = (ant.x + DX[ant.dir] + W) % W;
+ant.y = (ant.y + DY[ant.dir] + H) % H;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：抽象像素遗迹/地牢走廊程序化雕刻（<code>LLRR</code> 雕出对称神殿极惊艳！）、解谜小游戏的“规则机械虫”、时间快进观察类放置玩法。</li>
+        <li><strong>设计提醒</strong>：纯 1 倍速跑 10,000 步太慢，作为玩法或生成器使用时，一定要设计<strong>快进时间滑块</strong>，或用小尺度的 <code>LLRR / RLR</code> 规则让玩家在 200 步内就看到奇观！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《失控修路工》逻辑解谜</h3>
+      <p style="margin:0;">
+        你是一名远古机器人驯养师，手里有“RL 型”“LLRR 型”等不同规则的机械虫，但地图里只有 3 块可提前翻色的石板。你需要精算初始摆位和 1 格颜色微调，让这只看似疯癫的机械虫在第 500 步时精准修出一条直抵悬崖对岸的能量通道！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-10"><span class="pill green">🎮 含交互沙盒</span><section id="demo-10" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-life">第一卷 · 群体、生命与自组织</span>
+      <span class="tag tag-diff">编号 #10 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>10. 库拉莫托同步模型（Kuramoto Model）</h2>
+    <p class="chapter-lead">
+      夏夜草地上 120 只天生节拍各不相同的萤火虫，起初满屏乱闪毫无章法——只要把<strong>“互相倾听的耦合强度 K”</strong>拉高一点点，几秒后它们就会奇迹般地<strong>同频呼吸、全屏齐亮</strong>！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-10.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">同步相态一键试听</span>
+        <button id="v10-mode-chaos" class="btn active-bad">✨ 各自乱闪（耦合 K=0）</button>
+        <button id="v10-mode-sync" class="btn active-good">🌊 全场同频呼吸（K=2.8）</button>
+        <button id="v10-mode-wave" class="btn">💫 局部传染光波（只听近邻）</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v10-scramble" class="btn">🔀 打乱所有节拍</button>
+        <button id="v10-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v10-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>按住或连点画布敲击节拍！</strong>你化身“催眠乐师”，点击处会发出金色声波，把周围萤火虫的闪烁节奏硬生生拉向你的节拍！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v10-box-r" class="metric-box good">
+            <div class="metric-label">全局同步度 r</div>
+            <div id="v10-metric-r" class="metric-value">0.00</div>
+            <div id="v10-metric-state" class="metric-sub">0 = 乱闪，1 = 齐声呼吸</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">耦合模式</div>
+            <div id="v10-metric-mode" class="metric-value" style="font-size:16px;">全局倾听</div>
+            <div class="metric-sub">右下角圆环 = 相位表盘</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 锁相核心旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>耦合强度 K（越强越快齐闪！）</span><b id="v10-val-k">2.8</b></span>
+            <input id="v10-k" type="range" min="0" max="5.0" step="0.1" value="2.8" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>个体固有频率差异（个性强弱）</span><b id="v10-val-spread">0.70</b></span>
+            <input id="v10-spread" type="range" min="0.05" max="2.5" step="0.05" value="0.70" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v10-opt-local" />
+            <span><strong>改为“只听身边近邻”模式</strong>（立刻涌现超美的荧光波浪涟漪，像体育场人浪！）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>看右下角的相位表盘：</strong>每颗小点就是一只萤火虫在 <code>0..2π</code> 周期里的位置。<code>K=0</code> 时小点铺满整圈；一旦 <code>K</code> 跨过临界值，所有小点会迅速抱团拧成一根同步旋转的指针！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：硬写同步定时器 vs 有生命感的“渐进锁相”</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统共用一个 <code>Math.sin(time)</code></strong>
+          所有发光植物、守卫心跳、节拍机关从第一帧起就死板地一齐亮灭，毫无“彼此呼应、逐渐达成共鸣”的魔法治愈感。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 库拉莫托方程（每只个体自带节拍 + 正弦耦合）</strong>
+          开始各自闪烁像杂乱星海，几秒内彼此微调快慢自动“锁相”对齐；如果只跟周围邻居耦合，更会涌现出如梦似幻的<strong>荧光涟漪波浪</strong>！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：优雅到令人流泪的 3 行代码</h3>
+      <ol>
+        <li>每个振子存两个浮点：当前相位 <code>theta ∈ [0, 2π)</code> 和天生固有频率 <code>omega</code>。</li>
+        <li>用 <code>sin(他人的相位 - 我的相位)</code> 拉近距离（如果对方比我快半拍我就稍加速，比我慢就稍减速）。</li>
+        <li>全局耦合甚至不用 <code>O(N²)</code> 两两算——先算全场的平均相位 <code>psi</code> 和同步度 <code>r</code>，每只萤火虫 <code>O(1)</code> 直接向 <code>psi</code> 靠拢！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// O(N) 极速全局耦合写法（先求全场复平均 r, psi）</span>
+<span class="kw">const</span> psi = Math.<span class="fn">atan2</span>(sumSin / N, sumCos / N);
+<span class="kw">const</span> r   = Math.<span class="fn">hypot</span>(sumCos / N, sumSin / N);
+<span class="kw">for</span> (f <span class="kw">of</span> fireflies) {
+  f.theta += (f.omega + K * r * Math.<span class="fn">sin</span>(psi - f.theta)) * dt;
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：治愈系音乐/音画互动（《Electroplankton》《风之旅人》式环境呼应）、节律同步解谜机关、演唱会/人群掌声渐进对齐音效。</li>
+        <li><strong>性能小贴士</strong>：全局耦合千万别傻写双重循环 <code>O(N²)</code>！利用复数序参量公式 <code>K · r · sin(ψ - θ)</code>，复杂度瞬间从 <code>O(N²)</code> 降到 <code>O(N)</code>，同屏 5000 只萤火虫也毫不费力！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《催眠乐师与节律神殿》</h3>
+      <p style="margin:0;">
+        古老神殿里的 6 座浮空石碑、巡逻傀儡的心跳和激光屏障各有不同节拍。你扮演敲鼓的乐师，每敲一下都能微调附近机关的相位——把 3 座石碑成功“锁相”在同一拍同亮即可打开密门，甚至故意把守卫心跳拉进慢拍让它当场打瞌睡！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-02.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

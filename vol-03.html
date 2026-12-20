@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第三卷：程序化创世与世界生成（21–30）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-02.html">← 上一卷</a><a href="vol-04.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第三卷：程序化创世与世界生成（21–30）</h1><span class="pill green">🎮 含交互沙盒</span><span class="pill red">🔗 Red Blob 延伸</span><p>核心关键词：<strong>以一当万</strong>——写好一套创世规则，一串数字就能长出玩一辈子不重样的世界。</p>
+<div class="anchors"><a href="#algo-21" title="柏林 / 单纯形噪声 + 分形叠加（Perlin / Simplex + fBm）">🎮#21</a><a href="#algo-22" title="波函数坍缩（Wave Function Collapse, WFC）">🎮#22</a><a href="#algo-23" title="泊松盘采样（Poisson-Disc Sampling / Bridson 算法）">🎮#23</a><a href="#algo-24" title="Voronoi 图 + Delaunay 三角剖分 + 最小生成树">🎮#24</a><a href="#algo-25" title="迷宫生成算法家族（DFS / Prim / Kruskal / BSP / Wilson）">🎮#25</a><a href="#algo-26" title="L-System（林登迈尔分形语法）">🎮#26</a><a href="#algo-27" title="图灵斑图（Gray-Scott 反应-扩散算法）">🎮#27</a><a href="#algo-28" title="水力与热力侵蚀模拟（Hydraulic &amp; Thermal Erosion）">🎮#28</a><a href="#algo-29" title="行进方块 / 行进立方体（Marching Squares / Cubes）">🎮#29</a><a href="#algo-30" title="蓝噪声与低差异序列（Blue Noise / Halton / Sobol）">🎮#30</a></div><article id="algo-21"><span class="pill green">🎮 含交互沙盒</span><section id="demo-21" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三卷 · 程序化创世与世界生成</span>
+      <span class="tag tag-diff">编号 #21 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>21. 柏林 / 单纯形噪声 + 分形叠加（Perlin / Simplex + fBm）</h2>
+    <p class="chapter-lead">
+      一串数字种子如何凭空变出无限星球？把<strong>“大波浪（大陆）+ 中波浪（山丘）+ 小波浪（碎石）”</strong>按倍频叠加起来——拖一拖下面的<strong>分形层数 Octaves</strong>，亲眼看圆润塑料块长出真实海岸线！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-21.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">渲染视图</span>
+        <button id="v21-view-biome" class="btn active-good">🌍 彩色生态群落</button>
+        <button id="v21-view-gray" class="btn">⛰️ 纯高度灰度图</button>
+        <button id="v21-view-wave" class="btn">🌊 3D 呼吸活体地形</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v21-seed-next" class="btn btn-action">🎲 换一个创世种子</button>
+        <button id="v21-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v21-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>在地图上按住鼠标拖动漫游</strong>这个无限无缝世界！试试把 Octaves 从 <code>1</code> 拖到 <code>6</code>，感受细节瞬间涌现！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">当前创世种子</div>
+            <div id="v21-metric-seed" class="metric-value">#4201</div>
+            <div class="metric-sub">同种子 100% 复现世界</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">陆地 / 海洋占比</div>
+            <div id="v21-metric-land" class="metric-value">54% / 46%</div>
+            <div class="metric-sub">由海平面阈值实时决定</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ fBm 分形创世旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>分形叠加层数 Octaves（1=平滑 · 6=鬼斧神工）</span><b id="v21-val-oct">4 层</b></span>
+            <input id="v21-oct" type="range" min="1" max="6" step="1" value="4" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>大陆缩放 Scale（越大岛屿越碎）</span><b id="v21-val-scale">3.2</b></span>
+            <input id="v21-scale" type="range" min="1.0" max="8.0" step="0.2" value="3.2" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>海平面高度（一键变水世界/大陆）</span><b id="v21-val-sea">0.46</b></span>
+            <input id="v21-sea" type="range" min="0.20" max="0.75" step="0.02" value="0.46" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>细节粗糙度 Persistence</span><b id="v21-val-pers">0.50</b></span>
+            <input id="v21-pers" type="range" min="0.20" max="0.80" step="0.05" value="0.50" />
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试切到 🌊 3D 呼吸活体地形：</strong>把时间 <code>t</code> 当作第 3 维坐标塞进噪声里，陆地会像缓慢呼吸的海浪一样升起又沉没——天然就是动态战术掩体战场的绝佳原型！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：普通随机 `Math.random()` vs 分形噪声 fBm</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 纯随机白噪声</strong>
+          相邻两个格子毫无关联，画出来就是老电视机的黑白雪花屏，根本长不出连绵山脉和海岸线。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 梯度噪声 + fBm 多倍频叠加</strong>
+          先用平滑的梯度噪声画宏观大陆，再把频率翻倍、振幅减半的噪声层层叠上去——<strong>只要 10 行循环，就能用极小体积无限生成无缝衔接的山川、云海与生态带！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：经典的 fBm 5 行叠加循环</h3>
+      <ol>
+        <li>准备一个 2D/3D 连续噪声函数 <code>noise(x, y)</code>（返回 <code>[-1, 1]</code>）。</li>
+        <li>用循环叠加 <code>octaves</code> 层：每层频率 <code>freq *= 2</code>，振幅 <code>amp *= persistence</code>。</li>
+        <li>再用<strong>第二张独立噪声图代表湿度</strong>，按 <code>(海拔, 湿度)</code> 查生态表切出沙漠、雨林、苔原与雪山！</li>
+      </ol>
+      <pre class="code-block"><span class="kw">let</span> total = <span class="num">0</span>, amp = <span class="num">1</span>, freq = <span class="num">1</span>, norm = <span class="num">0</span>;
+<span class="kw">for</span> (i = <span class="num">0</span>; i &lt; octaves; i++) {
+  total += <span class="fn">noise2D</span>(x * freq, y * freq) * amp;
+  norm  += amp;
+  amp   *= persistence; <span class="cm">// 通常取 0.5</span>
+  freq  *= <span class="num">2.0</span>;         <span class="cm">// 每层细节更碎一倍</span>
+}
+<span class="kw">return</span> total / norm;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《我的世界》《泰拉瑞亚》《无人深空》无限地形、程序化云朵/火焰纹理、相机微晃、风场扰动。</li>
+        <li><strong>新手暗坑</strong>：千万别把所有生态层（海拔、温度、湿度、矿脉）用<strong>同一个坐标偏移</strong>去采噪声，否则所有矿脉都会诡异地长在雪山顶上！给每张图加上不同的大偏移量（如 <code>+1000, +5321</code>）。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《潮汐呼吸战场》</h3>
+      <p style="margin:0;">
+        把时间塞进 3D 噪声驱动全场海拔！每 20 秒原本的高地掩体会缓缓沉成浅滩，原本的深谷会隆起成新的制高点，迫使狙击手和伏地魔每隔几秒就得重新抢占高地！
+      </p>
+    </div>
+  </div>
+</section>
+<a class="pill red" href="https://www.redblobgames.com/maps/terrain-from-noise/" target="_blank" rel="noopener">🔗 Red Blob Games 交互延伸</a></article><article id="algo-22"><span class="pill green">🎮 含交互沙盒</span><section id="demo-22" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三卷 · 程序化创世与世界生成</span>
+      <span class="tag tag-diff">编号 #22 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>22. 波函数坍缩（Wave Function Collapse, WFC）</h2>
+    <p class="chapter-lead">
+      像玩超级数独一样拼地图！起初每个迷雾格都有全部可能，每次专挑<strong>“可能性最少（熵最小）”</strong>的格子拍板定型并连锁扩散——<strong>直接点击下面任意迷雾格，亲手引爆一场地图坍缩！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-22.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">坍缩控制</span>
+        <button id="v22-run" class="btn active-good">▶ 自动逐步坍缩</button>
+        <button id="v22-step" class="btn">⏭ 单步拍板 1 格</button>
+        <button id="v22-instant" class="btn btn-action">⚡ 瞬间全部生成</button>
+        <button id="v22-reset" class="btn">🔄 重置为全迷雾</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="toolbar-label">点击迷雾手动钦定</span>
+        <button class="btn active" data-v22-pick="auto">🎲 顺其自然</button>
+        <button class="btn" data-v22-pick="sea">🌊 强制变海</button>
+        <button class="btn" data-v22-pick="road">🛣️ 强制修路</button>
+        <button class="btn" data-v22-pick="forest">🌲 强制种林</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v22-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>灰格里的数字就是“熵（剩余可选图块数）”！</strong>先点“🔄 重置全迷雾”，再选“🛣️ 强制修路”随便点几格，看周围数字如何瞬间连锁缩减并自动补齐海岸与弯道！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">已坍缩进度</div>
+            <div id="v22-metric-done" class="metric-value">0 / 160</div>
+            <div class="metric-sub">16 × 10 邻接约束图</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">约束传播次数 / 回溯</div>
+            <div id="v22-metric-prop" class="metric-value">0 / 0</div>
+            <div class="metric-sub">遇到死胡同自动重置</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 演化节奏与透视</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>坍缩演示速度</span><b id="v22-val-speed">12 格/秒</b></span>
+            <input id="v22-speed" type="range" min="1" max="40" step="1" value="12" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v22-opt-entropy" checked />
+            <span><strong>在未定型迷雾格里显示当前熵值（剩余可能数）</strong></span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>WFC 的灵魂规则：</strong>每张图块的上下左右 4 条边都贴了接口暗号（如 <code>草/水/路</code>），只有接口暗号完全一致才能挨在一起——所以拼出来的道路永远严丝合缝连通、海和草之间永远自然夹着沙滩，绝不穿帮！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：纯随机贴瓦片 vs WFC 约束传播</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 随机抽瓦片拼地图</strong>
+          公路突然撞进大海、半截房子凭空悬在树顶、水池边缘全是断层锯齿，完全没法直接玩。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 WFC（最小熵优先 + 邻接约束传播）</strong>
+          只需给十几个图块标好四条边的接口类型，算法就能自动拼出<strong>道路连贯、海岸完整、街区合理</strong>的高品质箱庭地图——而且天生支持玩家中途手动改一格引发连锁重塑！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3 步核心循环（观察 → 坍缩 → 传播）</h3>
+      <ol>
+        <li><strong>初始化</strong>：每个格子持有一个候选集合（包含全部图块，可用位掩码表示极快！）。</li>
+        <li><strong>挑最小熵坍缩（Observe）</strong>：找尚未定型且候选数 <code>&gt; 1</code> 中最小的那一格，按权重随机敲定 1 块。</li>
+        <li><strong>队列连锁传播（Propagate）</strong>：把变动格压入队列，不断通知上下左右 4 邻居删掉接口不兼容的候选块，直到再无缩减；若某格候选归 <code>0</code>（矛盾），回溯或重来。</li>
+      </ol>
+      <pre class="code-block"><span class="kw">while</span> (<span class="kw">const</span> cell = <span class="fn">pickLowestEntropyCell</span>()) {
+  cell.options = [<span class="fn">weightedRandom</span>(cell.options)];
+  <span class="kw">const</span> ok = <span class="fn">propagateConstraintsBFS</span>(cell);
+  <span class="kw">if</span> (!ok) { <span class="fn">rollbackOrRestart</span>(); <span class="kw">break</span>; }
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《Townscaper》建筑拼装、《Bad North》海岛关卡、肉鸽房间拼图、电路板/管道解谜生成。</li>
+        <li><strong>头号坑——矛盾死锁率高</strong>：图块约束写得太死时，大地图走到 90% 容易出现 0 候选矛盾！解决招法：放宽 1–2 种“万能过渡块（如草地/沙滩）”，且遇到矛盾时优先<strong>局部擦除 5×5 重坍缩</strong>而不是全图重来。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《量子卡牌造世界》</h3>
+      <p style="margin:0;">
+        把 WFC 从幕后生成器直接拉到前台当核心玩法！开局整张大陆全是写着熵数字的迷雾格，玩家每回合打出一张地形卡强行锁定某格（例如把敌人脚下强行锁成“深海”），亲眼看着规则连锁坍缩把整片平原瞬间塌陷成海岸与火山！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-23"><span class="pill green">🎮 含交互沙盒</span><section id="demo-23" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三卷 · 程序化创世与世界生成</span>
+      <span class="tag tag-diff">编号 #23 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>23. 泊松盘采样（Poisson-Disc / Bridson 算法）</h2>
+    <p class="chapter-lead">
+      怎么让程序随机种出的树林、星空、宝箱看起来像<strong>“资深美术一颗颗手摆出来的”</strong>？对比下面左右两种撒点——<strong>保证任意两点间距 ≥ r</strong>，瞬间告别丑陋扎堆！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-23.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">对比模式</span>
+        <button id="v23-mode-split" class="btn active-good">⚖️ 左右同屏对比（随机 vs 泊松）</button>
+        <button id="v23-mode-anim" class="btn">🎬 慢放 Bridson 生长过程</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v23-regen" class="btn btn-action">🌱 重新撒点</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v23-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 对比模式里：左边 <code>Math.random()</code> 总会撞车重叠又留秃斑；右边泊松盘间距匀称、高级感立现！切到 <strong>🎬 慢放生长</strong> 还能看青色活跃点如何往外试探扩张！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">泊松盘生成点数</div>
+            <div id="v23-metric-count" class="metric-value">0</div>
+            <div class="metric-sub">O(N) 极速铺满</div>
+          </div>
+          <div class="metric-box bad">
+            <div class="metric-label">纯随机重叠碰撞数</div>
+            <div id="v23-metric-overlap" class="metric-value">0 对</div>
+            <div class="metric-sub">泊松盘重叠永远 = 0！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 间距与美观旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>最小安全间距 r</span><b id="v23-val-rad">24 px</b></span>
+            <input id="v23-rad" type="range" min="12" max="52" step="2" value="24" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v23-opt-trees" checked />
+            <span><strong>套用“像素松林”可视化外观</strong>（直观感受摆树林的高级差距！）</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v23-opt-rings" />
+            <span><strong>透视安全半径圈 r/2</strong>（验证泊松盘任意两圆绝不相交）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>为什么 Bridson 算法是 O(N) 而不是 O(N²)？</strong>秘诀在于铺一张格子边长 = <code>r / √2</code> 的后台网格——每个小格最多只能塞下 <strong>1 个点</strong>！查冲突只需查身边 5×5 格子，常数时间秒杀！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：纯随机撒树 vs 泊松盘撒树</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 纯随机 <code>Math.random()</code></strong>
+          三棵树插进同一像素叠成一坨，旁边又秃了一大块荒地——玩家一眼就看出廉价的“程序随手糊弄感”。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Bridson 泊松盘采样</strong>
+          像一颗种子向外发芽一样，每次只在已有点的 <code>[r, 2r]</code> 圆环里试探新点，既保证绝不穿模扎堆，又保持天然有机不规则的美感！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：Bridson 算法 3 步闭环</h3>
+      <ol>
+        <li>建立单元格边长为 <code>r / √2</code> 的后台查表网格（每格至多存 1 个点）。</li>
+        <li>放进第 1 个随机点并加入 <code>activeList</code> 活跃列表。</li>
+        <li>循环从 <code>activeList</code> 随机挑一点，在它周围 <code>[r, 2r]</code> 环形内随机试探最多 <code>k=30</code> 次；找到不跟邻格冲突的新点就收入列表，30 次全失败就把该点移出活跃列表。</li>
+      </ol>
+      <pre class="code-block"><span class="kw">while</span> (active.length &gt; <span class="num">0</span>) {
+  <span class="kw">const</span> p = <span class="fn">pickRandom</span>(active);
+  <span class="kw">let</span> found = <span class="kw">false</span>;
+  <span class="kw">for</span> (k = <span class="num">0</span>; k &lt; <span class="num">30</span>; k++) {
+    <span class="kw">const</span> cand = <span class="fn">randomInAnnulus</span>(p, r, <span class="num">2</span> * r);
+    <span class="kw">if</span> (<span class="fn">noConflictIn5x5Grid</span>(cand, r)) { <span class="fn">addPoint</span>(cand); found = <span class="kw">true</span>; <span class="kw">break</span>; }
+  }
+  <span class="kw">if</span> (!found) <span class="fn">removeFromActive</span>(p);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：开放世界森林/岩石/花草分布、肉鸽大地图刷怪点/宝箱/营地分布、星空星图生成、射击游戏散布弹孔。</li>
+        <li><strong>进阶妙招</strong>：让间距 <code>r</code> 随柏林噪声（#21）动态变化——河边设小 <code>r</code> 长出茂密灌木，山腰设大 <code>r</code> 长出稀疏松树，生态层次感直接拉满！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《生态育林师》治愈放置</h3>
+      <p style="margin:0;">
+        不同树种有各自的泊松安全半径（橡树需要大间距、小花可以挤在树荫下）。玩家往荒岛播撒不同种子，亲眼看着森林按 Bridson 圆环自然向外繁衍生息、绝不穿模打架，种出一片极度治愈的高级画卷！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-24"><span class="pill green">🎮 含交互沙盒</span><section id="demo-24" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三卷 · 程序化创世与世界生成</span>
+      <span class="tag tag-diff">编号 #24 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>24. Voronoi 板块 + Delaunay 邻接 + 最小生成树</h2>
+    <p class="chapter-lead">
+      独立游戏界最优雅的<strong>“大世界版图 + 地牢骨架”黄金三件套</strong>！<strong>直接拖曳下面大陆上任意一座发光主城</strong>，看国界线、三角航道与黄金主干道毫秒级联动重划！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-24.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">叠加图层开关</span>
+        <button id="v24-layer-vor" class="btn active-good">🗺️ 1. Voronoi 领土</button>
+        <button id="v24-layer-del" class="btn active">🕸️ 2. Delaunay 邻接网</button>
+        <button id="v24-layer-mst" class="btn active">🛣️ 3. MST 主干道</button>
+        <button id="v24-layer-loop" class="btn active">🔁 4. +15% 环路捷径</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v24-relax" class="btn btn-action">✨ Lloyd 均匀松弛 1 次</button>
+        <button id="v24-regen" class="btn">🎲 新大陆</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v24-canvas" class="demo-canvas" width="720" height="420" style="cursor:grab;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>鼠标拖曳任意白色主城圆点</strong>，整片大陆的边界与最优路网实时变形！猛点 <strong>✨ Lloyd 松弛</strong> 几次，看乱七八糟的窄长板块瞬间变身《文明》级圆润六边形领土！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">领土城邦 / 主干道</div>
+            <div id="v24-metric-nodes" class="metric-value">18 / 17</div>
+            <div class="metric-sub">MST 保证全图 100% 连通</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">环路捷径数</div>
+            <div id="v24-metric-loops" class="metric-value">0 条</div>
+            <div class="metric-sub">防“一条道走到黑”</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 世界版图旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>城邦板块数量</span><b id="v24-val-count">18 座</b></span>
+            <input id="v24-count" type="range" min="8" max="36" step="2" value="18" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>额外环路捷径比例（肉鸽探索爽感关键！）</span><b id="v24-val-loop">18%</b></span>
+            <input id="v24-loop" type="range" min="0" max="50" step="2" value="18" />
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>为什么必须加回 15% 环路？</strong>纯最小生成树（MST）虽然保证连通且总路程最短，但全图<strong>零环路</strong>——玩家走错岔路必须原路退回，非常折磨！从 Delaunay 剩边里加回 15% 短边，瞬间拥有《黑魂》级“绕后开捷径”的顶级箱庭感！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：四步流水线，从 18 个随机点到 3A 战略大世界</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统方格拼图大世界</strong>
+          国界线横平竖直像切豆腐，道路互相交叉成蜘蛛网，要么孤岛连不上、要么路网太密毫无战略咽喉要道。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Voronoi → Lloyd → Delaunay → MST + 15% 环路</strong>
+          Voronoi 切出自然疆界 → Lloyd 松弛让领土圆润 → Delaunay 找绝不交叉的相邻城邦 → MST 抽干出最短主干道 → 补回少量环路形成战略迂回线！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：独立游戏地牢骨架标准流水线</h3>
+      <ol>
+        <li>撒 <code>N</code> 个种子点（房间中心或主城），跑 1–2 次 <strong>Lloyd 松弛</strong>（把每个点移到其 Voronoi 多边形的质心）。</li>
+        <li>做 <strong>Delaunay 三角剖分</strong>（Voronoi 的对偶图：两块领土有公共边就用线段连起它们的主城，天然零交叉！）。</li>
+        <li>用 <strong>Prim / Kruskal</strong> 抽出最小生成树作为必通主走廊，再随机从被剔除的边里挑 15% 最短边加回做捷径。</li>
+      </ol>
+      <pre class="code-block"><span class="kw">const</span> tris = <span class="fn">delaunayTriangulate</span>(sites);
+<span class="kw">const</span> edges = <span class="fn">extractUniqueEdges</span>(tris);
+<span class="kw">const</span> mst = <span class="fn">kruskalMST</span>(sites, edges);       <span class="cm">// 保底全图必连通</span>
+<span class="kw">const</span> shortcuts = <span class="fn">pickRandom</span>(remaining, <span class="num">0.15</span>); <span class="cm">// 制造绕后捷径！</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《环世界》《饥荒》板块生态图、《杀戮尖塔》/太空星图航道、《挺进地牢》/《地痞街区》房间连廊骨架。</li>
+        <li><strong>Lloyd 松弛次数别贪多</strong>：松弛 1–2 次最自然；松弛 20 次全图会变成极其工整的蜂窝六边形，反而失去天然野性。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《移动主城划界战略》</h3>
+      <p style="margin:0;">
+        你的基地是一座装满履带的巨型移动主城（一颗可操控的 Voronoi 种子点）！把主城开向敌方边境，整片大陆的国界线实时向前推移吞并敌人的金矿；但你身后拉得太远，原本连接后方的 Delaunay 补给线会被敌军瞬间切断！
+      </p>
+    </div>
+  </div>
+</section>
+<a class="pill red" href="https://www.redblobgames.com/maps/mapgen2/" target="_blank" rel="noopener">🔗 Red Blob Games 交互延伸</a></article><article id="algo-25"><span class="pill green">🎮 含交互沙盒</span><section id="demo-25" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三卷 · 程序化创世与世界生成</span>
+      <span class="tag tag-diff">编号 #25 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>25. 迷宫生成算法家族（DFS / Prim / BSP）</h2>
+    <p class="chapter-lead">
+      同样是生成一张迷宫，<strong>换一个算法，玩家感受到的情绪会天翻地覆</strong>！一键切换下面三种算法并开启“热力距离着色”，直观感受<strong>压抑长廊 vs 密集岔路 vs 爽快刷房地牢</strong>！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-25.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">算法家族切换</span>
+        <button id="v25-algo-dfs" class="btn active-good">🐍 DFS 回溯（窒息长廊）</button>
+        <button id="v25-algo-prim" class="btn">🌿 Prim 随机生长（密集岔路）</button>
+        <button id="v25-algo-bsp" class="btn">🏰 BSP 空间分割（房间+走廊）</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v25-regen" class="btn btn-action">🎬 动画重新生成</button>
+        <button id="v25-instant" class="btn">⚡ 瞬间生成</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v25-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>开启“距起点步数热力图”</strong>（蓝近 → 紫 → 红远）：一眼看出 DFS 的一条死路绕遍全图，而 Prim 的岔路像珊瑚一样四面开花！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">最远端步数（深邃度）</div>
+            <div id="v25-metric-depth" class="metric-value">0 步</div>
+            <div class="metric-sub">DFS 最绕，Prim 最短</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">死胡同数 / 房间数</div>
+            <div id="v25-metric-dead" class="metric-value">0</div>
+            <div class="metric-sub">决定探索分支密度</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 迷宫情绪旋钮</h4>
+          <label class="toggle-row">
+            <input type="checkbox" id="v25-opt-heat" checked />
+            <span><strong>叠加“BFS 起点距离热力图”</strong>（蓝色=入口，亮红=最深处的 Boss 房！）</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v25-opt-braid" />
+            <span><strong>打通 15% 死胡同（Braid 环路化）</strong>（瞬间从折磨人的单行道变成《吃豆人》级绕圈追逐战场！）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>策划选型口诀：</strong><br>
+          • <strong>恐怖/压迫感</strong> → 用 <code>DFS</code>（转弯极多、很少岔路、回头路极长）<br>
+          • <strong>迷路/寻宝感</strong> → 用 <code>Prim</code>（步步都是三岔口、大量短死胡同藏宝箱）<br>
+          • <strong>动作肉鸽刷怪</strong> → 用 <code>BSP</code>（天然切出宽敞战斗房 + 狭窄衔接走廊）
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：为什么同一个“迷宫”能玩出三种截然不同的游戏？</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 不挑算法随便抄一个 DFS 迷宫</strong>
+          拿纯 DFS 长廊去做俯视角动作肉鸽，玩家被卡在 1 格宽的走廊里根本没法走位放风筝，而且走错一条死路要原路跑回 40 秒，体验极差。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 按品类情绪对症选算法</strong>
+          动作刷怪用 <strong>BSP 房间+走廊</strong>；鬼追人游戏用 <strong>打通死胡同的环路迷宫（Braid）</strong>；解谜深渊越往下层越切向 <strong>DFS</strong>，用几何结构本身悄无声息地操纵玩家心理！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：DFS vs Prim 只差“取最新还是取随机”！</h3>
+      <ol>
+        <li>维护一个待挖墙的边界列表 <code>frontier</code>。</li>
+        <li>每次从列表里<strong>取最后一个（栈 LIFO）</strong>挖通就是 <strong>DFS 窒息长廊</strong>；每次从列表里<strong>随机抽一个</strong>挖通就是 <strong>Prim 珊瑚岔路</strong>！</li>
+        <li>而 <strong>BSP</strong> 则是不断把矩形地图横竖随机劈成两半，在每个叶子矩形里挖个房间，再把兄弟房间用 L 形走廊连起来。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// DFS 与 Prim 的核心代码竟然只差 1 行！</span>
+<span class="kw">const</span> cell = (algo === <span class="num">'dfs'</span>)
+  ? frontier[frontier.length - <span class="num">1</span>]          <span class="cm">// 取最新 → 一条道走到黑</span>
+  : frontier[<span class="fn">randInt</span>(frontier.length)];    <span class="cm">// 随机挑 → 四面开花岔路多</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《以撒的结合》《挺进地牢》地牢骨架、《吃豆人》环路竞技场、第一人称恐怖密室。</li>
+        <li><strong>经典设计法则</strong>：真实游戏里很少用“完美迷宫（0 环路）”！务必最后执行一步 <strong>Braid 凿墙</strong>（把 15%–30% 的死胡同尽头敲开一格连上邻道），探索流畅度立刻翻倍！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《情绪递增的深渊》</h3>
+      <p style="margin:0;">
+        第 1–3 层用宽敞爽快的 <strong>BSP 大厅</strong>让玩家无双割草；第 4–6 层换成岔路密布的 <strong>Prim 寻宝网</strong>制造迷失感；到了最底层的第 7–9 层，地图悄悄切换成逼仄曲折的 <strong>DFS 长廊</strong>，不用任何文字提示，玩家就能感到喘不过气的压迫感！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-26"><span class="pill green">🎮 含交互沙盒</span><section id="demo-26" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三卷 · 程序化创世与世界生成</span>
+      <span class="tag tag-diff">编号 #26 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>26. L-System（林登迈尔分形语法）</h2>
+    <p class="chapter-lead">
+      一行只有 15 个字符的“基因密码”（比如 <code>F → FF-[-F+F+F]+[+F-F-F]</code>），配上一只听懂前进、转弯、分叉的虚拟画笔——<strong>拖动下面的迭代代数与分叉角，亲眼看着一株外星巨树从 1 根枝条瞬间茂盛参天！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-26.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">基因预设</span>
+        <button id="v26-preset-tree" class="btn active-good">🌳 茂密橡树</button>
+        <button id="v26-preset-fern" class="btn">🌿 热带蕨叶</button>
+        <button id="v26-preset-coral" class="btn">🪸 深海发光珊瑚</button>
+        <button id="v26-preset-bolt" class="btn">⚡ 高压闪电</button>
+      </div>
+      <div class="toolbar-group">
+        <label class="toggle-row" style="font-size:12.5px;align-items:center;">
+          <input type="checkbox" id="v26-opt-wind" checked />
+          <span>🍃 微风实时摇曳</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v26-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 试试拖动 <strong>分叉角度</strong> 从 <code>10°</code> 扫到 <code>45°</code>，或者在右侧输入框里直接<strong>亲手改写基因字符串</strong>（<code>F</code>=向前画，<code>+</code>=右转，<code>-</code>=左转，<code>[</code>=记住分叉点，<code>]</code>=回退）！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">展开后指令长度</div>
+            <div id="v26-metric-len" class="metric-value">0 字符</div>
+            <div class="metric-sub">指数级分形暴涨！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">绘制树枝段数</div>
+            <div id="v26-metric-segs" class="metric-value">0 段</div>
+            <div class="metric-sub">仅靠 1 行规则驱动</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 基因编辑与形态旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>生长迭代代数（小心指数爆炸！）</span><b id="v26-val-iter">4 代</b></span>
+            <input id="v26-iter" type="range" min="1" max="5" step="1" value="4" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>树枝分叉角度</span><b id="v26-val-angle">23°</b></span>
+            <input id="v26-angle" type="range" min="8" max="55" step="1" value="23" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>随机抖动（0%=死板几何 · 35%=野生自然）</span><b id="v26-val-jitter">12%</b></span>
+            <input id="v26-jitter" type="range" min="0" max="40" step="2" value="12" />
+          </label>
+          <label class="slider-row" style="margin-top:4px;">
+            <span class="slider-head"><span>实时编辑规则 <code>F →</code></span></span>
+            <input id="v26-rule" type="text" value="FF+[+F-F-F]-[-F+F+F]" style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:monospace;font-size:12.5px;" />
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>自然感秘诀：</strong>把 <strong>随机抖动</strong> 拖到 <code>0%</code>，大树看起来像冰冷的数学模型；只需加 <code>12%</code> 的随机角度与长度微扰，再让树枝按深度变细、末梢自动长出嫩叶，瞬间骗过所有人眼睛！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：手画 10 棵重复贴图树 vs L-System 基因树林</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统美术复用几张树贴图</strong>
+          整片森林全是同一棵树复制粘贴再翻转，玩家走两步就审美疲劳，且无法实时生长或被雷劈断半边。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 L-System 字符串重写 + 海龟画笔栈</strong>
+          一串 20 字节的基因就能长出成千上万棵形态各异的树木、藤蔓、珊瑚、血管与城市街道，还能逐帧播放“破土抽芽长成参天大树”的治愈动画！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：字符串替换 + 栈（Stack）海龟绘图</h3>
+      <ol>
+        <li>从初始种子（如 <code>"F"</code>）出发，循环 <code>iter</code> 次把每个 <code>F</code> 替换成规则串。</li>
+        <li>准备一只记录 <code>(x, y, angle, thickness)</code> 的海龟画笔和一个状态栈 <code>stack</code>。</li>
+        <li>读到 <code>F</code> 画线前进、<code>+/-</code> 转向、<code>[</code> 把当前位置压栈保存、<code>]</code> 弹出栈瞬间跳回分叉口继续画另一支！</li>
+      </ol>
+      <pre class="code-block"><span class="kw">for</span> (ch <span class="kw">of</span> expandedString) {
+  <span class="kw">if</span> (ch === <span class="num">'F'</span>) <span class="fn">drawBranchForward</span>(turtle);
+  <span class="kw">else if</span> (ch === <span class="num">'+'</span>) turtle.a += angle;
+  <span class="kw">else if</span> (ch === <span class="num">'-'</span>) turtle.a -= angle;
+  <span class="kw">else if</span> (ch === <span class="num">'['</span>) stack.<span class="fn">push</span>({ ...turtle }); <span class="cm">// 记住分叉点</span>
+  <span class="kw">else if</span> (ch === <span class="num">']'</span>) turtle = stack.<span class="fn">pop</span>();       <span class="cm">// 跳回分叉口</span>
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《无人深空》外星植物库、2D/3D 闪电与魔法藤蔓、放射状城市路网、肉鸽“生长类武器”。</li>
+        <li><strong>性能爆炸警告</strong>：字符串长度随迭代代数呈<strong>指数暴涨</strong>（<code>5</code> 代可能是 1 万段，<code>7</code> 代直接飙到 100 万段卡死浏览器！）。实战中务必锁死最大代数（通常 <code>≤ 5</code>）或设总段数上限。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《基因编辑魔法树种》肉鸽动作</h3>
+      <p style="margin:0;">
+        你的法杖每次战斗都能把捡到的符文（<code>+</code> 转向、<code>[F]</code> 侧枝、<code>*</code> 长刺）拼进一颗种子基因里！扔向地面瞬间长成参天巨树——分叉宽的树当盾牌挡箭雨，细长直冲的树当云梯爬上高台，带刺基因的树直接把 Boss 缠住抽打！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-27"><span class="pill green">🎮 含交互沙盒</span><section id="demo-27" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三卷 · 程序化创世与世界生成</span>
+      <span class="tag tag-diff">编号 #27 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>27. 图灵斑图（Gray-Scott 反应-扩散算法）</h2>
+    <p class="chapter-lead">
+      计算机之父图灵生前揭开的自然界花纹之谜：两种看不见的化学物质在网格上互相吞噬又各自扩散——<strong>只换两个小数 <code>(f, k)</code>，就能亲眼看着屏幕长出活生生的斑马纹、豹纹、珊瑚迷宫与分裂细胞！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-27.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">4 大自然花纹预设</span>
+        <button id="v27-preset-coral" class="btn active-good">🪸 珊瑚迷宫</button>
+        <button id="v27-preset-spots" class="btn">🐆 猎豹斑点</button>
+        <button id="v27-preset-mitosis" class="btn">🫧 分裂细胞</button>
+        <button id="v27-preset-waves" class="btn">🦓 蠕动斑马波</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v27-tool-seed" class="btn active">🧫 滴加化学种子</button>
+        <button id="v27-tool-inhibit" class="btn active-bad">🧪 喷洒抑制剂挖洞</button>
+        <button id="v27-reset" class="btn">🔄 重置</button>
+        <button id="v27-pause" class="btn">⏸ 暂停</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v27-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>在画布里拖动鼠标撒下化学种子</strong>，看它瞬间蔓延成活体珊瑚迷宫！再切到 <strong>🧪 抑制剂</strong> 把菌毯挖开一条路，看它怎么像活物一样慢慢蠕动愈合！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">投料率 f / 清除率 k</div>
+            <div id="v27-metric-fk" class="metric-value" style="font-size:17px;">0.055 / 0.062</div>
+            <div class="metric-sub">差 0.005 就换一个物种！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">演化步数</div>
+            <div id="v27-metric-steps" class="metric-value">0</div>
+            <div class="metric-sub">144 × 84 反应网格</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ Gray-Scott 生命密码微调</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>营养投料率 f（Feed Rate）</span><b id="v27-val-f">0.055</b></span>
+            <input id="v27-f" type="range" min="0.015" max="0.075" step="0.001" value="0.055" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>代谢清除率 k（Kill Rate）</span><b id="v27-val-k">0.062</b></span>
+            <input id="v27-k" type="range" min="0.045" max="0.068" step="0.001" value="0.062" />
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>试试玩《活体菌毯跑酷》的感觉：</strong>等珊瑚迷宫长满屏幕后，切换到 <strong>🧪 抑制剂</strong> 用鼠标从左往右划出一条逃生通道——你会看到两侧的迷宫墙壁竟然在实时重新生长企图把路封死！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：静态无缝贴图 vs 会呼吸愈合的活体纹理</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统美术画的生物纹理</strong>
+          虽然精美但彻底是“死的”——玩家砍一刀只会贴一张固定的刀痕贴图，永远不会自己蠕动、分裂、绕过障碍再长合。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Gray-Scott 反应-扩散方程</strong>
+          两张浮点网格 <code>A（营养）</code> 和 <code>B（菌体）</code> 各自按不同速率扩散，相遇时 <code>A + 2B → 3B</code> 疯狂转化——既能白嫖顶级异星艺术质感，更能直接拿来当<strong>会自我愈合的活体迷宫墙壁</strong>！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：两行 PDE 公式（极其适合 GPU Fragment Shader！）</h3>
+      <ol>
+        <li>准备两对双缓冲网格 <code>A, nextA</code>（初始全 <code>1.0</code>）和 <code>B, nextB</code>（初始全 <code>0</code>，中心撒几块 <code>1.0</code>）。</li>
+        <li>用 3×3 卷积核算出每个格子的拉普拉斯扩散值 <code>lapA, lapB</code>（注意 <code>A</code> 的扩散速率通常是 <code>B</code> 的 2 倍！）。</li>
+        <li>套入两行 Gray-Scott 方程更新，每帧迭代 6–10 步即可流畅长出惊艳斑图！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// A 扩散快(1.0)，B 扩散慢(0.5)，反应量 = A * B * B</span>
+<span class="kw">const</span> abb = a * b * b;
+nextA[i] = a + (<span class="num">1.0</span> * lapA - abb + feed * (<span class="num">1</span> - a));
+nextB[i] = b + (<span class="num">0.5</span> * lapB + abb - (kill + feed) * b);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：异星菌毯/有机体表面动态材质、先锋艺术解谜、会自己生长愈合的活体迷宫、程序化生物皮肤花纹生成。</li>
+        <li><strong>参数敏感提醒</strong>：Gray-Scott 产生惊艳斑图的黄金区间很窄（<code>f ∈ [0.02, 0.065]</code>，<code>k ∈ [0.05, 0.065]</code>），超出区间会瞬间全灭或全白！给玩家调节时务必把滑块限定在黄金带内。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《菌毯逃生跑酷》</h3>
+      <p style="margin:0;">
+        整座外星母舰内部被实时演化的图灵珊瑚迷宫吞没！迷宫墙壁本身就在缓慢蠕动合拢，你手持“化学抑制喷枪”边跑边把挡路的菌墙腐蚀出缺口，身后刚跑过的路 3 秒后就会自动长合挡住追击的怪物！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-28"><span class="pill green">🎮 含交互沙盒</span><section id="demo-28" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三卷 · 程序化创世与世界生成</span>
+      <span class="tag tag-diff">编号 #28 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>28. 水力与热力侵蚀模拟（Hydraulic Erosion）</h2>
+    <p class="chapter-lead">
+      为什么纯柏林噪声画出的山总像<strong>“圆滚滚的绿色塑料包”</strong>？往山上倾泻几万滴虚拟雨水——快处冲刷、缓处淤积！<strong>点击下方“🌧️ 降下 8,000 滴暴雨”，亲眼看塑料包在 2 秒内脱胎换骨长出 3A 级峡谷与山脊！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-28.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">地质雕刻动作</span>
+        <button id="v28-rain-burst" class="btn btn-action">🌧️ 倾泻 8,000 滴暴雨冲刷！</button>
+        <button id="v28-rain-auto" class="btn">⛈️ 持续自动暴雨</button>
+        <button id="v28-compare" class="btn active-good">👁️ 按住对比：侵蚀前塑料山</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v28-new-map" class="btn">🎲 新建原始噪声山</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v28-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>按住鼠标在山上涂抹可“隆起山峰”</strong>，然后狂点 <strong>🌧️ 倾泻暴雨</strong> 看河谷与冲积扇被雨水实时雕刻出来！按住“👁️ 对比”按钮一秒感受差距！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">累计冲刷雨滴数</div>
+            <div id="v28-metric-drops" class="metric-value">0 滴</div>
+            <div class="metric-sub">2–3 万滴效果最震撼</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">总搬运泥沙量</div>
+            <div id="v28-metric-sed" class="metric-value">0.0</div>
+            <div class="metric-sub">冲刷峡谷 + 山脚淤积</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 地质风化旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>水流冲刷侵蚀力 Erosion</span><b id="v28-val-erode">0.32</b></span>
+            <input id="v28-erode" type="range" min="0.05" max="0.80" step="0.05" value="0.32" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>山脚泥沙淤积率 Deposition</span><b id="v28-val-dep">0.30</b></span>
+            <input id="v28-dep" type="range" min="0.05" max="0.80" step="0.05" value="0.30" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v28-opt-water" checked />
+            <span><strong>高亮显示雨水冲出的蓝色河道脉络</strong></span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>3A 地形的核心秘密：</strong>普通噪声山包所有坡度都很对称；而水力侵蚀冲刷后，<strong>高处会变得刀削般尖锐、低处则会堆出平缓扇形冲积平原</strong>——这正是人类大脑一眼识别“真实山脉”的视觉指纹！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：纯柏林噪声山 vs 水力侵蚀 2 万滴后</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 纯噪声高度图（#21）</strong>
+          无论叠几层 fBm，山峰和山谷都是数学对称的圆润鼓包，缺少连续贯通的“从山顶一路流到海边”的树枝状河谷网络。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 基于粒子雨滴的水力侵蚀</strong>
+          每滴虚拟雨沿着斜坡梯度滚下：下坡加速携沙量暴涨 → 狠狠挖深河床；到了平地减速超载 → 把泥沙吐出来堆成冲积扇！几万滴后瞬间变成《荒野大镖客 2》级真实地貌！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：单滴雨水的 4 步生命周期</h3>
+      <ol>
+        <li>在高度图随机位置投放一滴水，初始水量 <code>water = 1</code>、含沙量 <code>sediment = 0</code>。</li>
+        <li>每步计算脚下双线性插值坡度梯度 <code>(gx, gy)</code>，结合惯性往低处滚一步。</li>
+        <li>比较高度差 <code>dh</code>：算出此时最大携沙能力 <code>cap</code>——若含沙不足就按 <code>erodeRate</code> <strong>挖走地面泥土</strong>；若超载或滚入洼地就按 <code>depRate</code> <strong>把沙沉积到地面</strong>。</li>
+        <li>水量逐帧蒸发，直到干涸或流出边界，继续投下一滴！</li>
+      </ol>
+      <pre class="code-block"><span class="kw">const</span> cap = Math.<span class="fn">max</span>(-dh, <span class="num">0.01</span>) * drop.speed * drop.water * capFactor;
+<span class="kw">if</span> (drop.sed &gt; cap || dh &gt; <span class="num">0</span>) {
+  <span class="kw">const</span> amt = (dh &gt; <span class="num">0</span>) ? Math.<span class="fn">min</span>(dh, drop.sed) : (drop.sed - cap) * depRate;
+  drop.sed -= amt; <span class="fn">depositHeight</span>(drop.x, drop.y, amt);
+} <span class="kw">else</span> {
+  <span class="kw">const</span> amt = Math.<span class="fn">min</span>((cap - drop.sed) * erodeRate, -dh);
+  drop.sed += amt; <span class="fn">erodeRadius</span>(drop.x, drop.y, amt);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：开放世界 3D 地形预处理、创世沙盒（《From Dust》）、策略游戏真实河流与峡谷生成。</li>
+        <li><strong>头号视觉暗坑——单像素针孔沟壑</strong>：如果侵蚀时只扣减雨滴脚下那 1 颗像素，山坡会被挖出极难看的尖刺毛刺！侵蚀必须用<strong>小半径圆盘笔刷（如 3×3 权重核）</strong>柔和挖槽，峡谷立刻圆润自然。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《加速十万年的造山神明》</h3>
+      <p style="margin:0;">
+        玩家先随手捏出粗糙土包，再按住“暴雨”键把时间拨快十万年——亲眼看着洪水实时雕刻出峡谷、冲出埋在岩层里的发光金矿脉、甚至帮山脚的原始部落冲积出肥沃的三角洲农田！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-29"><span class="pill green">🎮 含交互沙盒</span><section id="demo-29" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三卷 · 程序化创世与世界生成</span>
+      <span class="tag tag-diff">编号 #29 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>29. 行进方块 / 行进立方体（Marching Squares / Cubes）</h2>
+    <p class="chapter-lead">
+      《深岩银河》和《无人深空》是怎么让你在 3D 岩层里<strong>任意角度丝滑打洞、彻底告别《我的世界》锯齿方块</strong>的？在下面画布里直接用鼠标钻洞，再一键开关对比“锯齿方块 vs 行进方块”！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-29.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">渲染对比</span>
+        <button id="v29-mode-block" class="btn">🔴 粗糙 0/1 锯齿方块（Before）</button>
+        <button id="v29-mode-ms" class="btn active-good">🟢 Marching Squares 丝滑溶洞（After）</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="toolbar-label">钻地工具</span>
+        <button id="v29-tool-dig" class="btn active">⛏️ 钻头挖洞</button>
+        <button id="v29-tool-fill" class="btn">🪨 喷射填岩</button>
+        <button id="v29-regen" class="btn">🔄 生成新溶洞</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v29-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>按住鼠标在岩层里自由钻洞或补土！</strong>一键来回切换 🔴 锯齿方块 vs 🟢 行进方块，并打开“线性插值平滑”感受从马赛克变丝滑溶洞的震撼！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">等值面轮廓线段数</div>
+            <div id="v29-metric-segs" class="metric-value">0 条</div>
+            <div class="metric-sub">4 角组合共 16 种查表</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">网格采样分辨率</div>
+            <div id="v29-metric-grid" class="metric-value">36 × 21</div>
+            <div class="metric-sub">极粗网格也能极其丝滑！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 标量场与插值旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>等值面阈值 Iso-Level（胖瘦膨胀）</span><b id="v29-val-iso">0.50</b></span>
+            <input id="v29-iso" type="range" min="0.15" max="0.85" step="0.02" value="0.50" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v29-opt-lerp" checked />
+            <span><strong>启用“边上线性插值”</strong>（关掉只取边中点呈 45° 折线，打开瞬间变成任意角度丝滑曲线！）</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v29-opt-grid" />
+            <span><strong>透视底层粗糙网格与 4 角采样点</strong>（看清丝滑曲线是怎么从极少网格点里变出来的！）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>一定要勾选“透视底层网格”看看：</strong>底层其实只有稀疏的 <code>36 × 21</code> 个小数点！可凭着每条边上的<strong>线性插值定位</strong>，肉眼看到的洞壁居然比高分辨率贴图还丝滑圆润——省内存又自带精准碰撞线段！
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：二值砖块 vs 标量场 Marching Squares</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统 0/1 瓦片地图</strong>
+          每个格子非黑即白，挖出来的地道永远是生硬的 90° 楼梯锯齿，角色开钻头斜着挖 30° 隧道极其难看。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 标量场 + 行进方块（16 项查表 + 线性插值）</strong>
+          每个网格交点存一个连续小数 <code>0.0 ~ 1.0</code>（代表岩石密度），对每个小格看 4 个角谁超过 <code>0.5</code> 拼成 4-bit 编号 <code>0..15</code> 查表连线，再按两角数值比例滑动端点——<strong>极低分辨率撑起丝滑有机洞穴！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：4-bit 查表 + 一行线性插值</h3>
+      <ol>
+        <li>遍历每个小方格的 4 个角 <code>(TL, TR, BR, BL)</code>，大于阈值 <code>iso</code> 记 1、否则记 0，拼成 <code>caseIdx ∈ [0..15]</code>。</li>
+        <li>查 16 项固定边表，知道该在“上/右/下/左”哪几条边之间连轮廓线。</li>
+        <li>用 <code>t = (iso - vA) / (vB - vA)</code> 把交点滑到精准位置，生成的线段既能直接填充绘制，还能直接喂给物理引擎当碰撞墙！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 4 个角拼 4-bit 编号 (0..15) → 查表连线</span>
+<span class="kw">const</span> code = (tl&gt;iso ? <span class="num">8</span>:<span class="num">0</span>) | (tr&gt;iso ? <span class="num">4</span>:<span class="num">0</span>) | (br&gt;iso ? <span class="num">2</span>:<span class="num">0</span>) | (bl&gt;iso ? <span class="num">1</span>:<span class="num">0</span>);
+<span class="kw">for</span> (<span class="kw">const</span> [edgeA, edgeB] <span class="kw">of</span> EDGE_TABLE[code]) {
+  <span class="fn">drawSegment</span>(<span class="fn">interpEdge</span>(edgeA, iso), <span class="fn">interpEdge</span>(edgeB, iso));
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：《深岩银河》《无人深空》《Astroneer》可任意挖掘有机溶洞、2D 等高线地图、液态史莱姆/融球（Metaballs）轮廓渲染。</li>
+        <li><strong>3D 升级版（Marching Cubes）</strong>：原理完全一模一样，只是把 4 角（<code>2⁴ = 16</code> 种）扩成正方体 8 角（<code>2⁸ = 256</code> 种查表生成三角面片），配合分块脏更新（#213）挖哪块只重算哪块网格！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《地下钻头大作战》</h3>
+      <p style="margin:0;">
+        玩家驾驶迷你钻地车在丝滑的 Marching Squares 地下溶洞里任意角度打洞探宝——挖空头顶岩层让巨石砸死地下虫王，或者斜着钻出一条暗渠把高压地下水精准引向底部的熔岩室触发蒸汽大爆炸！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-30"><span class="pill green">🎮 含交互沙盒</span><section id="demo-30" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三卷 · 程序化创世与世界生成</span>
+      <span class="tag tag-diff">编号 #30 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>30. 蓝噪声与低差异序列（Blue Noise / Halton）</h2>
+    <p class="chapter-lead">
+      同样往屏幕撒 200 颗星辰、雨点或遗迹——为什么 <code>Math.random()</code>（白噪声）看着乱糟糟到处扎堆，换成 <strong>Halton 低差异序列 / 蓝噪声</strong> 瞬间高级十倍？<strong>看下面三栏实时对比一眼秒懂！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-30.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">实战对比场景</span>
+        <button id="v30-mode-points" class="btn active-good">✨ 撒点对比（白噪声 vs 网格 vs 低差异）</button>
+        <button id="v30-mode-dither" class="btn">🎨 1-bit 抖动灰度对比（白噪声 vs 蓝噪声）</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v30-regen" class="btn btn-action">🎲 重新采样</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v30-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>拖动下面“采样点数”滑杆从 20 滑到 400</strong>：看右侧 Halton 序列哪怕逐颗递增，全图密度也永远均匀得像呼吸一样舒服；再切到 <strong>🎨 1-bit 抖动对比</strong>，差距震撼眼球！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box bad">
+            <div class="metric-label">白噪声最小间距（扎堆度）</div>
+            <div id="v30-metric-white" class="metric-value">0.0 px</div>
+            <div class="metric-sub">越小代表撞车越严重</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">蓝噪声 / Halton 最小间距</div>
+            <div id="v30-metric-blue" class="metric-value">0.0 px</div>
+            <div class="metric-sub">高出数倍，零团块感！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 采样密度与序列旋钮</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>实时撒点数量 N（拖动看渐进均匀性！）</span><b id="v30-val-n">180 点</b></span>
+            <input id="v30-n" type="range" min="16" max="420" step="4" value="180" />
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="v30-opt-vor" />
+            <span><strong>叠加最大空洞标红</strong>（一眼看清白噪声留出的尴尬大空地 vs 低差异序列的绝佳覆盖！）</span>
+          </label>
+        </div>
+
+        <div class="bug-box">
+          <strong>Halton 序列的超能力：</strong>泊松盘（#23）必须提前定好间距 <code>r</code>；而 <strong>Halton 序列</strong>只要一个编号 <code>i = 1, 2, 3...</code> 就能 <code>O(1)</code> 算出第 <code>i</code> 个点的位置——无论你中途要 30 个点还是加到 300 个点，<strong>任意前缀永远都均匀铺满！</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：为什么 3A 渲染管线全在偷偷用蓝噪声与 Halton？</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 白噪声 `Math.random()`</strong>
+          包含大量低频团块——撒遗迹会 3 个挤在一起、做透明抖动（Dithering）和软阴影采样满屏难看的粗颗粒“沙砾噪点”。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Halton 低差异 / 蓝噪声（过滤低频团块）</strong>
+          把能量全赶到人眼不敏感的高频细节里！同样的采样次数下，画面噪点视觉平滑度暴涨，大地图事件分布绝不扎堆也不显死板格子感！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：只要 7 行代码的 2D Halton 序列！</h3>
+      <ol>
+        <li>原理叫<strong>“质数进制小数翻转（Radical Inverse）”</strong>：把整数 <code>i</code> 写成 2 进制倒过来当 <code>x</code>，写成 3 进制倒过来当 <code>y</code>！</li>
+        <li>比如 <code>i=1..4</code> 在 2 进制下倒过来是 <code>0.5, 0.25, 0.75, 0.125</code>——每一颗新点都精准插进之前留下的最大空隙里！</li>
+        <li>做 <strong>TAA 亚像素抖动（#237）</strong>、射线采样、星空/遗迹撒点，直接调 <code>(halton(i, 2), halton(i, 3))</code> 秒杀 <code>Math.random()</code>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 7 行极简 Halton 序列：x 用基数 2，y 用基数 3</span>
+<span class="kw">function</span> <span class="fn">halton</span>(index, base) {
+  <span class="kw">let</span> f = <span class="num">1</span>, r = <span class="num">0</span>;
+  <span class="kw">while</span> (index &gt; <span class="num">0</span>) {
+    f /= base;
+    r += f * (index % base);
+    index = Math.<span class="fn">floor</span>(index / base);
+  }
+  <span class="kw">return</span> r; <span class="cm">// 返回 [0, 1) 绝不扎堆的完美坐标！</span>
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：大地图随机事件/遗迹/星球分布、1-bit 抖动艺术（《奥伯拉丁的回归》）、TAA 时域抗锯齿相机抖动、GPU 软阴影/体积雾低采样降噪。</li>
+        <li><strong>维度避坑</strong>：Halton 在 2D/3D（基数 2, 3, 5）完美无瑕；如果扩展到 10 维以上高维采样会出现相关性条纹，高维请改用 <strong>Sobol 序列</strong>或预先烘焙好的 <strong>64×64 蓝噪声贴图查表</strong>！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《绝不冷场的无限星海探索》</h3>
+      <p style="margin:0;">
+        开放世界最怕玩家跑了 5 分钟一无所获（白噪声留出的大空白），或者一个拐角撞见 4 个随机事件挤成一团。把所有神秘事件、宝藏和星球的生成坐标换成 <strong>Halton + 蓝噪声</strong>，保证玩家无论往哪个方向飞，每 40 秒总能恰到好处地邂逅一次新奇遇！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-02.html">← 上一卷</a><a href="vol-04.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

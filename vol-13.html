@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第十三卷：动作战斗、弹幕几何与操控黑魔法（121–130）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-12.html">← 上一卷</a><a href="vol-14.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第十三卷：动作战斗、弹幕几何与操控黑魔法（121–130）</h1><span class="pill green">🎮 含交互沙盒</span><p>核心关键词：<strong>丝滑到让人忘记按键的操纵感</strong>——顶级动作和射击游戏看似拼反应，背后藏着一整套极度体贴玩家大脑的几何与时间算法。</p>
+<div class="anchors"><a href="#algo-121" title="极坐标与参数方程弹幕（Rose Curves / 斐波那契螺旋）">🎮#121</a><a href="#algo-122" title="比例导引律（Proportional Navigation / 真实导弹追踪）">🎮#122</a><a href="#algo-123" title="运动目标弹道提前量求解（Intercept Lead Calculation）">🎮#123</a><a href="#algo-124" title="动作帧状态机与取消窗口（Startup / Active / Recovery &amp; Cancel）">🎮#124</a><a href="#algo-125" title="受击框与攻击框的非对称偏袒（Hitbox / Hurtbox Asymmetry）">🎮#125</a><a href="#algo-126" title="带时间戳的搓招输入缓冲（Combo Sequence Buffer）">🎮#126</a><a href="#algo-127" title="动态时间膨胀与局部慢放（Bullet Time &amp; Hit-Lag Timescale）">🎮#127</a><a href="#algo-128" title="连续碰撞检测与扫掠射线（CCD / Swept AABB）">🎮#128</a><a href="#algo-129" title="软锁定与子弹磁吸（Aim Assist &amp; Target Magnet）">🎮#129</a><a href="#algo-130" title="战场进攻令牌系统（Combat Token / Attack Ticket System）">🎮#130</a></div><article id="algo-121"><span class="pill green">🎮 含交互沙盒</span><section id="demo-121" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-combat">第十三卷 · 动作战斗、弹幕几何与操控</span>
+      <span class="tag tag-diff">编号 #121 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>121. 极坐标与参数方程弹幕（Rose Curves / 斐波那契螺旋）</h2>
+    <p class="chapter-lead">
+      《东方 Project》里漫天绽放、如曼陀罗烟花般令人屏息的华丽弹幕，难道是策划一颗一颗手摆的吗？完全不是——只靠 <strong>5 行极坐标三角函数</strong>（玫瑰线 <code>r = cos(kθ)</code>、黄金角 <code>137.508°</code> 螺旋）就能无限涌现！<strong>切换下方 4 套弹幕方程，把鼠标移进画布亲自在弹幕缝隙里走位体验！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-121.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">极坐标弹幕方程</span>
+        <button id="v121-pat-rose" class="btn active-good">🌸 玫瑰花瓣 r=cos(kθ)</button>
+        <button id="v121-pat-fib" class="btn">🌀 黄金角 137.5° 螺旋</button>
+        <button id="v121-pat-spiral" class="btn">🌪️ 双旋风对称弹幕</button>
+        <button id="v121-pat-wave" class="btn">〰️ 正弦摇摆波浪阵</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v121-canvas" class="demo-canvas" width="720" height="420" style="cursor:none;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>移动鼠标操控自机在弹幕缝隙中穿梭！</strong>观察这些看似密密麻麻的极坐标弹幕，因为遵循严格的数学周期，天然留出了规律且优雅的“安全走廊”供玩家扭出神级走位！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🎆 当前弹幕方程</div>
+            <div id="v121-metric-eq" class="metric-value">v = v0·(1+cos(kθ))</div>
+            <div id="v121-metric-cnt" class="metric-sub">同屏弹幕：0 颗</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">✨ 几何对称阶数</div>
+            <div id="v121-metric-k" class="metric-value">k = 5 瓣</div>
+            <div id="v121-metric-safe" class="metric-sub">可读性：规律安全缝</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 弹幕参数修正符</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>花瓣/对称数 k</span><b id="v121-val-k">5</b></span>
+            <input id="v121-k" type="range" min="2" max="9" step="1" value="5" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>发射旋转角速度</span><b id="v121-val-spin">1.2×</b></span>
+            <input id="v121-spin" type="range" min="0.2" max="2.5" step="0.1" value="1.2" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么黄金角 <code>137.508°</code>（2.39996 弧度）最魔性？</strong><br>
+            它是向日葵瓜子排列的同款角度：每次发射旋转 <code>137.508°</code>，子弹永远不会重合成丑陋的直线射线，而是自动织出全屏最均匀、最迷幻的双螺旋斐波那契花阵！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：无脑随机乱射 vs 极坐标数学花阵</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 纯随机散射 <code>angle = random(0, 2π)</code></strong>
+          子弹随机撞成一团死胡同，既不好看又经常出现“根本无路可躲的纯运气绝杀”。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 参数方程弹幕（玫瑰线 / 黄金角 / 利萨茹）</strong>
+          只需给每颗子弹的发射角 <code>θ</code> 和速度 <code>v(θ)</code> 套一行极坐标公式，就能产出既有震撼视觉压迫感、又 100% 公平可预判的艺术级弹幕！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：5 行极坐标直接驱动发射器</h3>
+      <ol>
+        <li>每发一轮弹幕，按极坐标公式决定角度 <code>θ</code> 与速度调制 <code>speed = base * (0.6 + 0.5 * cos(k * θ))</code>。</li>
+        <li>用 <code>vx = cos(θ) * speed; vy = sin(θ) * speed</code> 转回直角坐标！</li>
+        <li>把“黄金角步进”做成武器词条，玩家自己就能组装出漫天烟花！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 1. 玫瑰线花瓣弹幕：速度随 cos(k * θ) 周期起伏！</span>
+<span class="kw">const</span> speed = <span class="num">110</span> + <span class="num">65</span> * Math.<span class="fn">cos</span>(petals * theta);
+<span class="fn">spawnBullet</span>(boss.x, boss.y, Math.<span class="fn">cos</span>(theta) * speed, Math.<span class="fn">sin</span>(theta) * speed);
+
+<span class="cm">// 2. 向日葵黄金角螺旋：每颗子弹转 137.508° (2.39996 rad)</span>
+angle += <span class="num">2.3999632</span>;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：弹幕射击（《东方》《挺进地牢》）、Boss 阶段演出、肉鸽法杖弹道词条（《Noita》）、音游视觉背景。</li>
+        <li><strong>同速堵死路避坑</strong>：如果 360° 弹幕全用完全相同的速度且间距太密，会变成一堵密不透风的墙！用 <code>cos(kθ)</code> 制造<strong>快慢波峰波谷</strong>，波峰先飞走、波谷留在后面，天然拉开优雅的穿插空隙！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《把数学方程做成法杖镶嵌宝石》</h3>
+      <p style="margin:0;">
+        肉鸽法师的法杖有 3 个方程插槽：插上「玫瑰线 <code>k=4</code>」+「正弦摇摆」+「分裂镜像」，原本普通的单发火球立刻绽放成随音乐旋转的四叶草烈焰弹幕，玩家自己就能玩出上千种视觉奇观！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-122"><span class="pill green">🎮 含交互沙盒</span><section id="demo-122" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-combat">第十三卷 · 动作战斗、弹幕几何与操控</span>
+      <span class="tag tag-diff">编号 #122 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>122. 比例导引律（Proportional Navigation / 真实防空导弹）</h2>
+    <p class="chapter-lead">
+      为什么游戏里新手写的追踪导弹总是傻傻咬在飞机屁股后面绕大圈，而《皇牌空战》《装甲核心 6》的导弹走出的弧线凌厉霸气、还能在最后一瞬急拐弯帅气甩掉？秘密就是真实防空导弹都在用的<strong>比例导引律（PN）</strong>！<strong>移动鼠标驾驶战机（或看自动机动），同场对比 🔴 犬追傻导弹 vs 🟢 比例导引截击弹！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-122.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">导弹拦截实测</span>
+        <button id="v122-launch" class="btn active-good">🚀 同步齐射双导弹对比！</button>
+        <button id="v122-auto" class="btn active">🤖 战机自动蛇皮机动</button>
+        <button id="v122-clear" class="btn">🧹 清空轨迹</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v122-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>把鼠标移进画布即可亲自驾驶白色战机甩导弹！</strong>观察 🔴 纯犬追导弹只能死盯战机屁股弯成难看的尾巴曲线，而 🟢 比例导引导弹直接盯住视线角速度 <code>dθ/dt</code>，<strong>提前切内线走直线截击！</strong></span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box bad">
+            <div class="metric-label">🔴 犬追傻导弹命中</div>
+            <div id="v122-metric-pure" class="metric-value">0 次</div>
+            <div id="v122-metric-pure-d" class="metric-sub">轨迹：尾追兜大圈</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">🟢 比例导引截击命中</div>
+            <div id="v122-metric-pn" class="metric-value">0 次</div>
+            <div id="v122-metric-pn-d" class="metric-sub">轨迹：提前切内线拦截！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 导航常数 N 调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>比例导引增益 N（现实导弹黄金值 = 3~5）</span><b id="v122-val-n">3.8</b></span>
+            <input id="v122-n" type="range" min="1.5" max="6.0" step="0.1" value="3.8" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>比例导引的物理直觉（海员防撞船法则）：</strong><br>
+            如果两艘船之间连线的角度 <strong>保持不变（视线角速度 <code>ω = 0</code>）</strong>，它们就 100% 会撞在一起！比例导引只需让导弹转向角速度等于 <strong><code>N × 视线角速度</code></strong>，强行把视线角速度杀到 0，导弹就自动切出完美截击线！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：尾追绕圈（Pure Pursuit）vs 霸气切内线（Proportional Navigation）</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统犬追算法（朝当前位置转）</strong>
+          每帧只盯着目标刚才在哪，永远慢半拍跟在屁股后面划出笨拙的大弯弧，目标随便横飞就甩掉了。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 比例导引律（<code>turnRate = N * losRate</code>）</strong>
+          只要目标还在动，导弹会自动把机头甩向<strong>未来碰撞点</strong>；更妙的是给导弹加上最大转弯过载上限后，玩家在逼近最后一瞬做个急变向，就能体验《皇牌空战》般极限甩导弹的极致帅感！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：4 行代码算视线角变化率即可驱动转向</h3>
+      <ol>
+        <li>计算当前帧导弹指向目标的视线角 <code>los = atan2(ty - my, tx - mx)</code>。</li>
+        <li>算相对上一帧的角度变化率 <code>losRate = wrapAngle(los - prevLos) / dt</code>。</li>
+        <li>把导弹航向角速度设为 <code>clamp(N * losRate, -maxTurn, maxTurn)</code>，大功告成！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 4 行比例导引律（真实防空导弹同款，黄金常数 N = 3~4）！</span>
+<span class="kw">const</span> los = Math.<span class="fn">atan2</span>(target.y - m.y, target.x - m.x);
+<span class="kw">const</span> losRate = <span class="fn">wrapAngle</span>(los - m.prevLos) / dt;
+<span class="kw">const</span> turn = <span class="fn">clamp</span>(N * losRate, -maxTurnRate, maxTurnRate);
+m.heading += turn * dt; m.prevLos = los;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：空战/机甲导弹（《皇牌空战》《装甲核心 6》）、俯视角弹幕追踪法术、Boss 飞剑拦截。</li>
+        <li><strong>尾追发散防呆</strong>：如果导弹刚发射时正对着目标的反方向（夹角 &gt; 90°），纯比例导引可能暂时失灵。发射前 <code>0.15s</code> 先用普通转向把机头粗略掰向目标，进入前方锥角后再切入比例导引，100% 稳准狠！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《把 Boss 的比例导引导弹甩回它自己脸上》</h3>
+      <p style="margin:0;">
+        刻意限制追踪导弹的最大转弯角速度：它直线拦截极其凶猛，但只要你在导弹贴脸 1 米的瞬间贴着 Boss 急刹漂移，导弹因为来不及压住剧增的视线角速度，就会带着炽热尾烟一头撞进 Boss 自己的护盾里引爆！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-123"><span class="pill green">🎮 含交互沙盒</span><section id="demo-123" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-combat">第十三卷 · 动作战斗、弹幕几何与操控</span>
+      <span class="tag tag-diff">编号 #123 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>123. 运动目标弹道提前量求解（Intercept Lead Calculation）</h2>
+    <p class="chapter-lead">
+      塔防里的弓箭塔和 FPS 里的狙击 AI，为什么只要敌人跑起来就永远打在屁股后面的空气上？因为它们忘了解一道<strong>中学一元二次方程</strong>算出“未来交汇点”！<strong>一键对比 🔴 瞎瞄当前位置 vs 🟢 精确预判提前量，并拖动炮弹速度看绿色预判准星如何丝毫不差地打中疾驰靶车！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-123.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">炮塔预判对比</span>
+        <button id="v123-mode-lead" class="btn active-good">🟢 解方程算提前量（百发百中！）</button>
+        <button id="v123-mode-naive" class="btn">🔴 傻瞄当前位置（永远打屁股后）</button>
+        <button id="v123-zigzag" class="btn btn-action">🐍 靶车开启蛇皮走位（骗提前量！）</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v123-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 虚线三角形直观展示数学求解过程：炮塔实时算出<strong>飞行时间 <code>t</code></strong> 与<strong>未来交汇点 <code>P + V·t</code>（金色准星 🎯）</strong>；点击“🐍 蛇皮走位”还能体验玩家怎么靠突然变速骗过 AI 的提前量！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v123-box-acc" class="metric-box good">
+            <div class="metric-label">🎯 炮塔实测命中率</div>
+            <div id="v123-metric-acc" class="metric-value">100%</div>
+            <div id="v123-metric-hits" class="metric-sub">命中 0 / 开火 0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">⏱️ 方程求得拦截时间 t</div>
+            <div id="v123-metric-t" class="metric-value">0.62 s</div>
+            <div id="v123-metric-lead" class="metric-sub">提前量偏移：+115 px</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 弹速与靶车速度调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>炮弹飞行速度 s</span><b id="v123-val-bspd">320 px/s</b></span>
+            <input id="v123-bspd" type="range" min="180" max="540" step="20" value="320" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>目标奔跑速度 v</span><b id="v123-val-tspd">160 px/s</b></span>
+            <input id="v123-tspd" type="range" min="60" max="240" step="10" value="160" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>一元二次方程怎么来的？</strong><br>
+            设交汇时间为 <code>t</code>：炮弹飞过的距离 <code>(s·t)²</code> 必须正好等于目标未来位置到炮塔的距离 <code>|D + V·t|²</code>——展开就是标准 <strong><code>a·t² + b·t + c = 0</code></strong>，求最小正根即可！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：永远打空屁股后面 vs 精确求解交汇三角形</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 直接瞄准 <code>target.pos</code></strong>
+          只要炮弹有飞行时间，敌人横着跑就 100% 完美避开所有子弹，塔防炮塔沦为搞笑装饰品。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 解析求解拦截点 <code>target.pos + target.vel * t</code></strong>
+          10 行初中数学公式算出精准交汇点，让弓箭塔与远程 AI 瞬间拥有大师级预判枪法——同时反过来催生出玩家<strong>“故意直线诱骗 → 开火瞬间急停变向”</strong>的高阶身法博弈！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：解 <code>a·t² + b·t + c = 0</code> 取最小正根</h3>
+      <ol>
+        <li>记相对位置 <code>D = target.pos - turret.pos</code>，目标速度 <code>V</code>，炮弹速率 <code>s</code>。</li>
+        <li>代入系数：<code>a = dot(V,V) - s*s</code>，<code>b = 2 * dot(D,V)</code>，<code>c = dot(D,D)</code>。</li>
+        <li>算判别式 <code>disc = b*b - 4*a*c</code>，取最小正根 <code>t</code>，瞄准 <code>target.pos + V * t</code> 开火！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 7 行精确弹道提前量求解（塔防 / FPS 通用）</span>
+<span class="kw">const</span> a = vx*vx + vy*vy - spd*spd;
+<span class="kw">const</span> b = <span class="num">2</span> * (dx*vx + dy*vy);
+<span class="kw">const</span> c = dx*dx + dy*dy;
+<span class="kw">const</span> disc = b*b - <span class="num">4</span>*a*c;
+<span class="kw">const</span> t = disc &gt;= <span class="num">0</span> ? <span class="fn">minPositiveRoot</span>(a, b, disc) : <span class="num">0</span>;
+<span class="kw">const</span> aimX = target.x + vx * t, aimY = target.y + vy * t;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：塔防弓箭/炮塔（《王国保卫战》）、射击游戏敌方 AI 枪法、战机机炮预判光环（直接把算出的绿色圆圈画给玩家瞄准！）。</li>
+        <li><strong>AI 别太“锁头挂”！</strong>：100% 精准提前量会让普通玩家觉得电脑在作弊。给算出来的 <code>aim</code> 加上一个随兵种等级缩小的<strong>±4° 误差角</strong>，或者只按 <strong>70% 权重</strong> 预判，既给足压迫感又让玩家能靠走位秀操作！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《故意骗 AI 提前量的身法潜行》</h3>
+      <p style="margin:0;">
+        敌方重型狙击塔把激光预判准星直接投射在地面上！玩家故意向右全速狂奔把激光准星骗到右边，在充能完毕开火前 0.1 秒猛按急停，激光擦着鼻尖把右边的敌人炸飞——把提前量公式变成极其爽快的借刀杀人机制！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-124"><span class="pill green">🎮 含交互沙盒</span><section id="demo-124" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-combat">第十三卷 · 动作战斗、弹幕几何与操控</span>
+      <span class="tag tag-diff">编号 #124 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>124. 动作帧状态机与取消窗口（Startup / Active / Recovery &amp; Cancel）</h2>
+    <p class="chapter-lead">
+      为什么《只狼》《鬼泣》《哈迪斯》打起来行云流水、招招有风险也有回报，而廉价动作游戏砍起来像两个木头人互相抽巴掌？秘密就在把每一刀精准拆成 <strong>前摇 → 判定 → 后摇</strong> 三段帧条，并在<strong>命中敌人瞬间开放取消窗（Hit-Cancel）</strong>！<strong>点击“⚔️ 挥刀”与“💨 闪避取消”，对比开关取消窗的手感差异！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-124.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">帧数据动作道场（J 挥刀 · K 闪避）</span>
+        <button id="v124-atk" class="btn active-good">⚔️ 挥刀斩击 (J)</button>
+        <button id="v124-dodge" class="btn btn-action">💨 闪避取消后摇 (K)</button>
+        <label class="toggle-chip"><input id="v124-cancel" type="checkbox" checked /> ⚡ 开启“命中取消窗”(Hit-Cancel)</label>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v124-canvas" class="demo-canvas" width="720" height="420" tabindex="0"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 下方实时跑动的 32 帧动作条：<strong>⬜ 前摇 Startup (1–8帧)</strong> → <strong>🟡 判定 Active (9–14帧)</strong> → <strong>🔴 后摇 Recovery (15–32帧)</strong>！一旦在黄帧砍中敌人，红帧立刻亮起绿色 <code>CANCEL OK!</code> 窗口，按闪避瞬间打断硬直！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v124-box-phase" class="metric-box good">
+            <div class="metric-label">🎞️ 当前动作帧阶段</div>
+            <div id="v124-metric-phase" class="metric-value">待机 Idle</div>
+            <div id="v124-metric-frame" class="metric-sub">当前帧：0 / 32 F</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">⚡ 成功取消后摇次数</div>
+            <div id="v124-metric-cancels" class="metric-value">0 次</div>
+            <div id="v124-metric-saved" class="metric-sub">省下硬直：0 帧</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 帧率减速观察（慢放看帧表！）</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>动作播放速度（调慢看清每一帧！）</span><b id="v124-val-spd">0.6×</b></span>
+            <input id="v124-spd" type="range" min="0.2" max="1.2" step="0.1" value="0.6" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>动作游戏“风险与回报”的底层公式：</strong><br>
+            • <strong>挥空（Whiff）</strong>：锁死全部 18 帧红色后摇硬直，门户大开容易挨揍；<br>
+            • <strong>砍中（On Hit）</strong>：瞬间解锁 <strong>Cancel Window</strong>，允许一键接闪避或二段连斩，奖励精准出手！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：全硬直木头人挥刀 vs 命中取消窗口（Hit-Cancel）</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 播完整个动画才能动（无取消窗）</strong>
+          砍完一刀还要傻站半秒收剑，看见 Boss 抬手狂按闪避却毫无反应，玩家怒喷“操作粘滞迟钝”！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 三段帧状态机 + 命中取消（Cancel Window）</strong>
+          挥空依然有后摇惩罚（保证策略深度），但只要<strong>砍中敌人</strong>就允许立刻用闪避或下一段连招打断后摇——手感瞬间升华到《哈迪斯》《鬼泣》级别！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：用整帧计数驱动三段状态</h3>
+      <ol>
+        <li>给每个招式配一张极简帧表：<code>{ startup: 8, active: 6, recovery: 18 }</code>。</li>
+        <li>只有 <code>frame</code> 落在 <code>[startup, startup + active)</code> 时才开启武器攻击判定盒！</li>
+        <li>命中时置 <code>hitConfirmed = true</code>；若处于后摇且 <code>hitConfirmed</code>，允许闪避/连招按键立即切状态！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 经典三段帧判定 + 命中取消（Hit-Cancel）核心</span>
+<span class="kw">const</span> inActive   = f &gt;= move.startup &amp;&amp; f &lt; move.startup + move.active;
+<span class="kw">const</span> inRecovery = f &gt;= move.startup + move.active;
+<span class="kw">const</span> canCancel  = inRecovery &amp;&amp; hitConfirmed &amp;&amp; enableCancel;
+<span class="kw">if</span> (dodgePressed &amp;&amp; (state === <span class="str">'IDLE'</span> || canCancel)) <span class="fn">startDodge</span>();</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：一切动作/格斗/类魂/肉鸽近战（《只狼》《哈迪斯》《空洞骑士》《街霸》）。</li>
+        <li><strong>Boss 出招前摇可读性红线</strong>：人类视觉反应时间约 <code>180–220ms</code>（11–13 帧）。普通怪攻击前摇低于 12 帧就会被玩家骂“出招太快无预警”；重击前摇给足 <code>24–36 帧</code> 并配白光/音效预警，弹反爽感直接翻倍！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《把敌人三段帧条直接画成武器光色》</h3>
+      <p style="margin:0;">
+        零教程动作游戏：所有敌人挥刀时，武器前摇发<strong>蓄力白光</strong>、判定帧爆<strong>耀眼金光（此时按格挡 = 完美弹反！）</strong>、后摇泛<strong>破绽红光（此时反击必暴击！）</strong>——玩家 30 秒就能看懂全套帧数据博弈！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-125"><span class="pill green">🎮 含交互沙盒</span><section id="demo-125" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-combat">第十三卷 · 动作战斗、弹幕几何与操控</span>
+      <span class="tag tag-diff">编号 #125 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>125. 受击框与攻击框的非对称偏袒（Hitbox / Hurtbox Asymmetry）</h2>
+    <p class="chapter-lead">
+      顶级动作与弹幕游戏最伟大的“善意谎言”：<strong>绝不把碰撞框画得和美术贴图一样大！</strong>故意把玩家的受击框缩成胸口一颗发光小绿点，再把外圈做成“擦弹充能环（Graze）”——<strong>把鼠标移进枪林弹雨里亲自躲弹，一键切换「🟢 偏袒缩框 + 擦弹」vs「🔴 严苛等大框」，感受生死两重天！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-125.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">判定框偏袒实验</span>
+        <button id="v125-mode-fair" class="btn active-good">🟢 大师偏袒（极小核心 + 擦弹充能！）</button>
+        <button id="v125-mode-strict" class="btn">🔴 严苛等大（擦到机翼就算死！）</button>
+        <label class="toggle-chip"><input id="v125-xray" type="checkbox" checked /> 👁️ 透视真实判定框 (X-Ray)</label>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v125-canvas" class="demo-canvas" width="720" height="420" style="cursor:none;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>鼠标控制战机在弹幕中贴脸穿行！</strong>透视状态下：内圈亮青核心（半径 <code>4px</code>）碰到红弹核心才掉血；外圈金色虚线环擦过子弹不仅不死，还会疯狂迸出 <code>⚡ GRAZE!</code> 能量火花！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">⚡ 惊险擦弹次数 (Graze)</div>
+            <div id="v125-metric-graze" class="metric-value">0 次</div>
+            <div id="v125-metric-energy" class="metric-sub">擦弹大招充能：0%</div>
+          </div>
+          <div id="v125-box-hits" class="metric-box bad">
+            <div class="metric-label">💥 中弹受伤次数</div>
+            <div id="v125-metric-hits" class="metric-value">0 次</div>
+            <div id="v125-metric-ratio" class="metric-sub">受击框仅为外观的 16%！</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 偏袒缩框比例</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>玩家核心受击半径（默认 4px = 东方经典！）</span><b id="v125-val-r">4 px</b></span>
+            <input id="v125-r" type="range" min="3" max="20" step="1" value="4" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么“缩受击框、放宽攻击框”能狂拉好评？</strong><br>
+            1. 擦过头发丝没掉血 → 玩家欢呼<strong>“我刚才极限扭过去了，我太强了！”</strong><br>
+            2. 严苛等大框擦到透明像素边就死 → 玩家摔鼠标怒骂<strong>“什么垃圾判定，明明没碰到！”</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：死板 1:1 像素碰撞 vs 极度体贴玩家的非对称偏袒</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 视觉贴图 = 碰撞框（100% 诚实）</strong>
+          机翼边缘、披风衣角甚至子弹外围的发光辉光都算命中，玩家频频冤死，挫折感爆表。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 非对称偏袒（玩家受击框 ×0.35 · 玩家攻击框 ×1.25）</strong>
+          把敌人子弹的伤害圈缩进最亮的实心内核，把玩家受击点缩到躯干核心，再套一层<strong>擦弹奖励环（Graze）</strong>——直接把躲弹幕变成肾上腺素飙升的死亡芭蕾！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：给玩家配“内死外赏”双同心圆判定</h3>
+      <ol>
+        <li>计算玩家中心与子弹中心的距离 <code>d</code>。</li>
+        <li>仅当 <code>d &lt; playerHurtR + bulletCoreR</code>（极小核心！）才判受伤。</li>
+        <li>若没死但 <code>d &lt; playerGrazeR + bulletVisualR</code>，触发擦弹火花 + 涨大招能量！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 双同心判定：内圈极小才扣血，外圈擦弹反而疯狂奖励！</span>
+<span class="kw">const</span> d = Math.<span class="fn">hypot</span>(bullet.x - player.x, bullet.y - player.y);
+<span class="kw">if</span> (d &lt; <span class="num">4</span> + bullet.coreR)       <span class="fn">takeDamage</span>();
+<span class="kw">else if</span> (d &lt; <span class="num">24</span> + bullet.visR) <span class="fn">onGrazeSpark</span>(bullet);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>全动作/射击品类必装</strong>：弹幕射击（《东方》）、平台跳跃（《蔚蓝》《空洞骑士》地刺框比画的小 30%！）、魂系翻滚与近战劈砍。</li>
+        <li><strong>PVP 公平红线</strong>：非对称偏袒是<strong>单机 PVE 爽感的绝密武器</strong>；但在严谨 PVP 竞技游戏里，必须保证攻防双方判定严格对称一致，否则会导致严重的竞技公平性争议！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《故意往子弹上蹭的“擦弹蓄力剑士”》</h3>
+      <p style="margin:0;">
+        你的必杀技不靠时间恢复，全靠外圈 <code>Graze</code> 环贴着敌方激光和火球“极限擦边”充能——弹幕越密集、你贴得越近，剑刃越快燃成金白色，逼着玩家从“怂在角落躲子弹”变成“主动冲进弹雨跳死亡芭蕾”！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-126"><span class="pill green">🎮 含交互沙盒</span><section id="demo-126" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-combat">第十三卷 · 动作战斗、弹幕几何与操控</span>
+      <span class="tag tag-diff">编号 #126 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>126. 带时间戳的搓招输入缓冲（Combo Sequence Buffer）</h2>
+    <p class="chapter-lead">
+      怎么让哪怕只有 3 个键的小游戏，也能像《街霸》《鬼泣》一样丝滑搓出<strong>波动拳（↓ → + 拳）</strong>、<strong>升龙拳（→ ↓ → + 拳）</strong>和<strong>三连重斩</strong>，而且中间手抖多按了一个废键也不会搓招失败？<strong>直接点击下方搓招按钮（或键盘 <code>S D J</code>）测试带时间戳的 450ms 模糊指令序列匹配器！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-126.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">虚拟街机摇杆（也支持键盘 W A S D + J 拳 / K 脚！）</span>
+        <button id="v126-key-d" class="btn">⬇️ 下 (S)</button>
+        <button id="v126-key-r" class="btn">➡️ 前 (D)</button>
+        <button id="v126-key-l" class="btn">⬅️ 后 (A)</button>
+        <button id="v126-key-p" class="btn active-good">👊 拳 (J)</button>
+        <button id="v126-key-k" class="btn btn-action">🦵 脚 (K)</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v126-demo-hadou" class="btn">🔥 自动演示：波动拳</button>
+        <button id="v126-demo-shoryu" class="btn">⚡ 自动演示：升龙拳</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v126-canvas" class="demo-canvas" width="720" height="420" tabindex="0"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 底部是实时流动的 <strong>450ms 时间戳按键磁带</strong>（超时自动灰化过期！）。哪怕你搓 <code>↓ → 拳</code> 时中间不小心夹了一帧废键，子序列匹配算法依然能稳稳认出并放出超级必杀！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v126-box-move" class="metric-box good">
+            <div class="metric-label">🔥 最近触发必杀技</div>
+            <div id="v126-metric-move" class="metric-value">等待搓招…</div>
+            <div id="v126-metric-ms" class="metric-sub">搓招用时：— ms</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📼 缓冲队列长度</div>
+            <div id="v126-metric-buf" class="metric-value">0 个有效键</div>
+            <div id="v126-metric-win" class="metric-sub">窗口：450 ms</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>📜 必杀技出招表（按优先级匹配）</h4>
+          <div class="bug-box">
+            • <strong>⚡ 升龙霸</strong>：<code>→ ↓ → + 拳</code>（4 键优先！）<br>
+            • <strong>🔥 波动拳</strong>：<code>↓ → + 拳</code><br>
+            • <strong>🌪️ 旋风脚</strong>：<code>↓ ← + 脚</code><br>
+            • <strong>💥 狂怒三连</strong>：<code>拳 → 拳 → 脚</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：严苛逐帧完全相等 vs 时间戳非连续子序列匹配</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 死板数组尾缀 <code>last3 === "↓→拳"</code></strong>
+          只要玩家在 <code>↓</code> 和 <code>→</code> 之间手滑蹭了一下斜方向，整个搓招瞬间作废，格斗游戏直接劝退新手。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 带时间戳子序列匹配（Subsequence Window）</strong>
+          在最近 <code>450ms</code> 的按键日志里<strong>从后往前按顺序找齐目标序列</strong>（允许中间夹杂 1~2 个手滑噪点键），并且按<strong>最长招式优先</strong>匹配——搓招跟手到令人流泪！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：6 行倒序子序列匹配函数</h3>
+      <ol>
+        <li>每次按键把 <code>{ key, time: now }</code> 压入环形缓冲，并剔除 <code>now - item.time &gt; 450</code> 的过期记录。</li>
+        <li>按招式长度从长到短遍历出招表，从末尾倒序匹配子序列。</li>
+        <li>一旦命中必杀技，立刻释放招式并<strong>清空缓冲（防止同一串键连放两次大招！）</strong>。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 6 行宽容搓招子序列匹配（允许中间夹杂轻微噪点！）</span>
+<span class="kw">function</span> <span class="fn">matchCombo</span>(buf, seq, now, maxMs = <span class="num">450</span>) {
+  <span class="kw">let</span> si = seq.length - <span class="num">1</span>;
+  <span class="kw">for</span> (<span class="kw">let</span> i = buf.length - <span class="num">1</span>; i &gt;= <span class="num">0</span> &amp;&amp; si &gt;= <span class="num">0</span>; i--) {
+    <span class="kw">if</span> (now - buf[i].t &gt; maxMs) <span class="kw">break</span>;
+    <span class="kw">if</span> (buf[i].k === seq[si]) si--;
+  }
+  <span class="kw">return</span> si &lt; <span class="num">0</span>;
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：格斗/横版清版动作（《街霸》《鬼泣》）、双键/三键极简连招游戏、音游组合技、隐藏作弊码（↑↑↓↓←→←→BA）。</li>
+        <li><strong>必杀技优先级顺序坑</strong>：<code>→ ↓ → 拳</code>（升龙）的结尾正好包含了 <code>↓ → 拳</code>（波动）！如果先把波动拳排在前面检测，玩家一辈子都搓不出升龙拳！<strong>务必把更长、更复杂的招式排在出招表最前面！</strong></li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《只有左右两键的节奏搓招武侠》</h3>
+      <p style="margin:0;">
+        手机竖屏单手就能玩！全游戏只有「轻斩」和「重斩」两个按钮，靠时间戳搓招缓冲识别出 <code>轻-轻-重（破甲）</code>、<code>重-轻-重（居合）</code>、<code>双连重（格挡反击）</code> 12 套武学连招，极简操控却打出主机级动作深度！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-127"><span class="pill green">🎮 含交互沙盒</span><section id="demo-127" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-combat">第十三卷 · 动作战斗、弹幕几何与操控</span>
+      <span class="tag tag-diff">编号 #127 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>127. 动态时间膨胀与局部慢放（Bullet Time &amp;《SUPERHOT》）</h2>
+    <p class="chapter-lead">
+      《SUPERHOT》里“你不动时间就静止、你一动子弹立刻飞驰”，以及《猎天使魔女》里“极限闪避瞬间世界放慢到 <code>0.1×</code> 而你保持 <code>0.65×</code> 帅气反杀”，底层居然只需要<strong>给不同实体乘上各自的局部 <code>timeScale</code></strong>！<strong>在画布里移动鼠标亲身试玩这两种神级时间魔法！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-127.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">时间流速规则切换</span>
+        <button id="v127-mode-superhot" class="btn active-good">⏳ SUPERHOT（你动时间才动！）</button>
+        <button id="v127-mode-witch" class="btn btn-action">🌙 魔女时间（擦弹触发 0.1× 慢放！）</button>
+        <button id="v127-mode-normal" class="btn">⏩ 普通实时 (1.0× 对比)</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v127-canvas" class="demo-canvas" width="720" height="420" style="cursor:none;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>在画布里移动或突然停住鼠标！</strong>在 SUPERHOT 模式下：手一停，全屏红弹瞬间凝固在半空（<code>0.04×</code>），让你从容观察每一条弹道；手一划，时间立刻呼啸奔腾！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v127-box-ts" class="metric-box good">
+            <div class="metric-label">⏱️ 世界时间流速 timeScale</div>
+            <div id="v127-metric-ts" class="metric-value">0.05×</div>
+            <div id="v127-metric-state" class="metric-sub">状态：子弹时间凝滞！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">⚡ 魔女时间触发 / 闪避</div>
+            <div id="v127-metric-witch" class="metric-value">0 次</div>
+            <div id="v127-metric-hero" class="metric-sub">主角局部流速：1.00×</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 慢放倍率调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>子弹时间最低流速</span><b id="v127-val-min">0.06×</b></span>
+            <input id="v127-min" type="range" min="0.02" max="0.35" step="0.02" value="0.06" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>“全局慢放”vs“局部时间差”：</strong><br>
+            千万别只把全局 <code>Time.timeScale</code> 降到 <code>0.1</code>（那样连主角自己也慢得像乌龟！）。拆成 <code>worldDt = rawDt * worldScale</code> 和 <code>playerDt = rawDt * playerScale</code>，你就能在凝固的子弹间闲庭信步反杀全场！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：硬拼手速 1.0× 实时 vs 局部时间膨胀电影慢动作</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 恒定 <code>dt</code> 实时流速</strong>
+          满屏高速弹幕扑面而来，手速普通的玩家根本来不及思考就瞬间阵亡。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 动态时间膨胀（<code>SUPERHOT</code> / <code>魔女时间</code>）</strong>
+          只需一行 <code>worldScale = lerp(minScale, 1.0, playerSpeed)</code>，直接把快节奏动作游戏升维成<strong>既能慢动作运筹帷幄、又能高速帅气收割的电影级动作解谜</strong>！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：分离 <code>worldDt</code> 与 <code>playerDt</code></h3>
+      <ol>
+        <li>每帧计算目标时间缩放率（如 SUPERHOT 按主角移动速率映射；魔女时间在擦弹时瞬间压到 <code>0.1</code>）。</li>
+        <li>用指数平滑过渡 <code>worldScale</code>，避免时间流速突兀跳变。</li>
+        <li>所有敌人、子弹用 <code>rawDt * worldScale</code> 更新；主角、摄像机和 UI 动画用 <code>rawDt * playerScale</code> 更新！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// SUPERHOT 核心：主角不动 → 世界仅 4% 流速；主角移动 → 瞬间恢复 100%！</span>
+<span class="kw">const</span> targetScale = Math.<span class="fn">min</span>(<span class="num">1.0</span>, minScale + playerSpeed / <span class="num">280</span>);
+worldScale += (targetScale - worldScale) * (<span class="num">1</span> - Math.<span class="fn">exp</span>(-<span class="num">12</span> * rawDt));
+<span class="fn">updateEnemiesAndBullets</span>(rawDt * worldScale);
+<span class="fn">updatePlayerAndCamera</span>(rawDt); <span class="cm">// 主角丝滑不受拖累！</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：动作慢放反杀（《猎天使魔女》《塞尔达》林克时间）、策略射击（《SUPERHOT》《马克思佩恩》）、技能轮盘选招慢放（《晶体管》《毁灭战士》）。</li>
+        <li><strong>听觉与视觉同步才封神</strong>：光放慢画面会显得像电脑掉帧卡顿！进入子弹时间的同时，把<strong>背景音调压低 + 加上青紫色暗角滤镜 + 粒子残影</strong>，玩家一秒就能听懂“我开大了，世界慢下来了！”</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《反 SUPERHOT：越静止世界越快》</h3>
+      <p style="margin:0;">
+        反过来设计——你只要敢停下脚步发呆，时间流速就飙到 <strong>2.5×</strong>，敌人光速扑脸；只有当你高速奔跑滑铲冲刺时，时间才优雅地慢成 <strong>0.15×</strong> 子弹时间，逼着玩家全程像动作电影主角一样狂飙不止！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-128"><span class="pill green">🎮 含交互沙盒</span><section id="demo-128" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-combat">第十三卷 · 动作战斗、弹幕几何与操控</span>
+      <span class="tag tag-diff">编号 #128 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>128. 连续碰撞检测与扫掠射线（CCD / Swept AABB）</h2>
+    <p class="chapter-lead">
+      为什么高速狙击子弹或《蔚蓝》高速冲刺经常一头“瞬移穿墙”（Tunneling）卡到地图外面？因为离散碰撞只在每帧终点查重叠，直接跨过了薄墙！<strong>点击“💥 发射超高速穿甲弹”，拖动帧率/弹速，亲眼对比上轨 🔴 离散检测（直接穿墙！）与下轨 🟢 CCD 扫掠射线（精准求出 <code>t ∈ [0,1]</code> 完美镜面反弹！）！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-128.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">高速防穿墙实测</span>
+        <button id="v128-fire" class="btn active-good">💥 同步发射超高速子弹！</button>
+        <button id="v128-auto" class="btn active">🔁 自动连发对比</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v128-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>白色虚线圆点 = 每帧采样到的离散位置</strong>！当单帧步长超过中间 12px 薄钢板厚度时：上轨离散检测直接“瞬移穿墙逃逸”；下轨 CCD 把上下两帧连成扫掠射线，精确算出撞墙时刻 <code>t</code> 并完美反弹！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box bad">
+            <div class="metric-label">🔴 离散检测穿墙事故</div>
+            <div id="v128-metric-tunnel" class="metric-value">0 次穿墙！</div>
+            <div id="v128-metric-step" class="metric-sub">单帧位移：44 px &gt; 墙厚 12 px</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">🟢 CCD 精准拦截反弹</div>
+            <div id="v128-metric-ccd" class="metric-value">0 次命中</div>
+            <div id="v128-metric-t" class="metric-sub">最近撞击时刻：t = —</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 极端测试参数（模拟低帧率 + 高弹速）</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>子弹单帧跨越步长（墙厚仅 12 px）</span><b id="v128-val-spd">46 px/帧</b></span>
+            <input id="v128-spd" type="range" min="10" max="90" step="4" value="46" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>CCD 扫掠检测为什么 100% 永不穿墙？</strong><br>
+            离散检测只问“<strong>我现在在墙里吗？</strong>”；CCD 问的是“<strong>从上一帧 <code>P₀</code> 到这一帧 <code>P₁</code> 这条扫掠线段，有没有切过墙面？</strong>”——不管速度多快、帧率掉到 15 FPS，只要切过就必然求出精确交点 <code>t ∈ [0, 1]</code>！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：逐帧点查（高速穿模）vs 连续扫掠射线（CCD）</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 离散点/圆重叠检测（Discrete）</strong>
+          上一帧在墙左边 15px，下一帧直接跳到墙右边 20px——两帧都不和薄墙重叠，子弹幽灵般穿墙飞走！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 连续碰撞检测（CCD / Ray-Slab Sweep）</strong>
+          把移动向量 <code>P₀ → P₁</code> 与被扩张了子弹半径的墙体 AABB 做一次 <strong>Slab 射线相交</strong>，精准得出撞击时刻 <code>t</code>、撞击点与法线，剩余的 <code>(1 - t)</code> 时间立刻沿着反射方向继续走完！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3 步搞定高速弹球/子弹 CCD 反弹</h3>
+      <ol>
+        <li>计算本帧位移向量 <code>dx = vx * dt, dy = vy * dt</code>。</li>
+        <li>用线段 <code>(x, y) → (x + dx, y + dy)</code> 对所有障碍物（外扩半径 <code>r</code>）求最小交点参数 <code>t ∈ [0, 1]</code>。</li>
+        <li>若撞击，先把物体精准挪到 <code>x + dx * t</code>，翻转法向速度，再用剩余 <code>(1 - t)</code> 走完反弹距离！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 1D 墙壁 X = wallX 的精确扫掠撞击时刻 t ∈ [0, 1]</span>
+<span class="kw">const</span> t = (wallX - r - prevX) / (nextX - prevX);
+<span class="kw">if</span> (t &gt;= <span class="num">0</span> &amp;&amp; t &lt;= <span class="num">1</span>) {
+  x = prevX + (nextX - prevX) * t; <span class="cm">// 精准停在墙面！</span>
+  vx = -vx;                        <span class="cm">// 剩余 (1-t) 步长继续反弹！</span>
+  x += vx * dt * (<span class="num">1</span> - t);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：高速狙击/弹球/台球、冲刺穿刺技能（《蔚蓝》《武士零》）、低帧率手机端物理防穿模。</li>
+        <li><strong>别给全场 5000 个慢速单位全开 CCD</strong>：CCD 计算成本高于普通 AABB。只在物理引擎里给<strong>高速投射物（Bullet）和主角</strong>勾选 <code>Continuous</code>，慢速箱子和杂物继续用廉价离散碰撞，性能与精度双赢！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《一帧斩穿 20 人的居合扫掠剑》</h3>
+      <p style="margin:0;">
+        用 CCD 扫掠射线把角色瞬间冲刺的起点和终点连成一道光刃，按交点参数 <code>t</code> 从小到大把沿途切中的 15 个敌人排好队——画面定格 0.2 秒后，敌人按 <code>t</code> 的先后顺序每隔 50ms 依次爆开金色斩击火花，帅到让人起鸡皮疙瘩！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-129"><span class="pill green">🎮 含交互沙盒</span><section id="demo-129" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-combat">第十三卷 · 动作战斗、弹幕几何与操控</span>
+      <span class="tag tag-diff">编号 #129 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>129. 软锁定与子弹磁吸（Aim Assist &amp; Target Magnet）</h2>
+    <p class="chapter-lead">
+      为什么《光环》《命运 2》和《哈迪斯》用手柄或触屏打起来依然准到像神枪手，而且玩家完全察觉不到系统在帮自己作弊？秘密就是<strong>±7° 无感扇形软锁 + 轻微子弹磁吸（Bullet Magnetism）</strong>！<strong>点击画布向移动靶机开火，开关“🧲 子弹磁吸辅助”亲自感受准度暴涨的丝滑手感！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-129.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">辅助瞄准射击场（点击画布开火！）</span>
+        <button id="v129-mode-on" class="btn active-good">🧲 开启软锁定 + 子弹磁吸</button>
+        <button id="v129-mode-off" class="btn">🔴 关闭辅助（纯手工硬瞄）</button>
+        <label class="toggle-chip"><input id="v129-debug" type="checkbox" checked /> 📐 透视隐藏磁吸扇形锥</label>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v129-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>故意瞄准高速靶机旁边偏一点点点击开火！</strong>开启软锁时，只要目标落入青色 <strong>±8° 磁吸扇形锥</strong> 内，子弹就会悄悄修正几度精准命中并亮起 <code>🧲 MAGNET!</code>，让你感觉自己枪法出神入化！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v129-box-acc" class="metric-box good">
+            <div class="metric-label">🎯 综合实测命中率</div>
+            <div id="v129-metric-acc" class="metric-value">0%</div>
+            <div id="v129-metric-shots" class="metric-sub">命中 0 / 射击 0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🧲 磁吸暗中救场次数</div>
+            <div id="v129-metric-saves" class="metric-value">0 发</div>
+            <div id="v129-metric-cone" class="metric-sub">磁吸半角：±8°</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 辅助磁吸锥角度</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>子弹磁吸半角 Cone（5°–10° 最无感！）</span><b id="v129-val-cone">8°</b></span>
+            <input id="v129-cone" type="range" min="2" max="18" step="1" value="8" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>“好辅助”与“烂自瞄”的一线之隔：</strong><br>
+            • 半角 ≤ <strong>8°</strong>：玩家以为是自己压枪神准，成就感爆棚；<br>
+            • 半角 ≥ <strong>20°</strong>：子弹明显拐直角弯飞向敌人，玩家立刻出戏觉得“在玩自动挂机游戏”！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：差 2 像素就打空（挫败）vs ±7° 微磁吸（神枪手手感）</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 零辅助纯像素射线射击</strong>
+          在手柄摇杆、手机触屏或高速俯视角肉鸽里，敌人飘忽移动时 70% 的子弹都擦肩飞过，打起来极其憋屈。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 软锁定扇形锥 + 子弹微磁吸（Bullet Magnetism）</strong>
+          开火瞬间在瞄准方向 ±7° 扇形内搜寻角度偏差最小的敌人，把出膛角度悄悄朝目标拉偏几度——<strong>既保留瞄准成就感，又彻底消灭“擦耳打空”的恼火！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：5 行点积夹角筛选 + 软锁偏移</h3>
+      <ol>
+        <li>计算玩家瞄准单位向量 <code>aimDir</code> 与每个敌人方向 <code>toEnemy</code> 的角度差 <code>angDiff</code>。</li>
+        <li>挑出 <code>Math.abs(angDiff) &lt;= maxConeRad</code> 里夹角最小的那个目标！</li>
+        <li>把子弹实际出膛角设为指向该敌人（或按 <code>0.85</code> 权重平滑拉近），丝滑无比！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 5 行子弹磁吸：在 ±7° 扇形锥内悄悄修正最贴近准星的目标！</span>
+<span class="kw">let</span> fireAngle = rawAimAngle;
+<span class="kw">const</span> target = <span class="fn">findClosestAngleEnemy</span>(player, rawAimAngle, <span class="num">7</span> * DEG2RAD);
+<span class="kw">if</span> (target) {
+  fireAngle = Math.<span class="fn">atan2</span>(target.y - player.y, target.x - player.x);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：双摇杆/俯视角动作射击（《哈迪斯》《挺进地牢》）、手柄/手游 FPS（《光环》《使命召唤手游》）、近战挥砍自动跨步吸附。</li>
+        <li><strong>绝不穿墙锁敌！</strong>：软锁筛选目标时，必须顺手做一次<strong>视线遮挡检查（Line of Sight）</strong>——否则玩家明明想打门前的怪，磁吸却把子弹拐去打墙后面的敌人，立刻穿帮！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《彻底删掉准星的极简动作射击》</h3>
+      <p style="margin:0;">
+        直接干掉传统丑陋的十字准星！玩家只需朝大概方向推摇杆，系统用软锁定在最近敌人脚下投出一圈发光锁定符文——你把 100% 精力全花在华丽走位、翻滚和连招节奏上，单手也能打出电影级枪斗术！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-130"><span class="pill green">🎮 含交互沙盒</span><section id="demo-130" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-combat">第十三卷 · 动作战斗、弹幕几何与操控</span>
+      <span class="tag tag-diff">编号 #130 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>130. 战场进攻令牌系统（Combat Token / Attack Ticket System）</h2>
+    <p class="chapter-lead">
+      为什么《刺客信条》《蝙蝠侠：阿卡姆》《师父》里 10 个壮汉把你团团围住，却总是一个个轮流冲上来让你帅气反杀？不是 AI 笨，而是后台有个<strong>“进攻令牌池（最多只发 2 张票）”</strong>！<strong>切换「🟢 开启令牌池」vs「🔴 关闭令牌（10 人同帧秒杀！）」，还可以直接点击头顶亮红票的敌人一脚踹飞打断抢票！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-130.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">1 vs 10 功夫道场控制</span>
+        <button id="v130-mode-token" class="btn active-good">🟢 开启进攻令牌池（电影级以一敌十！）</button>
+        <button id="v130-mode-chaos" class="btn">🔴 关闭令牌（10 人同帧群殴秒杀！）</button>
+        <button id="v130-reset" class="btn">🔄 重置主角满血</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v130-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>直接点击头顶亮起 🎫 红色进攻令牌的敌人，即可一脚踹飞并强制没收他的令牌！</strong>观察没抢到票的 8 个小弟如何在外圈游走换位、举拳叫嚣演戏，绝不胡乱一拥而上！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v130-box-hp" class="metric-box good">
+            <div class="metric-label">❤️ 主角剩余生命值</div>
+            <div id="v130-metric-hp" class="metric-value">100 / 100</div>
+            <div id="v130-metric-kicks" class="metric-sub">已打断抢票：0 次</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🎫 当前已发放进攻令牌</div>
+            <div id="v130-metric-tk" class="metric-value">2 / 2 张</div>
+            <div id="v130-metric-act" class="metric-sub">外圈演戏中：8 人</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 令牌池上限（直接决定游戏难度！）</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>同时允许进攻的最大令牌数</span><b id="v130-val-max">2 张票</b></span>
+            <input id="v130-max" type="range" min="1" max="5" step="1" value="2" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>电影感动作设计的终极秘密：</strong><br>
+            • <strong>有票敌人（🎫 亮红光）</strong>：切入内圈冲锋挥拳，打完或被踹飞后把票归还池子并进入 2 秒冷却；<br>
+            • <strong>无票敌人（灰蓝圈）</strong>：绝不原地发呆！在外圈保持距离绕圈换位、假动作虚晃，让场面热火朝天却 100% 公平可读！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：10 个 AI 独立寻路同帧秒杀 vs 令牌池编排的功夫大片</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 每个敌人各自为战（无全局令牌）</strong>
+          10 个敌人挤成一个肉团，同一帧 10 把刀同时劈在你身上，血条瞬间蒸发，根本没有反击空间。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 战场进攻令牌池（Combat Token Manager）</strong>
+          只需一个全局整数 <code>availableTokens = 2</code>！抢到票的才能出手，没票的自动外圈游走演戏——既给你“孤胆英雄单挑十人”的震撼，又保证每一拳都清晰可弹反！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：全局计数器 + 归还冷却（8 行代码！）</h3>
+      <ol>
+        <li>维护一个全局令牌池 <code>tokens = 2</code>（还可拆成 <code>meleeTokens = 2, rangedTokens = 1</code>）。</li>
+        <li>离主角近、且冷却结束的敌人调用 <code>requestToken()</code>，成功才进入 <code>ATTACK</code> 状态，否则执行 <code>CIRCLE_TAUNT</code> 绕圈演戏！</li>
+        <li>攻击结束、死亡或被打断时立刻 <code>tokens++</code> 归还令牌，下一位小弟无缝接棒冲上！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 8 行搞定《阿卡姆/师父/DOOM》同款进攻令牌调度器！</span>
+<span class="kw">if</span> (enemy.state === <span class="str">'CIRCLE'</span> &amp;&amp; enemy.cd &lt;= <span class="num">0</span> &amp;&amp; freeTokens &gt; <span class="num">0</span>) {
+  freeTokens--;
+  enemy.hasToken = <span class="kw">true</span>;
+  enemy.state = <span class="str">'ATTACK'</span>;
+}
+<span class="cm">// 打完或被主角踹飞时立刻归还令牌：</span>
+<span class="kw">function</span> <span class="fn">releaseToken</span>(e) { <span class="kw">if</span> (e.hasToken) { e.hasToken = <span class="kw">false</span>; freeTokens++; e.cd = <span class="num">2.0</span>; } }</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：一切群战动作游戏（《刺客信条》《蝙蝠侠》《师父》《鬼泣》《DOOM 永恒》《战神》）。</li>
+        <li><strong>“视野外偷袭”防恶心技巧</strong>：《鬼泣》和《DOOM》还有一条铁律——<strong>摄像头画面之外的敌人申请令牌权重降低 90%</strong>，甚至干脆禁止屏幕外直接发冷枪！把令牌优先发给玩家正前方的敌人，体验直接封神！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《靠难度滑块动态调令牌数，不靠血牛涨血量》</h3>
+      <p style="margin:0;">
+        最蠢的“困难模式”是把小怪血量乘以 3 变成刮痧海绵；高级的“宗师难度”只把进攻令牌池从 <strong>1 张票 → 3 张票</strong>，小怪依然两刀秒，但你必须同时应对三方夹击的极限弹反，爽感天壤之别！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-12.html">← 上一卷</a><a href="vol-14.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

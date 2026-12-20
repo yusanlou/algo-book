@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第六卷：关卡结构、谜题与叙事生成（51–60）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-05.html">← 上一卷</a><a href="vol-07.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第六卷：关卡结构、谜题与叙事生成（51–60）</h1><span class="pill green">🎮 含交互沙盒</span><p>核心关键词：<strong>有脑子的自动设计</strong>——不止生成地形，连“先找钥匙再开门”、“凶杀推理逻辑”和“角色爱恨情仇”都能靠算法长出来。</p>
+<div class="anchors"><a href="#algo-51" title="图论重写与“钥匙-锁”箱庭生成（Graph Rewriting）">🎮#51</a><a href="#algo-52" title="模拟退火与自动求解器反向挖关（Simulated Annealing &amp; Solver）">🎮#52</a><a href="#algo-53" title="马尔可夫链与上下文无关文法（Markov Chain &amp; Tracery）">🎮#53</a><a href="#algo-54" title="约束满足问题与推理案生成器（CSP / SAT Solver）">🎮#54</a><a href="#algo-55" title="故事卡片系统（Storylets / Quality-Based Narrative）">🎮#55</a><a href="#algo-56" title="戏剧弧线管理器（Drama Manager）">🎮#56</a><a href="#algo-57" title="拓扑排序与有向无环图（DAG &amp; Topological Sort）">🎮#57</a><a href="#algo-58" title="力导向图布局（Force-Directed Graph）">🎮#58</a><a href="#algo-59" title="对称群与壁纸群生成（Wallpaper Groups / 万花筒对称）">🎮#59</a><a href="#algo-60" title="指令日志与确定性时间倒流（Command Log &amp; State Snapshot）">🎮#60</a></div><article id="algo-51"><span class="pill green">🎮 含交互沙盒</span><section id="demo-51" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第六卷 · 关卡结构、谜题与叙事</span>
+      <span class="tag tag-diff">编号 #51 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>51. 图论重写与“钥匙-锁”箱庭生成（Graph Rewriting）</h2>
+    <p class="chapter-lead">
+      为什么大多数随机地牢只是“盲目走迷宫”，而《塞尔达》和《Unexplored》却能随机长出<strong>“先看见锁门 → 绕一大圈拿钥匙 → 豁然开朗抄近道回来开门”</strong>的顶级箱庭？<strong>一步步点击“✨ 执行图重写规则”，看 4 个抽象节点如何裂变成一座严丝合缝的循环箱庭地牢！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-51.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">箱庭图重写步骤</span>
+        <button id="v51-step" class="btn active-good">✨ 下一步：展开重写规则</button>
+        <button id="v51-play" class="btn btn-action">🏃 模拟玩家通关路线</button>
+        <button id="v51-regen" class="btn">🎲 重生新箱庭拓扑</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v51-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 观察 4 阶段演化：<strong>① 极简主干（起点→锁→Boss）</strong> → <strong>② 插入钥匙支路</strong> → <strong>③ 展开守卫/陷阱/宝藏房</strong> → <strong>④ 接回单向近道（Loop）</strong>，保证 100% 可通关绝无死锁！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🗺️ 当前重写阶段</div>
+            <div id="v51-metric-stage" class="metric-value">阶段 4/4</div>
+            <div id="v51-metric-rule" class="metric-sub">已生成单向近道闭环</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🔑 锁钥可解性校验</div>
+            <div id="v51-metric-valid" class="metric-value">100% 可通</div>
+            <div id="v51-metric-rooms" class="metric-sub">房间数：9 · 闭环：2</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 重写复杂度</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>锁钥嵌套深度（1=单把钥匙 · 2=双锁连环）</span><b id="v51-val-depth">2 层</b></span>
+            <input id="v51-depth" type="range" min="1" max="2" step="1" value="2" />
+          </label>
+          <div id="v51-log" class="bug-box" style="margin-top:8px;">
+            <strong>为什么先写“逻辑图”再摆“几何房间”？</strong><br>
+            传统地牢先铺格子再硬塞钥匙，极易把钥匙塞进锁门后面造成死锁；<strong>图论重写倒过来</strong>：先在抽象图里 100% 锁死“起点→钥匙→锁→终点”的因果顺序，再把节点展开成房间，天生零死锁且自带精妙回环！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：盲目随机迷宫 vs 有“设计意图”的图重写箱庭</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统纯几何随机地牢（BSP / 醉汉漫步）</strong>
+          房间连成一棵枯燥的树，走完一条死胡同只能原路折返；放钥匙和锁时必须反复回溯验证，常常出现“一路平推毫无节奏起伏”。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 图论重写箱庭（Cyclic Dungeon Generation）</strong>
+          把“先见锁门勾起好奇 → 绕路冒险 → 拿到能力 → 打开单向捷径回入口”的经典设计模板写成重写规则，让随机地图拥有人工雕琢的<strong>“魂系/银河城捷径爽感”</strong>！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：定义几条图替换规则即可无限扩写</h3>
+      <ol>
+        <li>从极简初始图出发：<code>Start → Lock(A) → Goal</code>。</li>
+        <li><strong>规则 1（生钥匙支路）</strong>：在 <code>Lock(A)</code> 之前的任意可达节点挂出支路 <code>→ Guard → Key(A)</code>。</li>
+        <li><strong>规则 2（造循环近道）</strong>：在 <code>Key(A)</code> 之后连一条单向捷径回到 <code>Start</code> 或 <code>Lock(A)</code> 门口，告别枯燥走回头路！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 图重写核心：把一条边 (A → B) 替换成带支路与近道的小箱庭</span>
+<span class="kw">function</span> <span class="fn">applyKeyLockRule</span>(graph, lockNode) {
+  <span class="kw">const</span> hub = graph.<span class="fn">pickReachableBefore</span>(lockNode);
+  <span class="kw">const</span> key = graph.<span class="fn">addNode</span>(<span class="str">'KEY'</span>, lockNode.color);
+  graph.<span class="fn">connect</span>(hub, <span class="str">'GUARD'</span>, key);
+  graph.<span class="fn">connectOneWay</span>(key, hub); <span class="cm">// 拿完钥匙一键抄近道回去！</span>
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：动作肉鸽地牢（《Unexplored》《以撒》《死亡细胞》）、迷你银河恶魔城、解谜神庙、剧情探索关卡。</li>
+        <li><strong>几何嵌入失败处理</strong>：抽象拓扑图很完美，但把节点拍到 2D 网格上时偶尔会撞车重叠。实战中用 <strong>力导向微调 + 网格回溯重试（通常 &lt;5 次）</strong> 就能 100% 干净落地！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《15 分钟一局的随机微型银河城》</h3>
+      <p style="margin:0;">
+        把“钥匙-锁”里的钥匙升级成<strong>二段跳 / 冲刺 / 钩爪</strong>三大能力！每局游戏用图重写生成一座 18 房间立体微型城堡，让你在 15 分钟内完整体验“看见高台够不到 → 绕路拿二段跳 → 豁然开朗打通捷径”的浓缩银河城爽感！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-52"><span class="pill green">🎮 含交互沙盒</span><section id="demo-52" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第六卷 · 关卡结构、谜题与叙事</span>
+      <span class="tag tag-diff">编号 #52 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>52. 模拟退火与自动求解器反向挖关（Simulated Annealing &amp; BFS）</h2>
+    <p class="chapter-lead">
+      做解谜游戏最痛苦的就是“想不出巧妙关卡，还怕一不小心做出死关”。<strong>点击“🔥 启动退火反向挖关”，亲眼看机器在 6×6 迷你推箱子棋盘上疯狂微调墙壁与箱子，用 BFS 自动算出最优步数，硬生生把一道 3 步水关进化成 15+ 步的烧脑神关！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-52.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">自动挖关引擎</span>
+        <button id="v52-evolve" class="btn active-good">🔥 退火挖神关（迭代 120 轮）</button>
+        <button id="v52-play" class="btn btn-action">▶️ 播放 BFS 最优通关解法</button>
+        <button id="v52-reset" class="btn">🎲 随机新草稿关</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v52-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左侧 = 6×6 迷你推箱子棋盘（角色 🤖 把箱子 📦 推上金色目标点 ⭐）；右侧 = <strong>模拟退火能量/最优步数攀升曲线</strong>——偶尔允许“暂时变差”跳出局部平庸关，最终挖出绝妙高步数神关！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🏆 当前最优解最短步数</div>
+            <div id="v52-metric-steps" class="metric-value">0 步</div>
+            <div id="v52-metric-status" class="metric-sub">BFS 校验：100% 可解</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🌡️ 退火温度 / 迭代</div>
+            <div id="v52-metric-temp" class="metric-value">T = 1.00</div>
+            <div id="v52-metric-iter" class="metric-sub">已评估 0 个候选关</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 关卡目标设定</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>箱子数量（越多状态空间越烧脑）</span><b id="v52-val-boxes">2 个</b></span>
+            <input id="v52-boxes" type="range" min="1" max="3" step="1" value="2" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么“纯爬山”挖不出神关，必须用“模拟退火”？</strong><br>
+            如果只接受“步数变长”的改动，算法会死卡在 6 步的小土坡上；模拟退火在高温期按 <code>exp(ΔE / T)</code> 概率故意接受轻微退步，从而跨过死胡同，挖出绕路腾挪的 18 步神仙关！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：人肉苦思冥想 vs 机器反向“淘金”</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 纯人工手摆谜题</strong>
+          策划花半小时摆出一关，测了半天发现根本无解，或者被玩家发现 3 步逃课捷径，心态崩溃。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 BFS 求解器 + 模拟退火演化</strong>
+          机器 1 秒就能试错上百次微调，只保留<strong>“BFS 严格证明有解，且最短步数极长、必须反复腾挪”</strong>的极品关卡——连你这个作者自己玩都会拍案叫绝！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：评估函数（BFS 最短步数）+ 退火接受准则</h3>
+      <ol>
+        <li>对当前棋盘做一次微小扰动（移动一堵墙、换一个箱子或目标点位置）。</li>
+        <li>用 <strong>BFS</strong> 搜出新棋盘的最短通关步数 <code>newScore</code>（无解则直接淘汰）。</li>
+        <li>若 <code>newScore &gt;= oldScore</code> 直接采纳；否则以概率 <code>Math.exp((newScore - oldScore) / T)</code> 采纳，同时逐步降温 <code>T *= 0.97</code>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 模拟退火反向挖关核心循环（仅 6 行！）</span>
+<span class="kw">const</span> candidate = <span class="fn">mutateBoard</span>(current);
+<span class="kw">const</span> steps = <span class="fn">bfsShortestSteps</span>(candidate);
+<span class="kw">if</span> (steps &gt; <span class="num">0</span>) {
+  <span class="kw">const</span> delta = steps - bestSteps;
+  <span class="kw">if</span> (delta &gt;= <span class="num">0</span> || Math.<span class="fn">random</span>() &lt; Math.<span class="fn">exp</span>(delta / temp)) {
+    current = candidate; bestSteps = steps;
+  }
+}
+temp *= <span class="num">0.97</span>;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：推箱子、华容道、滑冰解谜（宝可梦冰窟）、一笔画、激光折射、每日挑战无限题库。</li>
+        <li><strong>“假高分”避坑</strong>：只拿“总步数最长”当指标，算法可能会挖出一条长达 20 格的空走廊来骗步数！在打分函数里改为统计<strong>“推动箱子次数 + 方向切换次数”</strong>，挖出来的关立刻全是干货！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《全服每日一题：5×5 不可能的迷你棋盘》</h3>
+      <p style="margin:0;">
+        每天零点在后台用模拟退火跑 30 秒，挑出当天步数最惊艳的一道 5×5 极简谜题推送给全服玩家——并且用 BFS 算出的精确最优步数作为“金牌标准”，让全服卷王比拼谁能追平 AI 的神仙步数！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-53"><span class="pill green">🎮 含交互沙盒</span><section id="demo-53" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第六卷 · 关卡结构、谜题与叙事</span>
+      <span class="tag tag-diff">编号 #53 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>53. 马尔可夫链与上下文无关文法（Markov Chain &amp; Tracery）</h2>
+    <p class="chapter-lead">
+      没钱请十个文案策划，怎么让地牢里 1000 件奇珍异宝和酒馆八卦句句带梗、绝不重样？<strong>点一下“✨ 生成新传说”，在画布上亲眼看 Tracery 文法树如何像细胞分裂一样，从一句骨架模板瞬间爆出充满黑色幽默的完整文物履历！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-53.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">生成引擎切换</span>
+        <button id="v53-mode-tracery" class="btn active-good">🌳 Tracery 上下文无关文法</button>
+        <button id="v53-mode-markov" class="btn">🔗 马尔可夫链（状态转移续写）</button>
+      </div>
+      <div class="toolbar-group">
+        <button id="v53-gen" class="btn btn-action">✨ 再生成一条！</button>
+        <button id="v53-theme" class="btn">🎭 切换风格：奇幻文物</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v53-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>Tracery 模式</strong>会逐层点亮符号展开树（<code>#起源# → #修饰# + #器物# + #诅咒#</code>）；<strong>马尔可夫模式</strong>会画出词与词之间的概率转移网络，看高亮小球一路跳转拼出奇幻怪谈！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🌌 组合天文空间</div>
+            <div id="v53-metric-combos" class="metric-value">14,400 种</div>
+            <div id="v53-metric-rules" class="metric-sub">仅用 6 条词库规则！</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">⚡ 单次展开耗时</div>
+            <div id="v53-metric-ms" class="metric-value">0.08 ms</div>
+            <div id="v53-metric-depth" class="metric-sub">展开深度：3 层</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>📜 本次生成的完整文本</h4>
+          <div id="v53-output" style="background:var(--paper-soft);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13.5px;line-height:1.65;min-height:84px;">
+            点击上方“✨ 再生成一条”查看展开结果…
+          </div>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>Tracery vs 马尔可夫链怎么选？</strong><br>
+            • 要<strong>逻辑通顺、有反转笑点</strong>（装备传说/任务简报）→ 用 <strong>Tracery 文法</strong>；<br>
+            • 要<strong>魔性起名、外星地名、古神呓语</strong> → 用 <strong>马尔可夫链</strong>！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：20 条固定台词轮播 vs 组合爆炸的文法宇宙</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 写死字符串数组（20 条写死文案）</strong>
+          玩家进 3 次酒馆就把台词背下来了，世界瞬间露馅成冰冷的复读机。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Tracery 嵌套文法（10 行词表 = 几万种组合）</strong>
+          通过 <code>#符号#</code> 多层嵌套组合，只需极少手工润色的高质量短语，就能零成本、零延迟、100% 离线爆产出极具网感与世界观味道的无限文本！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3 行正则递归就能写出迷你 Tracery！</h3>
+      <ol>
+        <li>把词库写成一个普通 JSON 字典，键是 <code>#占位符#</code>，值是候选短语数组（短语里还可以继续嵌套其他 <code>#占位符#</code>！）。</li>
+        <li>用正则把文本里的 <code>#key#</code> 递归随机替换，直到不再包含 <code>#</code> 符号即可！</li>
+      </ol>
+      <pre class="code-block"><span class="kw">const</span> grammar = {
+  origin: [<span class="str">"#adj#的#item#，曾属于#owner#，#twist#。"</span>],
+  adj:    [<span class="str">"生锈"</span>, <span class="str">"发着微光"</span>, <span class="str">"微微发烫"</span>],
+  item:   [<span class="str">"怀表"</span>, <span class="str">"黄铜钥匙"</span>, <span class="str">"断剑"</span>],
+  owner:  [<span class="str">"失眠的炼金师"</span>, <span class="str">"逃税的公爵"</span>],
+  twist:  [<span class="str">"靠近真话时会剧烈震动"</span>, <span class="str">"背面刻着退货热线"</span>]
+};
+<span class="kw">const</span> expand = s =&gt; s.<span class="fn">replace</span>(<span class="str">/#(\w+)#/g</span>, (_, k) =&gt; <span class="fn">expand</span>(<span class="fn">pick</span>(grammar[k])));</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：肉鸽装备传说与墓志铭、城镇/星系/NPC 程序化起名、克苏鲁日记碎片、模拟经营新闻头条与顾客吐槽。</li>
+        <li><strong>告别“燕麦粥效应”</strong>：如果词库全是平庸形容词（“巨大的红剑”“锋利的蓝剑”），组合再多也像一碗味同嚼蜡的燕麦粥。秘诀是把<strong>30% 的词条写成带具体生活细节或荒诞反差的强记忆点</strong>！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《古董打假鉴宝师》</h3>
+      <p style="margin:0;">
+        用 Tracery 给每件古董自动生成一段“朝代 + 材质 + 名人轶事”的华丽履历，并随机往其中 50% 的赝品里故意塞入 1 个时空矛盾（比如“唐朝皇帝用来刷朋友圈的青花瓷”）。玩家边看荒诞文案边一键打假，乐趣爆棚！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-54"><span class="pill green">🎮 含交互沙盒</span><section id="demo-54" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第六卷 · 关卡结构、谜题与叙事</span>
+      <span class="tag tag-diff">编号 #54 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>54. 约束满足问题与推理案生成器（CSP / SAT Solver）</h2>
+    <p class="chapter-lead">
+      侦探游戏通常通关一次就彻底剧透了，怎么让机器无限生成<strong>“100% 逻辑严密、有且仅有唯一真凶”</strong>的密室谋杀案？<strong>点击“🔍 投入下一条线索”，亲眼看 CSP 约束传播引擎如何在逻辑矩阵里疯狂打叉排除，最后只剩唯一真凶！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-54.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">雪山庄园谋杀案推理</span>
+        <button id="v54-clue" class="btn active-good">🔍 投入下一条线索（CSP 剪枝）</button>
+        <button id="v54-solve" class="btn btn-action">⚡ 一次全投锁定真凶</button>
+        <button id="v54-regen" class="btn">🎲 生成全新唯一解案件</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v54-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 画布展示 4 位嫌疑人（管家/医生/画家/公爵）的 <strong>行踪 × 凶器</strong> 约束真值矩阵——每投入一条新线索，CSP 引擎自动触发连锁排除（🔴 叉掉不可能组合，🟢 锁死唯一真凶！）。</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v54-box-sol" class="metric-box">
+            <div class="metric-label">🕵️ 剩余可能组合数</div>
+            <div id="v54-metric-sols" class="metric-value">64 种</div>
+            <div id="v54-metric-state" class="metric-sub">尚未锁定唯一解</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">📜 已曝光线索进度</div>
+            <div id="v54-metric-clues" class="metric-value">0 / 5 条</div>
+            <div id="v54-metric-culprit" class="metric-sub">真凶：推理中…</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>📋 案件线索卷宗（逐条触发约束剪枝）</h4>
+          <div id="v54-clue-list" style="font-size:12px;background:var(--paper-soft);border:1px solid var(--border);border-radius:8px;padding:8px 10px;line-height:1.65;min-height:112px;">
+            点击“🔍 投入下一条线索”开始逻辑推导…
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：写死剧本一局剧透 vs CSP 无限逻辑推理机</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统手工写死侦探剧本</strong>
+          策划写一桩密室案要对三周时间线，生怕出现逻辑漏洞；而且玩家通完关背出凶手，游戏立刻失去重玩价值。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 CSP / SAT 约束求解生成器</strong>
+          随机定好真相后，算法一边抽选“不在场证明/凶器/血迹线索”，一边用求解器实时数<strong>当前还剩几种合法解</strong>——直到解的个数恰好等于 <code>1</code> 为止，100% 保证可推且零漏洞！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：反向出题 + 唯一解计数校验</h3>
+      <ol>
+        <li>先随机生成完整真相（如：<code>凶手=画家，现场=温室，凶器=银烛台</code>）。</li>
+        <li>生成一批与真相不矛盾的候选逻辑陈述（如“医生没去过温室”“持毒药的人在书房”）。</li>
+        <li>逐条加入线索池并用 CSP 求解器统计合法解数 <code>countSolutions(clues)</code>，直到解数降为 <strong>恰好 1</strong>，且删掉任意一条都会变成 &gt;1（无废话线索！）。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// CSP 自动出题铁律：一直加线索直到全宇宙只剩唯一解！</span>
+<span class="kw">while</span> (<span class="fn">countValidWorlds</span>(allWorlds, activeClues) &gt; <span class="num">1</span>) {
+  <span class="kw">const</span> clue = <span class="fn">pickMostPruningClue</span>(candidateClues, truth);
+  activeClues.<span class="fn">push</span>(clue);
+}
+<span class="cm">// 此时 activeClues 100% 逻辑闭环，绝无二义性！</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：无限重玩侦探推理（《凶影疑云》）、数独/扫雷/非ogram 无猜题库、角色排班与外交阵营矛盾生成。</li>
+        <li><strong>难度别太干瘪</strong>：如果算法只挑“A 不是凶手”这种直白排除，玩起来像做填表题。给线索池多加<strong>跨维度关联约束</strong>（如“在书房的人一定拿着毒药”“凶手和管家不在相邻房间”），瞬间有了阿加莎推理味！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《10 分钟肉鸽雪山谋杀案》</h3>
+      <p style="margin:0;">
+        每局用 CSP 生成一桩全新案件，但玩家只有 <strong>5 次审讯行动点</strong>——嫌疑人里还有 1 个“爱撒谎的胆小鬼”，必须结合真假口供的逻辑约束找出矛盾点指认真凶！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-55"><span class="pill green">🎮 含交互沙盒</span><section id="demo-55" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第六卷 · 关卡结构、谜题与叙事</span>
+      <span class="tag tag-diff">编号 #55 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>55. 故事卡片系统（Storylets / Quality-Based Narrative）</h2>
+    <p class="chapter-lead">
+      还在画像蜘蛛网一样崩溃的“分支对话树”吗？《堕落伦敦》和《漫野奇谭》早已把剧情拆成了一张张带触发条件的<strong>独立故事卡片（Storylets）</strong>！<strong>拖动右侧角色状态滑块，或直接点击画布上亮起的金卡触发剧情，亲眼看状态如何像多米诺骨牌一样自动串出一整部专属冒险史诗！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-55.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">世界状态快捷情景</span>
+        <button id="v55-preset-rich" class="btn active-good">💰 富甲一方·晴天</button>
+        <button id="v55-preset-broke" class="btn btn-action">🌧️ 穷困潦倒·雨夜背叛</button>
+        <button id="v55-preset-mad" class="btn">👁️ 低理智·古神低语</button>
+        <button id="v55-reset" class="btn">🔄 重置冒险日记</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v55-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>直接点击画布上任意一张亮起的绿色/金色故事卡即可游玩！</strong>暗灰卡表示当前世界状态未满足触发条件；每次游玩都会改写你的金币/信任/理智，立刻解锁意想不到的下一幕！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🃏 当前可触发故事卡</div>
+            <div id="v55-metric-open" class="metric-value">3 / 8 张</div>
+            <div id="v55-metric-day" class="metric-sub">冒险第 1 天</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🌧️ 天气状态</div>
+            <div id="v55-metric-weather" class="metric-value">☀️ 晴朗</div>
+            <div id="v55-metric-played" class="metric-sub">已触发 0 幕剧情</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 实时改写世界状态（Qualities）</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>💰 随身金币 (Gold)</span><b id="v55-val-gold">45</b></span>
+            <input id="v55-gold" type="range" min="0" max="100" step="5" value="45" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>🤝 队友信任度 (Trust)</span><b id="v55-val-trust">60</b></span>
+            <input id="v55-trust" type="range" min="0" max="100" step="5" value="60" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>🧠 理智值 (SAN)</span><b id="v55-val-san">80</b></span>
+            <input id="v55-san" type="range" min="0" max="100" step="5" value="80" />
+          </label>
+          <div id="v55-log" style="font-size:12px;background:var(--paper-soft);border:1px solid var(--border);border-radius:8px;padding:7px 10px;line-height:1.55;min-height:52px;margin-top:6px;">
+            📖 点击画布中亮起的故事卡，开始谱写你的涌现剧情…
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：指数爆炸的分支树 vs 模块化 Storylets 卡片池</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统分支对话树（Branching Tree）</strong>
+          每做 1 个二选一，剧情量就翻倍；做 10 层选择就要写 1024 条分支，写到第 3 章策划就不得不“假选项强行收束”，玩家一眼看穿！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 故事卡片池（Storylets / QBN）</strong>
+          每张卡完全解耦，只需声明“什么状态能触发我”和“演完会改写哪些状态”。往池子里随时塞 50 张新卡，不用改任何旧连线，就能涌现出成千上万种独一无二的命运链条！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：把剧情写成“条件谓词 + 状态副作用”数组</h3>
+      <ol>
+        <li>维护一个扁平的世界状态字典 <code>state = { gold, trust, san, rain, hasScar }</code>。</li>
+        <li>每张 Storylet 只需写 <code>when(state) =&gt; boolean</code>（准入条件）和 <code>apply(state)</code>（执行后果）。</li>
+        <li>每回合 <code>cards.filter(c =&gt; c.when(state))</code> 筛出所有合法卡片，按权重或戏剧紧迫度呈给玩家！</li>
+      </ol>
+      <pre class="code-block"><span class="kw">const</span> card = {
+  title: <span class="str">"雨夜酒馆的背叛"</span>,
+  when:  s =&gt; s.rain &amp;&amp; s.trust &lt; <span class="num">35</span> &amp;&amp; s.gold &lt; <span class="num">20</span>,
+  apply: s =&gt; { s.trust -= <span class="num">20</span>; s.san -= <span class="num">15</span>; s.betrayed = <span class="kw">true</span>; }
+};
+<span class="kw">const</span> available = storyDeck.<span class="fn">filter</span>(c =&gt; c.<span class="fn">when</span>(worldState));</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：文字冒险/克苏鲁跑团、肉鸽旅途随机事件（《王权 Reigns》《漫野奇谭》）、模拟经营突发事件、开放世界 NPC 日常互动。</li>
+        <li><strong>防“卡池枯竭”与“复读机”</strong>：给每张卡加上 <code>cooldown</code>（冷却回合）和 <code>once: true</code>（一次性里程碑），并准备几张无条件兜底的“日常呼吸卡”，保证游戏永远有牌可抽！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《太空漂流百日 Storylets 日记》</h3>
+      <p style="margin:0;">
+        飞船上只有 5 名船员，各自带有隐藏特质（洁癖/暗恋/恐慌）。你完全不用写固定主线——当氧气降到 30% 且两人信任度爆表时，自动弹出“把最后一口氧气让给对方”的催泪名场面！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-56"><span class="pill green">🎮 含交互沙盒</span><section id="demo-56" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第六卷 · 关卡结构、谜题与叙事</span>
+      <span class="tag tag-diff">编号 #56 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>56. 戏剧弧线管理器（Drama Manager）</h2>
+    <p class="chapter-lead">
+      有了 100 张随机故事卡（#55），怎么防止它开局连抽 3 个大 Boss 直接把玩家劝退，或者中段连抽 5 张无聊日常让人睡着？<strong>点一下“🎬 导演自动编排下一幕”，对比“🎲 瞎抽”和“🎭 戏剧弧线管理器”，看算法如何把零散事件精准捏成好莱坞五幕式过山车剧本！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-56.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">剧本编排引擎</span>
+        <button id="v56-step-dm" class="btn active-good">🎭 导演智能选下一幕</button>
+        <button id="v56-step-rand" class="btn">🎲 纯随机瞎抽一幕</button>
+        <button id="v56-auto" class="btn btn-action">🎬 自动演完 12 幕电影！</button>
+        <button id="v56-reset" class="btn">🔄 重置新剧本</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v56-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 蓝色虚线 = 经典好莱坞戏剧张力目标弧（铺垫 → 冲突升级 → 黎明前低谷 → 终极高潮 → 温柔余韵）；金色实线 = 实际演出的张力曲线，下方卡片池实时高亮导演挑中的最佳事件卡！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v56-box-fit" class="metric-box good">
+            <div class="metric-label">🎞️ 弧线贴合评分</div>
+            <div id="v56-metric-fit" class="metric-value">100 分</div>
+            <div id="v56-metric-act" class="metric-sub">第 0 / 12 幕 · 序章铺垫</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📈 当前 / 目标张力</div>
+            <div id="v56-metric-ten" class="metric-value">15 / 15</div>
+            <div id="v56-metric-mode" class="metric-sub">策略：等待开拍</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 目标剧本模板</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>戏剧模板</span><b id="v56-val-arc">好莱坞五幕剧</b></span>
+            <input id="v56-arc" type="range" min="0" max="2" step="1" value="0" />
+          </label>
+          <div id="v56-log" style="font-size:12px;background:var(--paper-soft);border:1px solid var(--border);border-radius:8px;padding:8px 10px;line-height:1.6;min-height:84px;margin-top:6px;">
+            🎬 点击“🎭 导演智能选下一幕”或“🎬 自动演完 12 幕”，看导演如何精准控场！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：一盘散沙纯随机 vs 懂起承转合的戏剧管理器</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 纯随机抽取事件卡</strong>
+          张力曲线像心电图乱跳——第 2 幕就爆出终极反转，第 10 幕反而端上一碗温吞白开水，玩家情绪完全蓄不起来。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 戏剧弧线管理器（Drama Manager）</strong>
+          每幕评估所有合法候选事件卡的“张力增量 <code>ΔT</code>”，优先挑选让当前张力最贴近<strong>理想戏剧弧线 <code>Target(step)</code></strong> 的那张卡，让随机沙盒自带电影级呼吸感！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：给每张事件卡打一个“张力值”，按误差最小排序</h3>
+      <ol>
+        <li>画一条 0–100 的理想戏剧目标曲线数组 <code>targetArc[0..N]</code>（铺垫 15→冲突 55→低谷 35→高潮 95→余韵 25）。</li>
+        <li>给每张 Storylet 标一个张力变化值 <code>deltaTension</code>（比如“篝火谈心 -18”“队友反水 +35”）。</li>
+        <li>每幕挑候选卡时，计算 <code>err = Math.abs((curTension + card.delta) - targetArc[step])</code>，选误差最小（或按 softmax 加权抽）的那张！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 戏剧管理器核心：挑一张让张力最贴近目标弧线的卡片！</span>
+<span class="kw">const</span> bestCard = candidates.<span class="fn">reduce</span>((best, card) =&gt; {
+  <span class="kw">const</span> errA = Math.<span class="fn">abs</span>(clamp(tension + card.delta) - targetArc[step]);
+  <span class="kw">const</span> errB = Math.<span class="fn">abs</span>(clamp(tension + best.delta) - targetArc[step]);
+  <span class="kw">return</span> errA &lt; errB ? card : best;
+});</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：叙事肉鸽（《哈迪斯》《漫野奇谭》）、克苏鲁跑团 AI 主持人、殖民地模拟（《环世界》故事讲述者）、恐怖游戏惊吓节奏控制。</li>
+        <li><strong>别选成“唯一死解”</strong>：永远只挑误差绝对最小的第 1 名，会让多周目事件顺序雷同。从误差最小的 <strong>Top 3 候选卡里随机抽 1 张</strong>，既保证电影节奏，又保留百玩不腻的新鲜感！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《让玩家自己选择“剧本曲线”的肉鸽》</h3>
+      <p style="margin:0;">
+        开局前让玩家像选难度一样选择本局的<strong>戏剧弧线</strong>：选“王道热血”就是稳步爬坡最后大决战；选“克苏鲁绝望”就是一路窒息式拉满没有喘息；选“黑色喜剧”则是大起大落连续反转——同一套事件池，瞬间演活三种截然不同的游戏类型！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-57"><span class="pill green">🎮 含交互沙盒</span><section id="demo-57" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第六卷 · 关卡结构、谜题与叙事</span>
+      <span class="tag tag-diff">编号 #57 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>57. 拓扑排序与有向无环图（DAG &amp; Topological Sort）</h2>
+    <p class="chapter-lead">
+      《异星工厂》几百个科技配方、《杀戮尖塔》几十个遗物 Buff 结算，怎么保证永远按正确前置顺序执行、绝不出现“做铁剑要先有火箭、做火箭又要先有铁剑”的死锁循环？<strong>点击“▶ 步进 Kahn 拓扑排序”逐层剥洋葱，再点“💣 注入死锁环”看算法一秒揪出循环依赖！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-57.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">Kahn 拓扑排序控制器</span>
+        <button id="v57-step" class="btn active-good">▶ 剥掉下一层（入度 = 0）</button>
+        <button id="v57-auto" class="btn btn-action">⏩ 自动排完整个科技树</button>
+        <button id="v57-cycle" class="btn">💣 注入死锁循环边！</button>
+        <button id="v57-reset" class="btn">🔄 重置科技树</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v57-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 每个节点右上角的徽章是它的<strong>当前入度（还缺几个前置科技）</strong>；当入度降为 <code>0</code> 时节点亮绿入队！底部实时打印合法解锁序列——若存在红环死锁，剩余节点入度永远无法归零，瞬间报错！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v57-box-state" class="metric-box good">
+            <div class="metric-label">✅ DAG 合法性状态</div>
+            <div id="v57-metric-state" class="metric-value">无环合法</div>
+            <div id="v57-metric-prog" class="metric-sub">已排序：0 / 9 节点</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📥 当前可解锁队列</div>
+            <div id="v57-metric-queue" class="metric-value">2 个</div>
+            <div id="v57-metric-layer" class="metric-sub">当前剥离层级：第 0 层</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>📜 最终合法执行 / 解锁序列</h4>
+          <div id="v57-order" style="font-size:12px;background:var(--paper-soft);border:1px solid var(--border);border-radius:8px;padding:8px 10px;line-height:1.65;min-height:76px;font-family:ui-monospace,monospace;">
+            点击“▶ 剥掉下一层”开始拓扑排序…
+          </div>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>Kahn 算法只需记住一句话：</strong><br>
+            永远先挑<strong>“不需要任何前置条件（入度 = 0）”</strong>的节点执行，然后把它的下游节点入度减 1；如果最后还有节点没排出来，那剩下的里面<strong>100% 藏着死锁环！</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：靠肉眼查配表死锁 vs 毫秒级 DAG 拓扑排序</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 人工硬写解锁顺序 / 递归查前置</strong>
+          策划改了一张合成表不小心把 A→B→C→A 连成了环，上线后玩家一打开合成界面直接栈溢出闪退！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Kahn 拓扑排序（O(V + E)）</strong>
+          不仅 1 毫秒排出最合理的科技树层级、技能结算顺序与资源加载顺序，还能在游戏启动或导表时<strong>100% 自动拦截死锁循环</strong>并标出罪魁祸首！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：队列 + 入度表，10 行代码搞定</h3>
+      <ol>
+        <li>统计每个节点的入度 <code>inDeg[v]</code>（有多少条依赖箭头指向它）。</li>
+        <li>把所有 <code>inDeg[v] === 0</code> 的节点放进队列 <code>q</code>。</li>
+        <li>循环弹出队头 <code>u</code> 加入结果，并把 <code>u</code> 指向的邻居 <code>v</code> 入度减 1，若归零就入队；结束时若结果数 &lt; 总节点数即存在死锁环！</li>
+      </ol>
+      <pre class="code-block"><span class="kw">const</span> q = nodes.<span class="fn">filter</span>(u =&gt; inDeg[u] === <span class="num">0</span>), order = [];
+<span class="kw">while</span> (q.length) {
+  <span class="kw">const</span> u = q.<span class="fn">shift</span>(); order.<span class="fn">push</span>(u);
+  <span class="kw">for</span> (<span class="kw">const</span> v <span class="kw">of</span> adj[u]) <span class="kw">if</span> (--inDeg[v] === <span class="num">0</span>) q.<span class="fn">push</span>(v);
+}
+<span class="kw">if</span> (order.length &lt; nodes.length) <span class="kw">throw</span> <span class="kw">new</span> <span class="fn">Error</span>(<span class="str">"发现死锁循环依赖！"</span>);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：自动化工厂/生存游戏合成树、RPG 技能与天赋树、Buff/遗物确定性结算顺序、任务前置解锁、引擎资源依赖打包。</li>
+        <li><strong>同层顺序抖动坑</strong>：当多个节点同时入度为 0 时，普通队列的弹出顺序受遍历顺序影响。把普通队列换成<strong>按节点 ID/优先级排序的小根堆</strong>，就能保证跨平台、联机同步时结算顺序 100% 确定一致！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《每局随机洗牌的“反转科技树”肉鸽》</h3>
+      <p style="margin:0;">
+        用随机 DAG 生成器 + 拓扑排序，每局游戏重新洗牌整个合成与科技树——上一局铁剑只要铁矿，这一局可能要先造出“发光蘑菇汤”才能解锁炼铁！每次开局都要重新研究全套配方链，彻底治好老玩家背板！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-58"><span class="pill green">🎮 含交互沙盒</span><section id="demo-58" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第六卷 · 关卡结构、谜题与叙事</span>
+      <span class="tag tag-diff">编号 #58 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>58. 力导向图布局（Force-Directed Graph）</h2>
+    <p class="chapter-lead">
+      一堆乱七八糟的星系航线、NPC 恩怨网或侦探线索图，怎么不用美术手动摆坐标，就自动舒展成极其对称、绝少交叉的绝美星盘？<strong>直接在画布上拽动任意节点，再点“💥 揉成一团再松手”，亲眼看“同极磁铁斥力 + 弹簧引力”如何一秒把乱麻弹成大师级拓扑图！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-58.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">物理关系网实验</span>
+        <button id="v58-scramble" class="btn active-good">💥 揉成一团看自动弹开！</button>
+        <button id="v58-add" class="btn btn-action">➕ 添加新线索节点</button>
+        <button id="v58-preset-crime" class="btn">🕵️ 侦探线索墙</button>
+        <button id="v58-preset-star" class="btn">🌌 太空星系航图</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v58-canvas" class="demo-canvas" width="720" height="420" style="cursor:grab;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>鼠标按住任意节点随便拖拽甩动！</strong>所有节点互相像带电粒子排斥，有红线相连的节点用胡克弹簧拉紧——连接最多线索的“核心嫌疑人 / 首都星”会自动被拉到整张图的暴风眼中心！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🕸️ 网络规模</div>
+            <div id="v58-metric-nodes" class="metric-value">14 节点 / 20 边</div>
+            <div id="v58-metric-hub" class="metric-sub">风暴中心：神秘管家</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">⚡ 系统动能（收敛度）</div>
+            <div id="v58-metric-energy" class="metric-value">0.12</div>
+            <div id="v58-metric-state" class="metric-sub">物理松弛：已稳态平衡</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 物理常数调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🧲 节点间电荷斥力</span><b id="v58-val-repel">3800</b></span>
+            <input id="v58-repel" type="range" min="1200" max="8000" step="200" value="3800" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>🔗 连线弹簧刚度</span><b id="v58-val-spring">0.05</b></span>
+            <input id="v58-spring" type="range" min="0.01" max="0.12" step="0.01" value="0.05" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>两种极简物理力 = 宇宙级美学布局：</strong><br>
+            1. 任意两点斥力 <code>F_rep = k / d²</code>（防止重叠挤成一团）；<br>
+            2. 连线两端弹簧力 <code>F_att = c * (d - L0)</code>（把相关联的点聚成天然社区）！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：乱麻般的坐标连线 vs 物理自组织的绝美星盘</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 随机摆点 / 死板网格排列</strong>
+          连线横七竖八像一团打结的毛线，玩家根本看不出谁和谁是一伙的、哪个节点才是核心枢纽。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 力导向物理松弛（Fruchterman-Reingold）</strong>
+          只需跑几十帧简单的牛顿力学迭代，关系网不仅自动解开交叉，还会<strong>天然把同一派系聚成星团、把关键枢纽托举到视觉中心</strong>！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：库仑斥力 + 胡克弹簧 + 空气阻尼</h3>
+      <ol>
+        <li>双层循环给每对节点施加斥力 <code>repel / dist²</code>，推开彼此。</li>
+        <li>遍历每条边，给两端施加弹簧拉力 <code>k * (dist - restLen)</code>。</li>
+        <li>乘以速度阻尼 <code>v *= 0.86</code> + 轻微向心力，几秒钟就稳如泰山！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每帧 3 步物理迭代：斥力 + 弹簧 + 阻尼</span>
+<span class="kw">const</span> fRep = repel / (d * d + <span class="num">25</span>);           <span class="cm">// 1. 节点间斥力</span>
+<span class="kw">const</span> fAtt = spring * (d - restLength);     <span class="cm">// 2. 连线弹簧力</span>
+node.vx = (node.vx + fx * dt) * <span class="num">0.86</span>;       <span class="cm">// 3. 阻尼收敛</span>
+node.x += node.vx;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：太空 4X 战略星图（《群星》超空间航道）、侦探线索关系墙、黑客渗透网络拓扑、技能星座与派系外交网。</li>
+        <li><strong>千级节点性能坑</strong>：朴素双层循环计算斥力是 <code>O(N²)</code>，节点超过 300 个就会掉帧。配合第 5 卷学过的<strong>四叉树（Barnes-Hut 近似）</strong>把远处星团打包成一个质心算斥力，复杂度直降 <code>O(N log N)</code>，3000 节点依然 60 帧丝滑！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《活体侦探红线线索墙》</h3>
+      <p style="margin:0;">
+        玩家每审讯出一条口供就在墙上钉一根红线，整面线索墙立刻像活物一样弹跳重组——随着线索越来越多，原本不起眼的“老实厨师”被十几根红线硬生生拉到了整面墙的正中央，不用一句台词，物理布局自己就把真凶推到你眼前！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-59"><span class="pill green">🎮 含交互沙盒</span><section id="demo-59" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第六卷 · 关卡结构、谜题与叙事</span>
+      <span class="tag tag-diff">编号 #59 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>59. 对称群与壁纸群生成（Wallpaper Groups / 万花筒对称）</h2>
+    <p class="chapter-lead">
+      哪怕你是画火柴人都手抖的纯程序，怎么在 2 秒内随手划两笔就画出《奇异博士》级别的华丽发光魔法阵、雪花和教堂彩窗？<strong>直接在下方画布上按住鼠标随手涂鸦，切换 3/6/8/12 重旋转对称与镜像反射，亲眼感受对称群的降维美术魔力！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-59.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">魔法阵对称群</span>
+        <button id="v59-fold-3" class="btn">🔥 3 重（烈焰）</button>
+        <button id="v59-fold-6" class="btn active-good">❄️ 6 重（寒冰）</button>
+        <button id="v59-fold-8" class="btn">⚡ 8 重（雷霆）</button>
+        <button id="v59-fold-12" class="btn">✨ 12 重（星穹）</button>
+      </div>
+      <div class="toolbar-group">
+        <label class="toggle-chip"><input id="v59-mirror" type="checkbox" checked /> 🪞 二面体镜像 Dₙ</label>
+        <button id="v59-auto" class="btn btn-action">🪄 自动施法画一幅！</button>
+        <button id="v59-clear" class="btn">🧹 清空画布</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v59-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>按住鼠标在暗夜画布上随便划曲线！</strong>你的每一段笔触都会被实时绕圆心旋转 <code>N</code> 次（开启镜像后再翻倍成 <code>2N</code> 份），瞬间绽放出惊艳的曼陀罗光纹与法阵威力评级！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🔮 当前对称群阶数</div>
+            <div id="v59-metric-group" class="metric-value">D₆（12 倍镜像）</div>
+            <div id="v59-metric-elem" class="metric-sub">派系：寒冰霜花阵</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">✨ 笔触复制放大倍率</div>
+            <div id="v59-metric-strokes" class="metric-value">0 → 0 段</div>
+            <div id="v59-metric-power" class="metric-sub">法阵威力：等待绘制</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 光纹笔刷设置</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>发光笔触粗细</span><b id="v59-val-width">2.5 px</b></span>
+            <input id="v59-width" type="range" min="1" max="6" step="0.5" value="2.5" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>群论给游戏美术的终极作弊器：</strong><br>
+            数学家早已证明：围绕一点的对称只有 <strong>循环群 Cₙ</strong>（纯旋转）和 <strong>二面体群 Dₙ</strong>（旋转 + 镜像）；铺满整个平面的周期壁纸也恰好只有 <strong>17 种壁纸群</strong>——零美术成本批量产出千种雪花、地砖、盾牌纹章与魔法阵！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：手残涂鸦单线 vs 二面体对称群光纹法阵</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 普通自由绘画（1 份原始笔迹）</strong>
+          玩家在屏幕上随手划一道歪歪扭扭的折线，看起来就像幼儿园涂鸦，毫无施法仪式感。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 对称群实时映射（Dₙ = 旋转 × 镜像）</strong>
+          同样那一道歪折线，经由 <code>2πk / N</code> 旋转加 X 轴翻转复制 12 份并叠上荧光外发光，人类视觉皮层会瞬间把它识别成<strong>神圣、精密且充满秩序感的古老法阵</strong>！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：把画布原点移到中心，循环旋转绘制即可</h3>
+      <ol>
+        <li>把鼠标坐标转换成相对画布中心的偏移 <code>(dx, dy)</code>。</li>
+        <li>循环 <code>k = 0 .. N-1</code>，旋转角度 <code>θ = k * 2π / N</code> 画出线段。</li>
+        <li>若开启二面体镜像 <code>Dₙ</code>，再把 <code>dy</code> 取反画一遍——总共只需 <strong>6 行代码</strong>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 把任意一笔 (x1,y1)→(x2,y2) 瞬间放大为 D_n 万花筒法阵！</span>
+<span class="kw">for</span> (<span class="kw">let</span> k = <span class="num">0</span>; k &lt; folds; k++) {
+  ctx.<span class="fn">save</span>();
+  ctx.<span class="fn">rotate</span>((k * Math.PI * <span class="num">2</span>) / folds);
+  <span class="fn">drawSeg</span>(x1, y1, x2, y2);                 <span class="cm">// 旋转副本</span>
+  <span class="kw">if</span> (mirror) <span class="fn">drawSeg</span>(x1, -y1, x2, -y2);   <span class="cm">// 镜像副本</span>
+  ctx.<span class="fn">restore</span>();
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：手势画符施法玩法、程序化家族纹章/旗帜/地毯/彩绘玻璃生成、Boss 弹幕对称花型设计、星舰与雪花程序生成。</li>
+        <li><strong>画成“实心大白饼”避坑</strong>：在 12 重镜像下叠加 <code>lighter</code> 发光模式，如果玩家一直往圆心乱涂，中心会迅速过曝成刺眼的死白团。限制画笔透明度 <code>alpha ≈ 0.65</code>，并对每段笔迹加轻微随时间衰减或长度预算（法力条），画面永远精致通透！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《2 秒画符对称施法肉鸽》</h3>
+      <p style="margin:0;">
+        战斗中按住右键进入子弹时间，给玩家 <strong>2 秒</strong> 在屏幕上随手划出法阵——系统根据你选的对称群（3 重火球 / 6 重冰环 / 8 重落雷）把涂鸦直接变成旋转发光的实体弹幕阵列砸向敌人，每场战斗都在亲手创作独一无二的视觉奇观！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-60"><span class="pill green">🎮 含交互沙盒</span><section id="demo-60" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第六卷 · 关卡结构、谜题与叙事</span>
+      <span class="tag tag-diff">编号 #60 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>60. 指令日志与确定性时间倒流（Command Log &amp; State Snapshot）</h2>
+    <p class="chapter-lead">
+      《时空幻境（Braid）》丝滑无比的时空倒流、《武士零》的录像回放、《陷阵之志》的悔棋，甚至<strong>“召唤 10 秒前的自己和现在的自己一起踩双人机关”</strong>，底层竟然只靠一个极其轻巧的<strong>环形快照栈 + 指令日志</strong>！<strong>用方向键/WASD（或点自动巡逻）收集星星，长按或点击“⏪ 时光倒流”，再点“👥 召唤过去分身”和你并肩作战！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-60.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">时空操控仪</span>
+        <button id="v60-rewind" class="btn active-good">⏪ 时光倒流（按住 / 切换）</button>
+        <button id="v60-ghost" class="btn btn-action">👥 召唤“过去的自己”分身！</button>
+        <button id="v60-auto" class="btn active">🤖 自动走位演示</button>
+        <button id="v60-reset" class="btn">🔄 清空时间线</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v60-canvas" class="demo-canvas" width="720" height="420" tabindex="0"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>支持 <code>WASD / 方向键</code> 亲自操控，长按 <code>R</code> 键丝滑倒带！</strong>观察画面中的<strong>双人联动门</strong>：自己先去踩紫色机关 A，再点“👥 召唤过去分身”回到起点——过去的影子会自动按指令日志去踩 A，你趁机冲进 B 门拿钻石！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v60-box-time" class="metric-box good">
+            <div class="metric-label">⏳ 当前时间流向</div>
+            <div id="v60-metric-state" class="metric-value">▶ 正向录制</div>
+            <div id="v60-metric-frame" class="metric-sub">时间轴：第 0 帧</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">💾 环形缓冲区占用</div>
+            <div id="v60-metric-mem" class="metric-value">0.0 KB</div>
+            <div id="v60-metric-ghosts" class="metric-sub">活跃过去分身：0 个</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 倒带倍率</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>时光倒流速度</span><b id="v60-val-spd">2.0×</b></span>
+            <input id="v60-spd" type="range" min="1" max="4" step="0.5" value="2" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么几分钟的倒带几乎不占内存？</strong><br>
+            每帧只存极轻量的状态（坐标 + 速度 + 机关位掩码，仅 ~24 字节）进定长<strong>环形缓冲区（Ring Buffer）</strong>：60 FPS 录满 10 秒只要 <strong>14 KB</strong>，比一张图标还小！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：只能读档重来 vs 随时倒带与“时间分身协作”</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统不可逆游戏循环</strong>
+          手滑掉进陷阱只能黑屏重开，不仅打断心流，也没法把“时间本身”做成核心解谜机制。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 状态快照环形栈 + 输入指令日志</strong>
+          正向游玩时每帧 <code>push(snapshot)</code>，倒带时逐帧 <code>pop()</code> 恢复世界；把指令日志冻结喂给幽灵实体，立刻诞生<strong>“一个人和 5 秒前的自己打配合”</strong>的天才解谜玩法！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：环形快照栈 8 行代码实现丝滑倒带</h3>
+      <ol>
+        <li>定义一个定长数组 <code>history</code>（例如最多保留最近 600 帧 = 10 秒）。</li>
+        <li>正常帧把关键状态（位置、机关开关、已吃金币掩码）压栈；超长时丢弃最老一帧。</li>
+        <li>按住倒带键时暂停物理模拟，改为每帧弹出快照写回实体，并顺手加一层复古 VHS 扫描线滤镜！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 每帧录制快照（仅 24 字节/帧）&amp; 按住 R 键丝滑倒流！</span>
+<span class="kw">if</span> (!rewinding) {
+  history.<span class="fn">push</span>({ x: p.x, y: p.y, vx: p.vx, vy: p.vy, mask: worldMask });
+  <span class="kw">if</span> (history.length &gt; <span class="num">600</span>) history.<span class="fn">shift</span>();
+} <span class="kw">else if</span> (history.length &gt; <span class="num">1</span>) {
+  <span class="kw">const</span> snap = history.<span class="fn">pop</span>();
+  Object.<span class="fn">assign</span>(p, snap); worldMask = snap.mask;
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：时间解谜平台跳跃（《Braid》《时空分身》）、战棋/肉鸽悔棋（《陷阵之志》）、赛车倒带（《极限竞速》）、百人死亡回放（《超级食肉男孩》）、格斗/RTS 极小录像文件。</li>
+        <li><strong>粒子与随机种子暗坑</strong>：只倒带角色坐标却忘了倒带“巡逻敌人和随机数种子”，会导致倒回去之后敌人位置错乱、暴击结果变了！把游戏所有随机统一走<strong>可序列化 PRNG 种子</strong>，连同种子一起存进快照，世界就能 100% 确定性精准复现！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《自己和过去 3 个自己组队打 Boss》</h3>
+      <p style="margin:0;">
+        单人动作游戏，每次时间循环持续 15 秒——第一轮你扮演坦克拉仇恨，时间回溯后第一轮的你变成金色幽灵照常拉怪；第二轮你切奶妈给幽灵加血；第三轮你切刺客绕后背刺，一个人演完一整支四人小队的极限配合！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-05.html">← 上一卷</a><a href="vol-07.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

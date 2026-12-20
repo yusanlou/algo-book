@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第七卷：社会、经济与博弈系统（61–70）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-06.html">← 上一卷</a><a href="vol-08.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第七卷：社会、经济与博弈系统（61–70）</h1><p>核心关键词：<strong>人心与市场自己演戏</strong>——模拟经营、策略、RPG 最让人沉迷的，从来不是打怪数值，而是活生生的利益冲突与蝴蝶效应。</p>
+<div class="anchors"><a href="#algo-61" title="重复囚徒困境与声誉博弈（Tit-for-Tat 以牙还牙）">#61</a><a href="#algo-62" title="谣言与瘟疫网络传播（SIR / SEIR 模型）">#62</a><a href="#algo-63" title="稳定婚姻算法（Gale-Shapley）">#63</a><a href="#algo-64" title="动态供需与自动做市商公式（AMM 恒定乘积  x · y = k ）">#64</a><a href="#algo-65" title="投票机制与群体政治算法（排序复选 / 康多塞悖论）">#65</a><a href="#algo-66" title="谢林隔离模型（Schelling&#x27;s Segregation Model）">#66</a><a href="#algo-67" title="极小极大与 Alpha-Beta 剪枝（Minimax &amp; Alpha-Beta）">#67</a><a href="#algo-68" title="社交中心度与 PageRank（谁才是真正的地下教父？）">#68</a><a href="#algo-69" title="网络最大流与最小割（Max-Flow Min-Cut）">#69</a><a href="#algo-70" title="拍卖机制设计（维克里二价拍卖 / 荷兰式降价拍卖）">#70</a></div><article id="algo-61"><div class="entry"><div class="line"><b>#61</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>重复囚徒困境与声誉博弈（Tit-for-Tat 以牙还牙）</h2><dl><dt>大白话原理</dt><dd>给游戏里的领主或商队分配不同博弈性格（老实合作、见利背刺、以牙还牙、绝不原谅），让他们在多轮交易与结盟中记仇或建立死党信任。</dd><dt>涌现魔力</dt><dd>即使不写外交剧本，游戏世界也会自然演化出“抱团老好人联盟”和“人人喊打的背刺孤狼”。</dd><dt>神作参考</dt><dd>《信任的进化（The Evolution of Trust）》互动神作、《十字军之王》。</dd><dt>玩法脑洞</dt><dd><strong>黑帮分赃博弈</strong>——每次抢劫完与 4 个不同博弈算法的同伙分钱，你必须通过几轮试探摸清谁是“以牙还牙”、谁是“潜伏背刺鬼”。</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-62"><div class="entry"><div class="line"><b>#62</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>谣言与瘟疫网络传播（SIR / SEIR 模型）</h2><dl><dt>大白话原理</dt><dd>把人群分成易感者（S）、感染者（I）、免疫/痊愈者（R），沿着社交关系网按接触概率传播；用于谣言时还能加上“每传一手随机变异一个关键词”的失真规则。</dd><dt>涌现魔力</dt><dd>看着一场丧尸危机或一条离谱绯闻顺着商路、港口和酒馆席卷整张地图，玩家既能当纵火者也能当防疫官。</dd><dt>神作参考</dt><dd><strong>《瘟疫公司》</strong>、《病理学（Pathologic）》、酒馆情报系统。</dd><dt>玩法脑洞</dt><dd><strong>中世纪假新闻制造机</strong>——你手无寸铁，却靠在合适的人耳边投放谣言，利用社交网络传播把两座敌对城堡忽悠得自己互相开战。</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-63"><div class="entry"><div class="line"><b>#63</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>稳定婚姻算法（Gale-Shapley）</h2><dl><dt>大白话原理</dt><dd>双方各有偏好排行榜，主动方轮流表白、被动方择优暂留，保证最终配对绝不会出现“两情相悦却没配在一起、进而私奔”的不稳定局。</dd><dt>涌现魔力</dt><dd>极优雅地解决游戏里“多势力联姻、佣兵抢着跟哪个雇主、英雄分配装备/公会”的自动撮合，而且藏着<strong>“主动出击的一方最占便宜”</strong>的反直觉策略点。</dd><dt>神作参考</dt><dd>经营模拟、足球经理/电竞经理转会窗、势力外交。</dd><dt>玩法脑洞</dt><dd><strong>江湖门派抢徒弟</strong>——每年招生季 20 个门派和 50 个天才少年用 Gale-Shapley 暗中双向拉扯，玩家靠提前搞臭对手名声改变少年们的偏好榜来截胡天才！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-64"><div class="entry"><div class="line"><b>#64</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>动态供需与自动做市商公式（AMM 恒定乘积 <code class="math">x · y = k</code>）</h2><dl><dt>大白话原理</dt><dd>用一条极简数学曲线把商品库存和价格锁死（比如 <code class="math">库存 × 价格 = 常数</code>）：库存越被买空，价格呈指数暴涨；你往城里倾销 1000 吨铁矿，铁价瞬间腰斩崩盘！</dd><dt>涌现魔力</dt><dd>彻底告别“全地图物价永远一成不变”的假商场，跑商、囤积居奇、垄断战争发国难财立刻变得无比真实上头！</dd><dt>神作参考</dt><dd>《大航海时代》、《星际公民 / EVE》、《星际贸易商》、《药剂工艺》。</dd><dt>玩法脑洞</dt><dd><strong>战争军火黑商</strong>——故意低价把铁矿卖给弱国帮它爆兵，等两国打成消耗战把粮价和药价推上天价时，反手抛售囤货赚翻！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-65"><div class="entry"><div class="line"><b>#65</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>投票机制与群体政治算法（排序复选 / 康多塞悖论）</h2><dl><dt>大白话原理</dt><dd>不同投票规则会导致完全不同的当选结果——多数制容易极端撕裂，排序复选制（IRV）会选出温和派，而“康多塞循环”会出现 A 赢 B、B 赢 C、C 又赢 A 的剪刀石头布僵局！</dd><dt>涌现魔力</dt><dd>让议会、部落长老会、星际联邦的政治投票充满算计、拉票与荒诞反转。</dd><dt>神作参考</dt><dd>《文明》世界议会、《群星》星海共同体、《冰汽时代》法案投票。</dd><dt>玩法脑洞</dt><dd><strong>暗箱议长模拟器</strong>——你不控制议员怎么投，但你可以决定<strong>投票顺序和投票制度</strong>（修改议事规则），靠操纵投票算法让原本只有 20% 支持率的奇葩法案强行通过！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-66"><div class="entry"><div class="line"><b>#66</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>谢林隔离模型（Schelling&#x27;s Segregation Model）</h2><dl><dt>大白话原理</dt><dd>棋盘上混住着红蓝两个阵营小人，每个小人其实很包容——只要身边 8 个邻居中<strong>至少有 30% 是同类</strong>就开心住下，否则就搬到随机空位。</dd><dt>涌现魔力</dt><dd>震撼全球社会学的反直觉涌现——哪怕所有人都愿意和 70% 的异族当邻居，几十轮搬家后，整座城市竟然会自发撕裂成<strong>泾渭分明、高度对立的隔离区</strong>！</dd><dt>神作参考</dt><dd><strong>《多边形的寓言（Parable of the Polygons）》</strong>（著名可玩科普神作）、城市建设游戏社区分化。</dd><dt>玩法脑洞</dt><dd><strong>魔法城市规划师</strong>——精灵、矮人、兽人住进你建的新城，他们按谢林模型偷偷搬家抱团形成黑帮区和富人区，你必须靠建共享公园和混居政策防止城市撕裂暴乱！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-67"><div class="entry"><div class="line"><b>#67</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>极小极大与 Alpha-Beta 剪枝（Minimax &amp; Alpha-Beta）</h2><dl><dt>大白话原理</dt><dd>面对回合制双人对弈，假设“对手永远走让我最难受的一步”，自己向前看 5 步挑出“最坏情况下依然最好”的走法，并用 Alpha-Beta 剪掉明显不用再算的烂分支。</dd><dt>涌现魔力</dt><dd>经典棋类、战棋、解谜对战中，几步前瞻就能让 AI 展现出令人敬畏的战术陷阱和舍车保帅。</dd><dt>神作参考</dt><dd>《陷阵之志》战术前瞻思路、一切双人策略棋牌游戏。</dd><dt>玩法脑洞</dt><dd><strong>“透明脑子”心理战棋</strong>——把 AI 用 Minimax 算出来的“前瞻 3 步预测线”直接半透明画在棋盘上，逼着玩家想办法打破它的算盘。</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-68"><div class="entry"><div class="line"><b>#68</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>社交中心度与 PageRank（谁才是真正的地下教父？）</h2><dl><dt>大白话原理</dt><dd>谷歌搜索起家的算法——一个人的影响力，不看他认识多少小喽啰，而看<strong>有多少本身就很有权势的大佬信任他</strong>。在 NPC 关系图上迭代十几轮就能精准排名。</dd><dt>涌现魔力</dt><dd>在 200 个 NPC 组成的复杂江湖里，哪怕城主坐在宝座上，算法也能告诉你真正的权力核心其实是那个每个帮派老大都欠人情的茶馆老板！</dd><dt>神作参考</dt><dd>大型江湖/黑帮/宫斗沙盒模拟。</dd><dt>玩法脑洞</dt><dd><strong>刺客/政客选票暗杀</strong>——界面不告诉你谁是幕后黑手，你通过窃听人际往来实时更新江湖 PageRank，顺藤摸瓜找出权力值最高却深藏不露的幕后教父。</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-69"><div class="entry"><div class="line"><b>#69</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>网络最大流与最小割（Max-Flow Min-Cut）</h2><dl><dt>大白话原理</dt><dd>把供水管道、铁路补给线、电网画成带容量上限的有向图；最大流算出整个系统极限能运多少货，<strong>最小割</strong>精准揪出“砍断哪几条关键咽喉要道就能让整条前线彻底瘫痪”！</dd><dt>涌现魔力</dt><dd>真实再现战略里的“卡脖子瓶颈”与“断粮绝水”。</dd><dt>神作参考</dt><dd>《钢铁雄心》补给线、《异星工厂》物流瓶颈、《都市：天际线》车流。</dd><dt>玩法脑洞</dt><dd><strong>游击队断粮行动</strong>——敌军有庞大的铁路补给网，你的炸药只够炸两座桥，必须自己肉眼找出“最小割”咽喉点一举截断敌军 80% 弹药供应！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-70"><div class="entry"><div class="line"><b>#70</b>
+<span class="pill">📝 词条卡（待升级沙盒）</span></div>
+<h2>拍卖机制设计（维克里二价拍卖 / 荷兰式降价拍卖）</h2><dl><dt>大白话原理</dt><dd>• <strong>维克里二价密封拍卖</strong>：大家暗中写底价，出价最高者得，但只需付<strong>第二高价</strong>（数学证明最优策略是老实报出心里真实估值，但充满心理博弈）。<br>• <strong>荷兰式降价拍卖</strong>：价格从天价每秒狂掉，谁先忍不住拍下按钮谁买走（心跳加速的胆小鬼游戏！）。</dd><dt>涌现魔力</dt><dd>把枯燥的“买装备/招英雄”瞬间变成肾上腺素飙升的心理博弈小游戏！</dd><dt>神作参考</dt><dd>《魔力宝藏》、桌游《现代艺术》、拍卖主题经营独立游戏。</dd><dt>玩法脑洞</dt><dd><strong>黑市倒计时拍卖行</strong>——和 5 个性格各异（财大气粗/爱抬杠/精打细算）的 AI 买家同场玩荷兰式降价拍，盯着价格狂跌看谁先手抖拍桌子！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-06.html">← 上一卷</a><a href="vol-08.html">下一卷 →</a></footer></body></html>
