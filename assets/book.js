@@ -7,7 +7,7 @@
   const buttons = [...document.querySelectorAll('.filters button')];
   const rows = [...document.querySelectorAll('tbody tr')];
   const normalize = s => s.toLowerCase().replace(/\s/g, '');
-  const filters = [() => true, e => e.sandbox, e => e.redblob,
+  const filters = [() => true, e => e.sandbox, e => [26,27].includes(e.volume), e => e.redblob,
     e => [22,24,25].includes(e.volume), e => e.volume === 23, e => e.level === 1];
   let mode = 0;
   function result(e) {
