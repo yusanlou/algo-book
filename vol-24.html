@@ -12,26 +12,1119 @@
 <body id="top"><header class="topbar"><nav class="wrap">
 <a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-23.html">← 上一卷</a><a href="vol-25.html">下一卷 →</a>
 <a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
-</nav></header><main class="wrap"><h1>第二十四卷：贴图压缩、渲染管线与 GPU 并行加速魔法（231–240）</h1><p>核心关键词：<strong>别让 PNG 撑爆显存，也别让几千个 GPU 核心在屏幕后面发呆</strong>——这 10 个图形学与现代渲染管线的硬核加速算法，能把显存与像素带宽直接砍掉 80%–95%，让低配显卡也能跑出千灯闪烁、百万粒子和 8K 锐利画质！</p>
-<div class="anchors"><a href="#algo-231" title="硬件块压缩纹理与通道打包（ASTC / BC7 / ORM Channel Packing）">#231</a><a href="#algo-232" title="多通道有向距离场矢量贴图（MSDF — Multi-channel SDF）">#232</a><a href="#algo-233" title="八面体法线编码与四元数最小三元压缩（Octahedral Normal &amp; Smallest-Three）">#233</a><a href="#algo-234" title="Early-Z 深度预通道与由近及远排序（Z-Prepass &amp; Front-to-Back）">#234</a><a href="#algo-235" title="分簇前向渲染与千灯同屏（Tiled / Clustered Forward+）">#235</a><a href="#algo-236" title="半分辨率透明特效与双重川濑模糊（Half-Res Particles &amp; Dual Kawase Blur）">#236</a><a href="#algo-237" title="动态分辨率缩放与时域超分（DRS &amp; TAA / FSR / DLSS）">#237</a><a href="#algo-238" title="顶点动画贴图（VAT — Vertex Animation Texture）">#238</a><a href="#algo-239" title="GPU 并行前缀和与显存流压缩（GPU Prefix Sum &amp; Stream Compaction）">#239</a><a href="#algo-240" title="微网格簇剔除与网格着色器（Meshlet Cone Culling &amp; Mesh Shader）">#240</a></div><article id="algo-231"><div class="entry"><div class="line"><b>#231</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>硬件块压缩纹理与通道打包（ASTC / BC7 / ORM Channel Packing）</h2><dl><dt>大白话原理</dt><dd>无数独立开发者踩过的头号显存大坑：把贴图存成 PNG/JPG 看着只有 200 KB，以为很省内存——其实图片进显存后必须解压成原始 RGBA32，一张 2K 贴图瞬间暴涨到 <strong>16 MB</strong>！真正救命的是 <strong>GPU 硬件块压缩（手机用 ASTC，PC 用 BC7）</strong>：它按 4×4 到 12×12 像素块编码，<strong>显卡硬件直接读取压缩块实时采样、全程绝不解压进显存</strong>，显存和带宽立刻暴降 75%–90%！再配合 <strong>ORM 通道打包</strong>，把环境光遮蔽（AO）、粗糙度、金属度三张灰度图硬塞进同一张贴图的 R、G、B 通道，贴图数量和采样次数直接除以 3！</dd><dt>涌现魔力</dt><dd>游戏包体瘦身、显存占用断崖式下跌、加载速度翻倍，原来动辄爆显存闪退的精美贴图资产，现在千元机也能毫无压力全开高清！</dd><dt>神作参考</dt><dd>所有 3A 与现代商业手游标准管线（Unity / Unreal 纹理压缩管线）、<strong>《原神》</strong>与《崩坏：星穹铁道》全链路 ASTC 资产管理。</dd><dt>玩法脑洞</dt><dd><strong>“三原色通道解谜”赛博侦探</strong>——受 ORM 通道打包启发，世界里同一张监控照片的 R、G、B 三个通道分别藏着“热成像（体温）、紫外线（血迹）、声波纹（暗号）”，切换滤镜拆解同一张图的不同通道挖出隐藏真相！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-232"><div class="entry"><div class="line"><b>#232</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>多通道有向距离场矢量贴图（MSDF — Multi-channel SDF）</h2><dl><dt>大白话原理</dt><dd>传统字体、UI 图标和 2D 徽章为了在 4K 屏和视网膜手机上不发糊，往往要塞进几张庞大的高清图集。<strong>普通单通道 SDF</strong> 放大后尖角容易变圆变钝；而神技 <strong>MSDF（多通道有向距离场）</strong> 把图形的尖锐拐角拆分编码进 <strong>R、G、B 三个独立通道</strong>，渲染时在片元着色器里只做一行 <code>median(r, g, b)</code> 取中位数重建边缘——<strong>区区一张 32×32 或 64×64 的迷你贴图，放大到 8K 巨幕依然刀锋般锐利！</strong></dd><dt>涌现魔力</dt><dd>UI 字体、矢量图标和 2D 徽章的显存占用直接暴省 95% 以上，彻底消灭“缩放就糊成马赛克”，还顺手零成本白嫖动态描边、霓虹外发光、腐蚀融化等炫酷 UI 特效！</dd><dt>神作参考</dt><dd><strong>Valve</strong> 经典 SDF 字体论文进化版、<strong>《杀戮尖塔》/ TextMeshPro</strong> 高清字体渲染、《黑帝斯》锐利 UI 图标与多分辨率矢量特效。</dd><dt>玩法脑洞</dt><dd><strong>“无限缩放微雕解谜”</strong>——一张表面平平无奇的 64×64 魔法符文图，靠 MSDF 可以丝滑放大 1000 倍深入到刀锋般锐利的微观线条迷宫里找线索，还能拖动距离阈值滑杆把细线条“加粗膨胀”连成桥梁！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-233"><div class="entry"><div class="line"><b>#233</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>八面体法线编码与四元数最小三元压缩（Octahedral Normal &amp; Smallest-Three）</h2><dl><dt>大白话原理</dt><dd>3D 模型顶点的法线（3 个 float = 96 bit）和海量骨骼动画的旋转四元数（4 个 float = 128 bit），其实是显存和网络同步里的隐形吞金兽！<strong>八面体映射（Octahedral Encoding）</strong> 把 3D 单位球面像折纸一样无奇点地压扁投影到 2D 正方形，区区 <strong>16-bit（2 个字节）</strong> 就能保住肉眼零误差的高精法线；而动画旋转四元数因为满足 <code class="math">x²+y²+z²+w²=1</code>，用<strong>最小三元法（Smallest-Three）</strong> 干脆扔掉绝对值最大的那个分量（只用 2 bit 记它是谁），剩下三个用 10 bit 存，运行时一开方精准还原！</dd><dt>涌现魔力</dt><dd>直接把海量模型顶点、延迟渲染 G-Buffer 带宽、数千条动作库体积以及多人联机同步流量砍掉一半以上，动作大作和联机竞技的“隐形减重神技”！</dd><dt>神作参考</dt><dd><strong>《守望先锋》</strong>网络同步最小三元压缩、Unreal Engine 动画压缩管线、现代延迟渲染 G-Buffer 瘦身标准。</dd><dt>玩法脑洞</dt><dd><strong>“压缩失真空间”超现实解谜</strong>——把精度量化做成视觉道具！开启“低比特压缩模式”时，整个 3D 世界的曲面和斜坡会被强行量化折成硬朗的八面体棱面，原本滑溜溜站不住的穹顶瞬间变成能落脚的平整阶梯！</dd><dt>上手难度</dt><dd>★★★☆☆</dd></dl></div></article><article id="algo-234"><div class="entry"><div class="line"><b>#234</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>Early-Z 深度预通道与由近及远排序（Z-Prepass &amp; Front-to-Back）</h2><dl><dt>大白话原理</dt><dd>渲染优化第一铁律：<strong>永远别给被挡住的像素跑昂贵的光照 Shader！</strong> 如果显卡先画远处的山、再画近处的墙，山上的每颗像素都白白算了一遍复杂的 PBR 光照和阴影，最后被墙一口盖死。把所有不透明物体按<strong>从近到远排序</strong>提交，或者干脆先花极低代价跑一遍只写深度、不算颜色的 <strong>Z-Prepass（深度预通道）</strong>；等正式着色时，硬件 <strong>Early-Z</strong> 一比对发现“前面早有东西挡着了”，整段昂贵的片元着色器直接跳过归零！</dd><dt>涌现魔力</dt><dd>在室内、丛林、高楼林立的 3D 场景里，一招把无效像素着色开销砍掉 50%–80%，几乎不改任何美术资源就能让帧率猛涨一大截！</dd><dt>神作参考</dt><dd><strong>《毁灭战士：永恒（DOOM Eternal）》</strong>极限 200 FPS 管线、《地铁：离去》、Unity URP/HDRP 与 Unreal 深度预通道规范。</dd><dt>玩法脑洞</dt><dd><strong>“深度剥离透视眼”潜行侦探</strong>——玩家能手动翻转或偏移相机的深度测试规则（Early-Z 反向），让离你最近的墙壁变成透明、专看被挡住的第二层深度世界，一眼揪出躲在掩体后埋伏的杀手！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-235"><div class="entry"><div class="line"><b>#235</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>分簇前向渲染与千灯同屏（Tiled / Clustered Forward+）</h2><dl><dt>大白话原理</dt><dd>想在赛博夜市或地牢里同时点亮 500 盏五彩霓虹灯和魔法火把？传统前向渲染每个物体要遍历 500 盏灯直接卡死，延迟渲染又搞不定半透明和抗锯齿。<strong>分簇前向渲染（Clustered Forward+）</strong> 极其优雅：先把相机视锥按屏幕格子 + 深度切片划分成几千个 3D 小方块（Cluster），用 GPU Compute Shader 极速算出“每个小方块里实际照得到哪 2–5 盏灯”；正式画像素时，查一下自己落在哪格，<strong>只算那区区几盏灯</strong>！</dd><dt>涌现魔力</dt><dd>彻底打破“手机/独立游戏最多只能开 4 盏实时点光源”的魔咒——满屏几百上千发会照亮墙壁的发光弹幕、火焰与魔法火花齐飞，画面华丽到像 3A 大片，帧率依然稳如泰山！</dd><dt>神作参考</dt><dd><strong>《毁灭战士（DOOM 2016 / Eternal）》</strong>招牌 Clustered Forward+ 架构、<strong>《地平线》</strong>、Unity URP Forward+ 渲染路径。</dd><dt>玩法脑洞</dt><dd><strong>“千灯弹幕漆黑地牢”动作肉鸽</strong>——整座地牢完全漆黑，没有任何环境光；唯一的光源是你和敌人打出的上千发彩色发光子弹与魔法烟花，战况越激烈、弹幕越密，整座宫殿就被照得越绚烂夺目！</dd><dt>上手难度</dt><dd>★★★★☆</dd></dl></div></article><article id="algo-236"><div class="entry"><div class="line"><b>#236</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>半分辨率透明特效与双重川濑模糊（Half-Res Particles &amp; Dual Kawase Blur）</h2><dl><dt>大白话原理</dt><dd>玩家一放满屏大招、爆炸烟雾或毛玻璃 UI，帧率瞬间腰斩——头号元凶就是<strong>半透明像素层层叠叠（Alpha Overdraw）</strong>把显存带宽打爆，以及动辄采样 25 次的传统高斯模糊！老江湖的两板斧是：<strong>把烟雾、火焰、体积光统统降到 1/2 甚至 1/4 分辨率</strong>的离屏小图里画完（像素量直接砍成 1/4 到 1/16！），贴回主画面时用<strong>双边上采样（Bilateral Upsampling）</strong>沿着物体深度边缘精准防溢色；至于大范围模糊和辉光，换上 <strong>Dual Kawase Blur（双重川濑升降采样模糊）</strong>，每层只采 4–5 个点，画质丝滑如奶油、耗时只有高斯模糊的 1/5！</dd><dt>涌现魔力</dt><dd>哪怕在千元手机上，满屏放十个毁天灭地的火山大招、叠加毛玻璃科技 UI，帧率依然纹丝不动不掉一帧！</dd><dt>神作参考</dt><dd><strong>《战神》《最后生还者》</strong>半分辨率粒子与体积雾管线、ARM Mali 官方强推 <strong>Dual Kawase Blur</strong> 移动后处理方案。</dd><dt>玩法脑洞</dt><dd><strong>“模糊即护盾”光学动作游戏</strong>——你可以随时开启“川濑散焦力场”把局部区域的画面强行降采样糊成一团光晕，敌人射进模糊区的锋利子弹也会跟着“失去锐利判定”变成无害的柔和彩光！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-237"><div class="entry"><div class="line"><b>#237</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>动态分辨率缩放与时域超分（DRS &amp; TAA / FSR / DLSS）</h2><dl><dt>大白话原理</dt><dd>打 Boss 战刀光剑影时，玩家根本不可能盯着每一根草叶数原生 4K 像素，但只要帧数掉到 40 帧立刻浑身难受！<strong>动态分辨率缩放（DRS）</strong> 像汽车自动挡一样盯紧 GPU 耗时，压力一超标就悄悄把内部渲染分辨率降到 75% 死保满帧；再叠加<strong>时域抗锯齿与超分（TAA / FSR / DLSS）</strong>——每帧给相机加微小的亚像素抖动，再用<strong>运动矢量（Motion Vector）</strong>把过去几帧的像素历史对齐拼合回来，用 1080P 的低算力硬生生拼出接近 4K 的锐利观感！</dd><dt>涌现魔力</dt><dd>直接白嫖 40%–100% 的免费帧率余量，让轻薄本核显、Steam Deck 掌机和老显卡也能流畅驾驭高画质大作，彻底打破画质与帧数不可兼得的死局！</dd><dt>神作参考</dt><dd><strong>《赛博朋克 2077》</strong>、<strong>《控制（Control）》</strong>、《塞尔达传说：王国之泪》动态分辨率 + FSR、《毁灭战士：永恒》DRS 稳帧神技。</dd><dt>玩法脑洞</dt><dd><strong>“时间残影超分”赛博侦探</strong>——故意把 TAA 时域混合的“鬼影（Ghosting）”缺陷做成超能力！高速移动的隐形幽灵单帧根本看不清，但只要你稳住镜头让历史帧不断叠加融合，幽灵的清晰轮廓就会在时间长河里慢慢显影现形！</dd><dt>上手难度</dt><dd>★★★☆☆</dd></dl></div></article><article id="algo-238"><div class="entry"><div class="line"><b>#238</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>顶点动画贴图（VAT — Vertex Animation Texture）</h2><dl><dt>大白话原理</dt><dd>同屏 5000 只奔跑的僵尸、10 万只扑棱翅膀的蝗虫，或者整栋大楼瞬间炸成 2000 块砖头——如果让 CPU 每帧算 5000 副骨骼蒙皮或实时刚体破碎，CPU 当场原地去世！<strong>顶点动画贴图（VAT）</strong> 脑洞大开：<strong>在 Houdini/Blender 里把整段动画里每个顶点每一帧的坐标位移和法线，离线编码存成一张小小的浮点贴图！</strong> 游戏运行时彻底扔掉骨骼系统和物理引擎，GPU 顶点着色器只按 <code>当前时间</code> 查表读一次贴图像素，直接把顶点挪到位！</dd><dt>涌现魔力</dt><dd><strong>零 CPU 开销 + 1 次 GPU 实例化绘制</strong>，轻松实现十万只活灵活现的尸潮、漫天飞舞的蝴蝶群、以及低配手机都能跑动的电影级建筑定点爆破！</dd><dt>神作参考</dt><dd><strong>《最后生还者》《蜘蛛侠》</strong>大规模群体与布料/破碎特效、Houdini GameDev VAT 管线、各路“百万僵尸同屏”爽游核心技术。</dd><dt>玩法脑洞</dt><dd><strong>“把时间轴涂在怪物身上”节奏割草</strong>——因为每个怪物的动画进度其实就是贴图上的一个 <code>V</code> 坐标，你可以挥出“倒带斩”让左边这群僵尸倒着跑回原地、右边那群原地鬼畜加速炸成慢动作碎片！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-239"><div class="entry"><div class="line"><b>#239</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>GPU 并行前缀和与显存流压缩（GPU Prefix Sum &amp; Stream Compaction）</h2><dl><dt>大白话原理</dt><dd>想在 GPU Compute Shader 里一口气驱动 100 万颗带地形碰撞、重力反弹的粒子或弹幕，最大的拦路虎不是更新位置，而是<strong>“怎么在几千个同时干活的线程里，把死掉的粒子原地踢掉、把活粒子无冲突地挤紧排成连续数组？”</strong> 并行计算殿堂级算法 <strong>Prefix Sum（并行前缀和 / Scan）</strong> 完美破局：先给活粒子标 <code>1</code>、死粒子标 <code>0</code>，用树状并行加法在几微秒内算出每个活粒子前面有几个活同伴——那个数字就是它在新数组里的精准座位号！全程数据不出显存，彻底绕开慢如蜗牛的 CPU↔GPU 拷贝！</dd><dt>涌现魔力</dt><dd>让百万级可交互粒子、漫天弹幕雨、可踩出脚印的积雪与全 GPU 模拟的流体/群体在普通显卡上 0 CPU 负担飙到满帧！</dd><dt>神作参考</dt><dd><strong>《Infamous: Second Son》</strong>百万级 GPU 霓虹粒子、《Noita》衍生 GPU 落沙实验、现代 Compute Shader 粒子与物理引擎核心。</dd><dt>玩法脑洞</dt><dd><strong>“百万弹幕流压缩”星际清屏</strong>——全屏游荡着十万颗互相撞击的微型纳米虫群，你可以发射“压缩光束”把分散在半张地图的活体能量粒子瞬间流压缩聚合成一发毁天灭地的超新星主炮！</dd><dt>上手难度</dt><dd>★★★★☆</dd></dl></div></article><article id="algo-240"><div class="entry"><div class="line"><b>#240</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>微网格簇剔除与网格着色器（Meshlet Cone Culling &amp; Mesh Shader）</h2><dl><dt>大白话原理</dt><dd>传统渲染里，一栋 50 万个三角形的巨型城堡哪怕只露出屋顶一根天线，整栋城堡的 50 万个三角形都得全送进管线傻算一遍！现代 GPU 的革命性算法是把大模型提前切碎成每块 <strong>64 个三角形的微网格簇（Meshlet）</strong>，并给每个微块算好包围球和<strong>法线朝向锥（Normal Cone）</strong>。绘制前用 Compute Shader 或 <strong>Mesh Shader</strong> 一瞬间并行毙掉：视野外的簇、整个朝向背对相机的簇、被遮挡的簇、小到不如 1 像素的簇！</dd><dt>涌现魔力</dt><dd>让 3D 场景的几何细节上限暴涨数倍，彻底干掉“模型面数一高就卡死”的旧时代紧箍咒——这也是 UE5 Nanite 与次世代 3A 引擎吃满 GPU 算力的真正秘密武器！</dd><dt>神作参考</dt><dd><strong>Unreal Engine 5 Nanite</strong> 微多边形架构、<strong>《心灵杀手 2（Alan Wake 2）》</strong>、NVIDIA Mesh Shader 管线与 Frostbite 引擎。</dd><dt>玩法脑洞</dt><dd><strong>“微块剥离术”巨像攀爬</strong>——巨型石像 Boss 由成千上万个可见的发光 Meshlet 微块拼成；你绕到它背光盲区时，那些被背面剔除的微块会暂时虚化露出内部核心，逼着你不断绕背抢输出窗口！</dd><dt>上手难度</dt><dd>★★★★☆</dd></dl></div></article></main>
-<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-23.html">← 上一卷</a><a href="vol-25.html">下一卷 →</a></footer></body></html>
+</nav></header><main class="wrap"><h1>第二十四卷：贴图压缩、渲染管线与 GPU 并行加速魔法（231–240）</h1><span class="pill green">🎮 含交互沙盒</span><p>核心关键词：<strong>别让 PNG 撑爆显存，也别让几千个 GPU 核心在屏幕后面发呆</strong>——这 10 个图形学与现代渲染管线的硬核加速算法，能把显存与像素带宽直接砍掉 80%–95%，让低配显卡也能跑出千灯闪烁、百万粒子和 8K 锐利画质！</p>
+<div class="anchors"><a href="#algo-231" title="硬件块压缩纹理与通道打包（ASTC / BC7 / ORM Channel Packing）">🎮#231</a><a href="#algo-232" title="多通道有向距离场矢量贴图（MSDF — Multi-channel SDF）">🎮#232</a><a href="#algo-233" title="八面体法线编码与四元数最小三元压缩（Octahedral Normal &amp; Smallest-Three）">🎮#233</a><a href="#algo-234" title="Early-Z 深度预通道与由近及远排序（Z-Prepass &amp; Front-to-Back）">🎮#234</a><a href="#algo-235" title="分簇前向渲染与千灯同屏（Tiled / Clustered Forward+）">🎮#235</a><a href="#algo-236" title="半分辨率透明特效与双重川濑模糊（Half-Res Particles &amp; Dual Kawase Blur）">🎮#236</a><a href="#algo-237" title="动态分辨率缩放与时域超分（DRS &amp; TAA / FSR / DLSS）">🎮#237</a><a href="#algo-238" title="顶点动画贴图（VAT — Vertex Animation Texture）">🎮#238</a><a href="#algo-239" title="GPU 并行前缀和与显存流压缩（GPU Prefix Sum &amp; Stream Compaction）">🎮#239</a><a href="#algo-240" title="微网格簇剔除与网格着色器（Meshlet Cone Culling &amp; Mesh Shader）">🎮#240</a></div><article id="algo-231"><span class="pill green">🎮 含交互沙盒</span><section id="demo-231" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gpu">第二十四卷 · 贴图压缩与 GPU 加速</span>
+      <span class="tag tag-diff">编号 #231 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>231. 硬件块压缩与 ORM 通道打包（ASTC / BC7 / Channel Packing）</h2>
+    <p class="chapter-lead">
+      无数独立开发者踩过的头号显存大坑：看着磁盘上的 PNG 只有 200 KB 以为很省内存——其实进显存后显卡必须把它解压成原始 RGBA32，<strong>一张 2K 贴图瞬间暴涨成 16 MB！</strong>而 <strong>ASTC / BC7 硬件块压缩</strong>能让显卡直接按块采样、绝不解压，再配合 <strong>ORM 通道打包</strong>把三张灰度材质硬塞进同一张图的 R/G/B 通道，<strong>显存和带宽直接砍掉 85%！</strong><strong>切换下方压缩块大小与 R/G/B 通道显微镜，亲眼看画质与显存占用怎么拉锯！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-231.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">压缩格式对比</span>
+        <button id="v231-fmt-raw" class="btn">📦 RGBA32 无压缩 (16 MB)</button>
+        <button id="v231-fmt-astc4" class="btn active-good">⚡ ASTC 4×4 (4 MB · 肉眼无损)</button>
+        <button id="v231-fmt-astc8" class="btn">🗜️ ASTC 8×8 (1 MB · 极限省存)</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="toolbar-label">ORM 通道拆分</span>
+        <button id="v231-ch-pbr" class="btn active-good">✨ PBR 合成效果</button>
+        <button id="v231-ch-r" class="btn">🔴 R: AO 遮蔽</button>
+        <button id="v231-ch-g" class="btn">🟢 G: 粗糙度</button>
+        <button id="v231-ch-b" class="btn">🔵 B: 金属度</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v231-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>鼠标在贴图上移动开启“块压缩放大镜”！</strong>左侧查看实时光照材质与块边界网格，右侧直观透视如何把 AO、粗糙度、金属度三张灰度图打包进同一张贴图的 R/G/B 通道，采样次数直接除以 3！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v231-box-vram" class="metric-box good">
+            <div class="metric-label">💾 2K 贴图显存占用</div>
+            <div id="v231-metric-vram" class="metric-value">4.0 MB</div>
+            <div id="v231-metric-save" class="metric-sub">相比 PNG 解压省 75%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📡 采样次数 / 显存带宽</div>
+            <div id="v231-metric-sample" class="metric-value">1 次采样</div>
+            <div id="v231-metric-bpp" class="metric-sub">位深：8 bpp (ORM 三合一)</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 显微镜与打包开关</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>块网格放大镜倍率</span><b id="v231-val-zoom">4×</b></span>
+            <input id="v231-slider-zoom" type="range" min="2" max="8" step="1" value="4" />
+          </label>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button id="v231-toggle-grid" class="btn" style="flex:1;"># 显示硬件块边界</button>
+            <button id="v231-toggle-pack" class="btn active-good" style="flex:1;">📦 ORM 打包：开</button>
+          </div>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>新人最常踩的显存血坑：</strong><br>
+            PNG/JPG 只省“硬盘下载体积”，<strong>一进显卡立刻还原成 32-bit 巨无霸！</strong>只有 <strong>ASTC（手机）/ BC7（PC）</strong> 才是显卡硬件原生直接读取的压缩纹理，全程不解压！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：3 张独立 PNG 巨无霸 vs 硬件块压缩 + ORM 三合一</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 3 张 2K PNG（AO + Roughness + Metallic）</strong>
+          进显存解压后暴涨到 <code>3 × 16 MB = 48 MB</code>，片元着色器每像素还要查 3 次贴图，千元机加载几张大场景当场爆显存闪退！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 1 张 ASTC 6×6 打包 ORM 贴图</strong>
+          三张灰度图合并进 R/G/B 三个通道并硬件压缩：显存暴跌到 <strong>1.8 MB（暴省 96%！）</strong>，Shader 里只采样 1 次就拿到全部三项 PBR 参数！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：导出时打包通道 + 开启平台压缩</h3>
+      <ol>
+        <li>美术导出 PBR 贴图时，用脚本把 <code>AO → R</code>、<code>Roughness → G</code>、<code>Metallic → B</code> 合成一张 <code>*_ORM</code> 贴图（关闭 sRGB 走线性空间！）。</li>
+        <li>在引擎导入设置里：Android/iOS 全员开 <strong>ASTC 4×4（角色/UI）或 6×6/8×8（场景）</strong>，PC 端开 <strong>BC7</strong>。</li>
+        <li>Shader 里只需一行 <code>tex2D(_ORM, uv)</code> 同时拆出三个标量，性能带宽双丰收！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Shader 里一次采样同时拿到 AO / 粗糙度 / 金属度（线性空间！）</span>
+<span class="kw">vec3</span> orm = <span class="fn">texture</span>(u_ORMMap, v_uv).rgb;
+<span class="kw">float</span> ao = orm.r, roughness = orm.g, metallic = orm.b;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：所有 2D/3D 手游、PC 大作、WebGL/微信小游戏资产管线（几乎零门槛、收益最高的第一顺位优化）。</li>
+        <li><strong>避坑：ORM 与法线贴图千万别勾 sRGB！</strong> 它们存的是数学数值而不是颜色，一旦误开 Gamma 矫正，粗糙度和金属度会全线偏灰发亮！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《三原色法医相机》赛博侦探</h3>
+      <p style="margin:0;">
+        直接把 ORM 通道打包变成解谜核心！案发现场的每一张全息照片里，<strong>R 通道藏着余温热成像、G 通道藏着紫外潜血迹、B 通道藏着声波暗纹</strong>——玩家旋转滤镜轮盘拆解单张图片的三条通道，拼出凶手逃跑轨迹！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-232"><span class="pill green">🎮 含交互沙盒</span><section id="demo-232" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gpu">第二十四卷 · 贴图压缩与 GPU 加速</span>
+      <span class="tag tag-diff">编号 #232 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>232. 多通道有向距离场（MSDF：32×32 小图放大 8K 依然刀锋锐利！）</h2>
+    <p class="chapter-lead">
+      想让游戏里的文字、血条图标、魔法徽章在 4K 巨幕和视网膜手机上放大 20 倍都不发糊，难道必须塞进几百 MB 超大图集？<strong>普通单通道 SDF</strong> 放大后尖角会“融化成圆角”，而图形学神技 <strong>MSDF（Multi-channel SDF）</strong> 把尖锐转折拆进 R、G、B 三个独立通道，Shader 里只写一行 <code>median(r, g, b)</code>——<strong>区区 32×32 迷你贴图放大 24 倍依然刀锋般笔直锐利！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-232.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">放大倍率对比</span>
+        <button id="v232-zoom-2" class="btn">🔍 2× 日常尺寸</button>
+        <button id="v232-zoom-12" class="btn active-good">🔬 12× 尖角暴击对比！</button>
+        <button id="v232-zoom-22" class="btn">🚀 22× 8K 极限微距</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="toolbar-label">白嫖特效</span>
+        <button id="v232-fx-clean" class="btn active-good">✨ 锐利矢量</button>
+        <button id="v232-fx-outline" class="btn">🟡 零成本描边</button>
+        <button id="v232-fx-glow" class="btn">🔮 霓虹外发光</button>
+        <button id="v232-fx-raw" class="btn">🌈 透视 MSDF 彩色原图</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v232-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>三栏实时同屏暴击对比（底层全是同一张 32×32 迷你贴图！）：</strong>左 = 普通位图（糊成马赛克）｜中 = 单通道 SDF（尖角圆钝融化）｜右 = <strong>MSDF <code>median(r,g,b)</code>（尖角如手术刀般笔直锐利！）</strong></span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">💾 图标图集显存节省</div>
+            <div id="v232-metric-save" class="metric-value">96.8%</div>
+            <div id="v232-metric-res" class="metric-sub">源贴图仅 32×32 (4 KB)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">✂️ 尖角保真度评分</div>
+            <div id="v232-metric-sharp" class="metric-value">MSDF 99.6%</div>
+            <div id="v232-metric-sdf" class="metric-sub">单通道 SDF 尖角圆化严重</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 实时调节距离场阈值</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🔍 实时无损缩放倍率</span><b id="v232-val-zoom">12×</b></span>
+            <input id="v232-slider-zoom" type="range" min="1" max="24" step="0.5" value="12" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>📏 边缘膨胀 / 腐蚀阈值</span><b id="v232-val-thresh">0.50</b></span>
+            <input id="v232-slider-thresh" type="range" min="0.25" max="0.75" step="0.01" value="0.50" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么 `median(r,g,b)` 能保住尖角？</strong><br>
+            双线性插值会把单张距离图的尖角平均成圆弧；而 MSDF 把构成尖角的两条边分别写进不同颜色通道（如红边+绿边），取中位数刚好是<strong>两条直线的精确交点</strong>，尖角永远不会变钝！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：传统位图 / 单通道 SDF / MSDF 三代进化</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统位图 &amp; 单通道 SDF</strong>
+          位图一放大全是锯齿马赛克；普通单通道 SDF 虽然边缘平滑，但文字和星形徽章的<strong>所有 90° 尖角都会像被水泡软一样圆钝变形</strong>。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 MSDF（多通道有向距离场）</strong>
+          只需 <strong>3 行片元着色器代码</strong>，32×32 小图放大到电影院巨幕依然尖角如刀锋，还免费附赠丝滑加粗、双色描边、霓虹发光与腐蚀溶解动画！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：msdfgen 离线烘图 + 3 行 Shader 渲染</h3>
+      <ol>
+        <li>用开源神器 <code>msdfgen</code> / <code>msdf-atlas-gen</code> 把字体或 SVG 图标批量烘焙成 32×32 或 64×64 的 MSDF 彩色图集。</li>
+        <li>采样贴图关闭 sRGB（保持线性），用 <code>median(r, g, b)</code> 重建精确有向距离 <code>sd</code>。</li>
+        <li>用屏幕空间偏导 <code>fwidth(sd)</code> 做像素级自适应抗锯齿，任何缩放倍率都丝滑如原生矢量！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// MSDF 全部核心秘密：3 通道取中位数重建刀锋尖角！</span>
+<span class="kw">float</span> <span class="fn">median</span>(<span class="kw">float</span> r, <span class="kw">float</span> g, <span class="kw">float</span> b) {
+  <span class="kw">return</span> <span class="fn">max</span>(<span class="fn">min</span>(r, g), <span class="fn">min</span>(<span class="fn">max</span>(r, g), b));
+}
+<span class="kw">float</span> sd = <span class="fn">median</span>(tex.r, tex.g, tex.b) - threshold;
+<span class="kw">float</span> alpha = <span class="fn">clamp</span>(sd / <span class="fn">fwidth</span>(sd) + <span class="num">0.5</span>, <span class="num">0.0</span>, <span class="num">1.0</span>);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：全平台多分辨率高清字体（尤其支持任意镜头缩放的地图地名）、极简矢量 UI 徽章、2D 符文与激光贴花。</li>
+        <li><strong>避坑：别拿它存彩色照片！</strong> MSDF 只适合单色/多色矢量轮廓；而且千万别对 MSDF 贴图开 <strong>BC1/ASTC 8×8 高损压缩</strong>，否则 RGB 通道串色会导致尖角出现奇怪毛刺！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《无限微距符文迷宫》</h3>
+      <p style="margin:0;">
+        一张表面平平无奇的 64×64 古老魔法徽章，靠 MSDF 可以丝滑放大 1000 倍钻进刀锋般锐利的微观线条迷宫里找线索！玩家还能随时拖动“距离阈值滑杆”把细线<strong>加粗膨胀成过河石桥</strong>，把渲染数学直接变成关卡解谜道具！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-233"><span class="pill green">🎮 含交互沙盒</span><section id="demo-233" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gpu">第二十四卷 · 贴图压缩与 GPU 加速</span>
+      <span class="tag tag-diff">编号 #233 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>233. 八面体法线编码与四元数最小三元压缩（16-bit 榨干显存与联机带宽）</h2>
+    <p class="chapter-lead">
+      3D 模型里百万个顶点的法线（<code>vec3 = 96 bit</code>）和联机动作游戏每秒同步的骨骼旋转四元数（<code>vec4 = 128 bit</code>），都是悄悄拖垮显卡 G-Buffer 与网络流量的隐形巨兽！<strong>八面体映射（Octahedral Encoding）</strong>把 3D 球面像折纸一样无奇点压扁到 2D 正方形，<strong>区区 16 bit 就能保住肉眼零误差高光！</strong>而<strong>最小三元法（Smallest-Three）</strong>直接扔掉四元数最大分量，靠单位长度开方无损还原！<strong>拖动量化位数滑块，亲眼看 96-bit → 16-bit → 6-bit 魔性多面体失真！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-233.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">法线编码精度档位</span>
+        <button id="v233-bit-96" class="btn">📦 原始 Float3 (96 bit)</button>
+        <button id="v233-bit-16" class="btn active-good">⚡ 八面体 16-bit (省 83%·零察觉!)</button>
+        <button id="v233-bit-8" class="btn">💎 八面体 8-bit (低多边形晶面)</button>
+        <button id="v233-spin" class="btn btn-action">🔄 暂停 / 旋转光源</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v233-canvas" class="demo-canvas" width="720" height="420" style="cursor:grab;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>拖动左侧 3D 光照球体或调节精度滑块！</strong>左侧实时展示量化重建后的金属高光球，右上展开 <strong>2D 八面体折纸 UV 映射图</strong>，右下同步演示<strong>四元数 Smallest-Three 扔掉最大分量再开方精准还原</strong>的 32-bit 打包过程！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v233-box-bw" class="metric-box good">
+            <div class="metric-label">📉 显存 / 联机带宽节省</div>
+            <div id="v233-metric-bw" class="metric-value">83.3%</div>
+            <div id="v233-metric-bits" class="metric-sub">96 bit → 16 bit (2 字节)</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📐 平均法线角度误差</div>
+            <div id="v233-metric-err" class="metric-value">0.18°</div>
+            <div id="v233-metric-quat" class="metric-sub">四元数还原误差：0.0004</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 量化位数与四元数测试</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>每轴量化位数（2×N bit）</span><b id="v233-val-bits">8 bit/轴 (共 16 bit)</b></span>
+            <input id="v233-slider-bits" type="range" min="2" max="10" step="1" value="8" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>四元数同步旋转角</span><b id="v233-val-qang">45°</b></span>
+            <input id="v233-slider-qang" type="range" min="0" max="360" step="2" value="45" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么不用球坐标 (θ, φ) 存法线？</strong><br>
+            经纬度在南北两极严重挤压浪费精度且编码要用昂贵的 <code>asin/atan2</code>；<strong>八面体映射只用加减法和绝对值</strong>，全方向精度均匀，GPU 几纳秒算完！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：笨重 32-bit 浮点 vs 八面体折纸 &amp; 最小三元</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 原始未压缩存储</strong>
+          每个顶点法线占 12 字节、每个骨骼旋转占 16 字节，延迟渲染 G-Buffer 疯狂爆显存带宽，百人联机同步包大到疯狂丢包。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 八面体 16-bit 法线 + 32-bit 最小三元四元数</strong>
+          把球面投影到八面体再沿对角线把下半球折到四角，<strong>2 字节精准存法线、4 字节精准传四元数</strong>，带宽直接暴降 75%–83%！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：6 行无三角函数八面体编码</h3>
+      <ol>
+        <li>将 3D 单位法线按 L1 范数投影到八面体表面：<code>p = n.xy / (|n.x| + |n.y| + |n.z|)</code>。</li>
+        <li>若 <code>n.z &lt; 0</code>（下半球），按符号沿对角线折叠到正方形四个空白角落。</li>
+        <li>把 <code>p ∈ [-1, 1]²</code> 量化成两个 8-bit 整数即可！四元数则丢弃最大分量，只存 <code>2-bit 索引 + 3×10-bit 数值</code>，接收端用 <code>sqrt(1 - a² - b² - c²)</code> 还原！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 八面体法线编码：零三角函数，把 3D 球面无奇点压扁到 2D！</span>
+<span class="kw">vec2</span> p = n.xy / (<span class="fn">abs</span>(n.x) + <span class="fn">abs</span>(n.y) + <span class="fn">abs</span>(n.z));
+<span class="kw">if</span> (n.z &lt; <span class="num">0.0</span>) p = (<span class="num">1.0</span> - <span class="fn">abs</span>(p.yx)) * <span class="fn">signNotZero</span>(p);
+<span class="cm">// 四元数最小三元还原：丢弃最大分量，运行时开方找回！</span>
+<span class="kw">float</span> largest = <span class="fn">sqrt</span>(<span class="fn">max</span>(<span class="num">0.0</span>, <span class="num">1.0</span> - a*a - b*b - c*c));</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：延迟渲染 G-Buffer 显存瘦身、百万顶点静态模型压缩、多人 FPS/动作游戏网络同步（《守望先锋》经典方案）、海量骨骼动画库瘦身。</li>
+        <li><strong>避坑：四元数编码前记得统一符号！</strong> 因为四元数 <code>q</code> 和 <code>-q</code> 表示同一个旋转，扔掉最大分量前如果它是负数，必须先把整条四元数取反，保证丢弃的最大分量永远为正，开方才不会反号翻转！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《低比特降维结晶》超现实解谜</h3>
+      <p style="margin:0;">
+        把八面体法线量化做成主角的科幻护目镜能力！平常圆滚滚滑溜溜爬不上去的冰川穹顶，一旦切到“3-bit 低比特压缩模式”，曲面法线瞬间被量化折成棱角分明的八面体大平台——<strong>你踩着“量化失真出来的平面”一路登顶！</strong>
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-234"><span class="pill green">🎮 含交互沙盒</span><section id="demo-234" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gpu">第二十四卷 · 贴图压缩与 GPU 加速</span>
+      <span class="tag tag-diff">编号 #234 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>234. Early-Z 深度预通道与由近及远排序（绝不给被挡住的像素算光照！）</h2>
+    <p class="chapter-lead">
+      渲染优化第一铁律：<strong>永远别给最终会被挡住的像素跑昂贵的 PBR 光照 Shader！</strong>如果按从远到近画场景，远山和屋里的柱子全白白算了一遍复杂光照，最后被面前一堵墙一口盖死，显存和算力白烧 4 倍！<strong>对比下方“由远及近（重绘地狱）”与“Early-Z + 由近及远（硬件秒拒）”，亲眼看每根扫描线省下多少无效片元着色！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-234.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">渲染提交顺序对比</span>
+        <button id="v234-mode-b2f" class="btn">🔴 由远及近（重绘 400% 噩梦）</button>
+        <button id="v234-mode-f2b" class="btn active-good">🟢 由近及远 + Early-Z（100% 零浪费!）</button>
+        <button id="v234-mode-zpre" class="btn">⚡ Z-Prepass 深度预通道</button>
+        <button id="v234-replay" class="btn btn-action">▶ 重放光栅扫描动画</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v234-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>上侧俯视图 = 相机射线穿透 5 层重叠墙体；下侧热力图 = 屏幕上每个像素实际执行昂贵光照 Shader 的次数！</strong>红/白越亮说明无效重绘（Overdraw）越惨烈，绿色代表只算 1 次完美命中！点击重放或拖动层数体验！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v234-box-over" class="metric-box good">
+            <div class="metric-label">🔥 平均像素着色倍率</div>
+            <div id="v234-metric-over" class="metric-value">1.00×</div>
+            <div id="v234-metric-waste" class="metric-sub">无效光照浪费：0%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">⚡ 片元着色总耗时</div>
+            <div id="v234-metric-ms" class="metric-value">2.1 ms</div>
+            <div id="v234-metric-skip" class="metric-sub">Early-Z 拦截丢弃：74%</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 场景复杂度调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🏢 重叠遮挡层数</span><b id="v234-val-layers">5 层墙体</b></span>
+            <input id="v234-slider-layers" type="range" min="2" max="8" step="1" value="5" />
+          </label>
+          <div style="margin-top:8px;">
+            <button id="v234-toggle-alpha" class="btn" style="width:100%;">⚠️ 模拟反面教材：在 Shader 里写 clip/discard 破坏 Early-Z</button>
+          </div>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>血泪避坑警告：</strong><br>
+            只要你在不透明物体的片元着色器里写了一句 <code>discard / clip()</code>（镂空树叶 AlphaTest），GPU 硬件就会被迫<strong>立刻关闭 Early-Z 提前剔除</strong>，整棵树的像素全得老老实实跑完再丢弃！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：盲目乱序提交 vs 深度优先硬件早退</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 由远及近 / 乱序画不透明物体</strong>
+          背后 5 堵墙每堵都完整算一遍法线贴图、PBR 金属高光与阴影采样，最后被眼前 1 堵柱子全盖掉——GPU 75% 的电费都在做无用功！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Front-to-Back 排序 + Z-Prepass</strong>
+          先用极低代价把最近深度写进 Z-Buffer，后续凡是深度比它远的片元在<strong>进着色器之前就被显卡硬件一刀毙掉</strong>，直接白嫖 2–4 倍像素填充率！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：排序队列 + 轻量深度预通道</h3>
+      <ol>
+        <li>渲染引擎提交所有不透明网格前，按对象到相机的距离<strong>从小到大（Front-to-Back）排序</strong>（半透明物体则相反，必须从远到近画）。</li>
+        <li>如果场景片元着色器极贵（复杂 PBR + 多光源），干脆先跑一轮极简 <strong>Z-Prepass</strong>：关闭颜色写入，只写深度，随后正式着色通道把深度测试改为 <code>EQUAL</code>！</li>
+        <li>严禁在普通不透明材质里滥用 <code>discard</code> 或修改 <code>gl_FragDepth</code>，保住硬件 Early-Z 通道！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Pass 1 (Z-Prepass): 只写深度，关颜色，零光照计算</span>
+gl.<span class="fn">colorMask</span>(<span class="kw">false</span>,<span class="kw">false</span>,<span class="kw">false</span>,<span class="kw">false</span>); gl.<span class="fn">depthFunc</span>(GL_LESS);
+<span class="fn">drawOpaqueDepthOnly</span>();
+<span class="cm">// Pass 2 (Color): 只给刚好等于最近深度的 1 层像素跑昂贵 PBR！</span>
+gl.<span class="fn">colorMask</span>(<span class="kw">true</span>,<span class="kw">true</span>,<span class="kw">true</span>,<span class="kw">true</span>); gl.<span class="fn">depthFunc</span>(GL_EQUAL);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：室内走廊、高楼都市、茂密丛林、多层 2.5D/3D 复杂光照场景（《DOOM Eternal》稳跑 200 FPS 的基石）。</li>
+        <li><strong>移动端 TBDR 架构注意</strong>：像苹果 A/M 芯片和 PowerVR 这种 TBDR 移动 GPU 硬件自带 <strong>HSR（隐藏面消除）</strong>，已经自动帮你省掉了绝大部分重绘；在手机上盲目全开 Z-Prepass 反而多跑一遍顶点变换，一定要按平台开关！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《深度剥离透视眼》赛博潜行</h3>
+      <p style="margin:0;">
+        直接把硬件深度测试改成主角的义眼开关！按住技能键把相机的 <code>GL_LESS</code> 切换成“剥离第一层深度”，眼前最近的那堵水泥墙瞬间变透明，直接透视出藏在第二层深度里的巡逻杀手与隐藏金库！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-235"><span class="pill green">🎮 含交互沙盒</span><section id="demo-235" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gpu">第二十四卷 · 贴图压缩与 GPU 加速</span>
+      <span class="tag tag-diff">编号 #235 · 上手难度 ★★★★☆</span>
+    </div>
+    <h2>235. 分簇前向渲染与千灯同屏（Tiled / Clustered Forward+）</h2>
+    <p class="chapter-lead">
+      想在漆黑地牢或赛博夜市里一口气点亮 <strong>200 盏彩色霓虹灯与满屏发光魔法弹幕</strong>？传统前向渲染每个像素都得把 200 盏灯全循环算一遍直接卡成 PPT！而《DOOM》封神的分簇前向渲染（<strong>Tiled / Clustered Forward+</strong>）先把屏幕切成几十个小格子，算出<strong>每个格子实际只受哪 2–5 盏灯照射</strong>——光照计算量瞬间暴降 93%！<strong>点击画布疯狂加灯，切换热力网格亲眼见证“千灯丝滑同屏”的秘密！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-235.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">光源剔除管线对比</span>
+        <button id="v235-mode-naive" class="btn">🔴 传统前向（全像素遍历全部灯）</button>
+        <button id="v235-mode-tiled" class="btn active-good">🟢 Tiled Forward+（每格仅算局部灯!）</button>
+        <button id="v235-toggle-heat" class="btn">🔥 叠加每格光源数热力图</button>
+        <button id="v235-burst" class="btn btn-action">🎆 一键狂撒 +40 盏霓虹灯！</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v235-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>鼠标悬停任意屏幕分块（Tile）查看该格子实际命中的局部灯列表（青色连线）！</strong>点击画布任意位置可投放新彩灯；对比一下传统全量遍历与分块剔除的惊人算力鸿沟！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v235-box-ops" class="metric-box good">
+            <div class="metric-label">⚡ 每像素平均算灯数</div>
+            <div id="v235-metric-avg" class="metric-value">3.4 盏</div>
+            <div id="v235-metric-save" class="metric-sub">相比传统前向暴省 96%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">💡 当前同屏动态光源</div>
+            <div id="v235-metric-lights" class="metric-value">80 盏</div>
+            <div id="v235-metric-max" class="metric-sub">最拥挤单格：9 盏灯</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 灯光尺度与分块粒度</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>💡 动态光源总数</span><b id="v235-val-count">80 盏</b></span>
+            <input id="v235-slider-count" type="range" min="20" max="240" step="10" value="80" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>🔆 单灯光照半径</span><b id="v235-val-rad">72 px</b></span>
+            <input id="v235-slider-rad" type="range" min="32" max="140" step="4" value="72" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么它比“延迟渲染”更受独立游戏宠爱？</strong><br>
+            传统延迟渲染搞不定<strong>半透明玻璃、多材质皮肤与硬件 MSAA 抗锯齿</strong>；而 Forward+ 依然是纯正前向管线，所有材质和半透明特效统统原生支持，还能同时点亮几百盏彩灯！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：全屏 O(Pixels × Lights) 灾难 vs 局部 O(Pixels × k)</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统前向渲染（Naive Forward）</strong>
+          屏幕 100 万像素 × 200 盏灯 = <strong>2 亿次光照计算/帧</strong>，哪怕一盏火把远在 500 米外根本照不到你，显卡也得老老实实算一次衰减！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 分块 / 分簇前向（Tiled / Clustered Forward+）</strong>
+          先用 Compute Shader 把屏幕切成 16×16 像素格子（3D 里再按深度切 24 层形成 Cluster），每格只登记实际相交的那 <strong>2–6 盏灯</strong>，计算量狂砍 95%+！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：两阶段 GPU 光源分簇剔除</h3>
+      <ol>
+        <li><strong>Stage 1（Light Culling Compute）</strong>：把相机视锥划成 <code>16×9×24</code> 个 3D 簇，每个 GPU 线程组并行检测哪些点光源的球体和当前簇的 AABB 相交，写入紧凑光源索引列表。</li>
+        <li><strong>Stage 2（Forward+ Pixel Shader）</strong>：着色每个像素时，按屏幕坐标与深度 O(1) 定位所属簇，只循环遍历该簇里的极少数局部灯！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Forward+ 片元着色器：O(1) 定位所在格子，只算格内几盏灯！</span>
+<span class="kw">uint</span> tileId = <span class="fn">getTileIndex</span>(gl_FragCoord.xy, viewZ);
+<span class="kw">for</span> (<span class="kw">uint</span> i = tileOffset[tileId]; i &lt; tileEnd[tileId]; i++) {
+  color += <span class="fn">evalPointLight</span>(lights[lightIndices[i]], worldPos, N);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：赛博朋克都市夜景、满屏发光弹幕的 2D/3D 地牢肉鸽、多人混战魔法特效、Unity URP Forward+ 商业项目。</li>
+        <li><strong>避坑：别把单灯光照半径设成全屏大！</strong> 如果 100 盏灯每一盏的衰减半径都覆盖半张屏幕，那每个格子还是会命中 100 盏灯导致分簇退化失效！务必给所有装饰灯设置紧凑的物理截断半径。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《全黑千灯弹幕神殿》</h3>
+      <p style="margin:0;">
+        整座古老神殿伸手不见五指，没有任何环境光——<strong>唯一的光源是你和 Boss 射出的上千发五彩发光弹幕！</strong>平时一片漆黑什么都看不见，战况越疯狂、弹幕越密，整座宫殿就被分簇实时光照点亮成一场璀璨的赛博烟花秀！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-236"><span class="pill green">🎮 含交互沙盒</span><section id="demo-236" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gpu">第二十四卷 · 贴图压缩与 GPU 加速</span>
+      <span class="tag tag-diff">编号 #236 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>236. 半分辨率透明特效与双重川濑模糊（Half-Res Particles &amp; Dual Kawase Blur）</h2>
+    <p class="chapter-lead">
+      玩家一放满屏大招爆炸烟雾、或者弹出毛玻璃 UI，帧率瞬间腰斩——罪魁祸首正是<strong>层层叠叠的半透明过绘（Alpha Overdraw）</strong>与动辄采 25 个点的传统高斯模糊！图形老炮的绝活是：把烟雾/火焰塞进 <strong>1/2 或 1/4 分辨率离屏小图</strong>（像素量直接除以 4~16！），再换上 ARM 官方力推的 <strong>Dual Kawase Blur（双重川濑升降采样模糊）</strong>——每层只采 4~5 个点，<strong>奶油般顺滑、耗时只有高斯模糊的 1/5！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-236.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">特效与模糊管线对比</span>
+        <button id="v236-mode-full" class="btn">🔴 全分辨率粒子 + 高斯模糊（爆带宽）</button>
+        <button id="v236-mode-kawase" class="btn active-good">🟢 1/4 分辨率 + 双重川濑模糊（丝滑 5×！）</button>
+        <button id="v236-boom" class="btn btn-action">💥 释放满屏火山大招！</button>
+        <button id="v236-glass" class="btn">🧊 开关毛玻璃护盾</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v236-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>点击画布任意位置引爆大招火焰烟雾，拖动中间的“川濑毛玻璃护盾”！</strong>肉眼几乎分不出 1/4 分辨率模糊与全分辨率高斯的差别，但右侧的像素填充带宽和采样次数却直接暴降 80%+！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v236-box-fill" class="metric-box good">
+            <div class="metric-label">📉 像素填充带宽消耗</div>
+            <div id="v236-metric-fill" class="metric-value">18%</div>
+            <div id="v236-metric-save" class="metric-sub">相比全分辨率省 82%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🎯 每像素纹理采样数</div>
+            <div id="v236-metric-taps" class="metric-value">5 taps</div>
+            <div id="v236-metric-ms" class="metric-sub">传统大半径高斯需 49+ taps</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 模糊层数与粒子压力</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🌫️ 川濑升降采样层数</span><b id="v236-val-passes">3 层金字塔</b></span>
+            <input id="v236-slider-passes" type="range" min="1" max="5" step="1" value="3" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>🔥 同屏烟雾层数（Overdraw）</span><b id="v236-val-smoke">60 团</b></span>
+            <input id="v236-slider-smoke" type="range" min="15" max="150" step="15" value="60" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么烟雾降到 1/4 分辨率肉眼根本看不出糊？</strong><br>
+            因为火焰、浓烟、体积光本来就是<strong>没有锐利边缘的低频软物质</strong>！用 4K 分辨率去画一团软绵绵的雾气纯属烧电，把算力留给锐利的主角和场景边缘才是顶级管线智慧！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：全分辨率硬扛大招 vs 降采样 + 双重川濑金字塔</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 全分辨率叠加烟雾 + 传统大核高斯模糊</strong>
+          20 团半透明烟雾叠在脸上 = 每颗 4K 像素被狂刷 20 遍；大半径毛玻璃高斯核要采 49 个邻居像素，手机一放大招直接掉成 15 FPS！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 半/四分之一分辨率粒子 + Dual Kawase Blur</strong>
+          烟雾粒子画在长宽各减半的小纹理里，像素总量立砍 <strong>75%–93%</strong>；双重川濑模糊每降一层分辨率再缩小一半，利用硬件双线性插值白嫖超大丝滑模糊半径！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：5-Tap 降采样 + 8-Tap 升采样金字塔</h3>
+      <ol>
+        <li><strong>Downsample Pass</strong>：每步把纹理宽高减半，用硬件双线性滤波采样中心 + 四个对角半像素偏移点（仅 5 次采样）。</li>
+        <li><strong>Upsample Pass</strong>：逐层还原尺寸，用 8 个加权方向点平滑放大，奶油般毫无块状伪影！</li>
+        <li><strong>防边缘溢色</strong>：半分辨率烟雾贴回主屏时，按深度差做双边上采样（Bilateral Upsample），前景角色边缘绝不出现“雾气漏边”！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Dual Kawase Downsample: 仅 5 次双线性采样，带宽狂省 80%！</span>
+<span class="kw">vec4</span> sum = <span class="fn">tex</span>(uv) * <span class="num">4.0</span>;
+sum += <span class="fn">tex</span>(uv - halfPixel.xy) + <span class="fn">tex</span>(uv + halfPixel.xy);
+sum += <span class="fn">tex</span>(uv + <span class="kw">vec2</span>(halfPixel.x, -halfPixel.y))
+     + <span class="fn">tex</span>(uv - <span class="kw">vec2</span>(halfPixel.x, -halfPixel.y));
+<span class="kw">return</span> sum / <span class="num">8.0</span>;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：手机/PC 满屏大招烟雾与火焰、体积雾、UI 实时毛玻璃背景、大范围 Bloom 泛光。</li>
+        <li><strong>避坑：别把“细小火星/刀光”丢进 1/4 分辨率！</strong> 只有大面积软烟雾才适合降分辨率；细锐的刀光、闪电与火星本来面积小且要锐利边缘，留在全分辨率渲染效果最好！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《川濑散焦护盾》视觉动作游戏</h3>
+      <p style="margin:0;">
+        主角举起一面“实时川濑模糊盾”：<strong>凡是飞进毛玻璃模糊圈里的致命激光与飞刀，都会跟着画面降采样失去锐利判定框、瞬间融化成无害的彩色柔光团</strong>，玩家举盾冲进弹幕雨里把致命攻击全部“糊”掉反杀！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-237"><span class="pill green">🎮 含交互沙盒</span><section id="demo-237" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gpu">第二十四卷 · 贴图压缩与 GPU 加速</span>
+      <span class="tag tag-diff">编号 #237 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>237. 动态分辨率缩放与时域超分（DRS + TAA：用 50% 算力拼出 4K 锐利！）</h2>
+    <p class="chapter-lead">
+      激战 Boss 帧数突然掉到 28 FPS 让人抓狂，降分辨率又满屏狗牙锯齿怎么办？现代 3A 与掌机的救命组合拳是 <strong>动态分辨率缩放（DRS）+ 时域超分（TAA / FSR / DLSS）</strong>：压力飙升时自动把内部分辨率缩到 65% 死保 60 帧，同时每帧给相机加极微小的 <strong>Halton 亚像素抖动</strong>，把过去 8 帧的像素历史对齐拼合回来——<strong>用一半算力硬生生拼出超清锐利画质！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-237.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">超分与稳帧模式</span>
+        <button id="v237-mode-native" class="btn">📦 原生固定分辨率（激战掉帧）</button>
+        <button id="v237-mode-low" class="btn">🧱 纯降分辨率（满屏闪烁锯齿）</button>
+        <button id="v237-mode-taa" class="btn active-good">✨ DRS + TAA 时域超分（稳帧又超清!）</button>
+        <button id="v237-spike" class="btn btn-action">🌋 模拟 Boss 满屏高压负载！</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v237-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>细看画布里的斜线建筑栅栏与高速幽灵，以及右上角 6× 像素放大窗！</strong>纯低分辨率下斜线锯齿闪烁狂跳；开启 <strong>Halton 亚像素抖动 + 历史帧时域累积</strong> 后，低分辨率栅栏在几帧内奇迹般锐化如原生超清！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v237-box-fps" class="metric-box good">
+            <div class="metric-label">⚡ 实时稳定帧率</div>
+            <div id="v237-metric-fps" class="metric-value">60 FPS</div>
+            <div id="v237-metric-scale" class="metric-sub">当前内部渲染比例：72%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🧩 亚像素采样抖动</div>
+            <div id="v237-metric-jit" class="metric-value">Halton #4/8</div>
+            <div id="v237-metric-ghost" class="metric-sub">时域混合权重 α = 0.14</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 时域混合与鬼影（Ghosting）实验</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🔍 内部分辨率缩放比例</span><b id="v237-val-res">65%</b></span>
+            <input id="v237-slider-res" type="range" min="35" max="100" step="5" value="65" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>👻 历史帧权重（越高越易现残影）</span><b id="v237-val-hist">86%</b></span>
+            <input id="v237-slider-hist" type="range" min="0" max="96" step="2" value="86" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>看清 TAA 的双刃剑——“鬼影（Ghosting）”：</strong><br>
+            把上方“历史帧权重”拉到 <code>94%</code>，看移动中的幽灵身后拖出的长长半透明重影！现代 TAA 必须靠<strong>运动矢量重投影 + 邻居颜色钳制（Neighborhood Clamping）</strong>把鬼影干净抹掉！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：空间硬扛算力 vs 向“时间维度”借分辨率</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 单帧空间硬渲染（固定分辨率）</strong>
+          每一帧都从零算满 100% 像素，过去几帧辛苦算出的画面用完就扔；遇到复杂爆炸场面帧率瞬间腰斩，画面卡顿割裂。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 DRS 自动挡 + Halton 时域超分（TAA / FSR / DLSS）</strong>
+          把 8 个亚像素采样点分摊到连续 8 帧里轮流采集再拼成高清图，相当于<strong>白嫖 8× 超采样抗锯齿 + 40%~100% 免费帧率余量！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：Halton 抖动 + 运动矢量重投影 + 颜色钳制</h3>
+      <ol>
+        <li>每帧用 <strong>Halton(2, 3) 低差异序列</strong>把投影矩阵偏移不到 ±0.5 像素的微小亚像素抖动。</li>
+        <li>用每个像素的 <code>MotionVector</code> 找到它在上一帧里的精确位置，采样历史颜色。</li>
+        <li>用当前帧 3×3 邻居的最小/最大颜色框住历史值（防止运动物体拖出鬼影），再按 <code>lerp(history, current, 0.12)</code> 混合输出！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// TAA 核心三步：重投影查历史 + 3x3 邻域防鬼影钳制 + 指数混合</span>
+<span class="kw">vec3</span> hist = <span class="fn">texture</span>(u_PrevFrame, uv - motionVec).rgb;
+hist = <span class="fn">clamp</span>(hist, minNeighbor3x3, maxNeighbor3x3);
+<span class="kw">vec3</span> outColor = <span class="fn">mix</span>(hist, currentColor, <span class="num">0.12</span>);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：掌机（Steam Deck / Switch）、核显轻薄本、主机 4K 大作（《赛博朋克 2077》《塞尔达：王国之泪》《DOOM Eternal》）。</li>
+        <li><strong>避坑：别忘了给所有程序化动画写 Motion Vector！</strong> 风吹草动、滚动传送带或顶点着色器晃动的树叶如果没有写入正确的速度矢量，TAA 就会把它们糊成一团拉丝鬼影！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《时间残影显影仪》恐怖摄影师</h3>
+      <p style="margin:0;">
+        故意把 TAA 时域累积做成抓鬼相机！高速移动的隐形恶灵单帧里完全透明看不见，但只要你咬紧牙关把相机镜头死死稳住不动，<strong>连续 12 帧的时域历史叠加就会像老照片显影一样，一点点把恶灵的恐怖轮廓从空气中拼出来！</strong>
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-238"><span class="pill green">🎮 含交互沙盒</span><section id="demo-238" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gpu">第二十四卷 · 贴图压缩与 GPU 加速</span>
+      <span class="tag tag-diff">编号 #238 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>238. 顶点动画贴图（VAT：零骨骼 CPU 开销，1 次绘制万怪同屏！）</h2>
+    <p class="chapter-lead">
+      想让屏幕上同时狂奔 <strong>5,000 只骨骼丧尸、10 万只扑棱蝴蝶，或一栋摩天大楼瞬间炸成 2,000 块旋转砖头</strong>？如果让 CPU 每帧算 5,000 副骨骼矩阵，CPU 当场冒烟去世！<strong>顶点动画贴图（Vertex Animation Texture, VAT）</strong>脑洞炸裂：<strong>提前把每个顶点每一帧的坐标位移存进一张彩色贴图</strong>，运行时彻底扔掉骨骼系统，GPU 顶点着色器只按时间读一次贴图像素——<strong>1 个 DrawCall + 0 CPU 负担直接拉爆同屏极限！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-238.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">VAT 动画类型与时间画笔</span>
+        <button id="v238-anim-swarm" class="btn active-good">🦋 800 只振翅蜂群（贴图查表）</button>
+        <button id="v238-anim-shatter" class="btn">💥 建筑定点爆破破碎（零物理算力）</button>
+        <button id="v238-brush-rewind" class="btn btn-action">⏪ 时间倒流画笔：在画布涂抹倒放！</button>
+        <button id="v238-reset" class="btn">🔄 恢复正向播放</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v238-canvas" class="demo-canvas" width="720" height="420" style="cursor:crosshair;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>左侧 = 编码好的 VAT 彩色位移动画贴图（横轴 U = 顶点编号，纵轴 V = 时间帧，R/G/B = 位移 Δx/Δy/旋转！）；右侧 = 全由查表驱动的百人/百蝶同屏群像！</strong>用鼠标在右侧画面划过，直接改写局部怪物的贴图 <code>V</code> 行坐标，实现局部时间倒流与定格！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🧠 CPU 骨骼蒙皮耗时</div>
+            <div id="v238-metric-cpu" class="metric-value">0.02 ms</div>
+            <div id="v238-metric-old" class="metric-sub">传统 CPU 蒙皮需 ~18.4 ms</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🎨 实例化 DrawCall</div>
+            <div id="v238-metric-dc" class="metric-value">1 次</div>
+            <div id="v238-metric-inst" class="metric-sub">同屏活跃个体：800 个</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ VAT 时间轴与同屏规模</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🎞️ 全局 VAT 采样行（时间 V）</span><b id="v238-val-time">自动播放</b></span>
+            <input id="v238-slider-time" type="range" min="0" max="100" step="1" value="0" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>👾 GPU 实例化数量</span><b id="v238-val-count">800 个</b></span>
+            <input id="v238-slider-count" type="range" min="100" max="1600" step="100" value="800" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么说 VAT 是“降维打击级”的巧思？</strong><br>
+            传统骨骼动画需要每帧给每只怪传 40~80 个 4×4 骨骼矩阵；VAT 把所有怪的动画压缩成一个 <strong>浮点标量 `instanceTime`</strong>！每个实例只需自己偏移一点时间相位，800 只怪瞬间走出完全不同步的自然生态感！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：CPU 逐骨骼蒙皮卡死 vs GPU 贴图查表零开销</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统骨骼蒙皮 + 实时物理破碎</strong>
+          同屏 1,000 只怪 × 50 根骨骼 = CPU 每帧算 50,000 次矩阵乘法，还没开始渲染帧率就已经跌破 15 FPS！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 VAT（顶点动画贴图）+ GPU Instancing</strong>
+          Houdini/Blender 离线把动画烘成一张 <code>顶点数 × 帧数</code> 的彩色位移贴图；运行时 GPU 顶点着色器只做一次 <code>tex2DLod(VAT, vec2(vertexID, time))</code>，<strong>1 个 DrawCall 满帧渲染数万活体！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：离线烘图 + 3 行顶点着色器</h3>
+      <ol>
+        <li>离线脚本遍历动画的每一帧 <code>f</code> 与每个顶点 <code>v</code>，把位移 <code>(Δx, Δy, Δz)</code> 归一化存成像素 <code>(u = v/Vmax, v = f/Fmax)</code> 的 RGB 值。</li>
+        <li>导入贴图务必设为<strong>无压缩浮点/16-bit 线性纹理（Point/Linear 视情况）</strong>，否则压缩噪点会让模型表面发抖！</li>
+        <li>在 Vertex Shader 里传入每个实例自己的 <code>u_InstancePhase</code>，读取贴图直接加到顶点坐标上！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Vertex Shader 全部逻辑：把时间当贴图 V 坐标读出来直接挪顶点！</span>
+<span class="kw">float</span> v = <span class="fn">fract</span>(u_Time * speed + a_InstancePhase);
+<span class="kw">vec3</span> offset = <span class="fn">textureLod</span>(u_VATPosTex, <span class="kw">vec2</span>(a_VertexU, v), <span class="num">0.0</span>).xyz;
+<span class="kw">vec3</span> worldPos = a_BasePos + offset * u_BoundScale;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：百万丧尸潮/虫潮、海量飞鸟蝴蝶群、远景观众席、离线烘焙的电影级建筑爆破/流体/旗帜布料。</li>
+        <li><strong>避坑：别拿 VAT 做需要复杂武器挂点与布娃娃融合的主角！</strong> VAT 是预烘焙动画，极度适合大群 NPC、杂兵与特效碎片；主角和需要精准逆向运动学踩台阶的 Boss 仍用常规骨骼动画！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《时间笔刷割草法师》</h3>
+      <p style="margin:0;">
+        因为万只怪潮的动作进度本质上只是每只怪身上的一个 `V` 坐标！你挥出一道“时间倒带斩”，直接把左边半群丧尸的 `V` 改成倒数——<strong>左边尸潮倒着跑回原地、右边尸潮十倍速炸成慢动作碎片</strong>，手机上也能丝滑跑出电影级时间魔法！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-239"><span class="pill green">🎮 含交互沙盒</span><section id="demo-239" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gpu">第二十四卷 · 贴图压缩与 GPU 加速</span>
+      <span class="tag tag-diff">编号 #239 · 上手难度 ★★★★☆</span>
+    </div>
+    <h2>239. GPU 并行前缀和与显存流压缩（百万粒子 0 冲突原地排紧！）</h2>
+    <p class="chapter-lead">
+      想在 GPU Compute Shader 里驱动 <strong>100 万颗会反弹碰撞的粒子或弹幕</strong>，最难的不是算位置，而是：<strong>当 1,000 个 GPU 线程同时发现中间死了一半粒子，怎么互不打架地把剩下的活粒子紧贴排成连续数组？</strong>答案就是并行计算殿堂级神技 <strong>Prefix Sum（并行前缀和 / Scan）</strong>！活粒子标 <code>1</code>、死粒子标 <code>0</code>，树状并行累加几微秒就算出<strong>每个活粒子在新数组里的精准唯一座位号！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-239.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">GPU 显存流压缩演练</span>
+        <button id="v239-kill-half" class="btn">💀 随机击毙 50% 粒子（制造空洞）</button>
+        <button id="v239-run" class="btn active-good">⚡ 播放 GPU 并行前缀和 + 流压缩！</button>
+        <button id="v239-step" class="btn">🪜 单步拆解 4 阶段（Flag→Scan→Scatter）</button>
+        <button id="v239-reset" class="btn btn-action">🔄 重置 32 槽位粒子池</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v239-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>点击顶排任意粒子槽位手动切换“存活/死亡”状态，再点“⚡ 播放流压缩”！</strong>亲眼看 4 排流水线：<code>原始稀疏数组</code> → <code>存活标记 [1,0,1...]</code> → <code>树状并行前缀和 [0,1,1,2...]</code> → <code>所有活粒子按精确目标槽位同步飞入紧凑新数组！</code></span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v239-box-stage" class="metric-box good">
+            <div class="metric-label">⚙️ 当前 Compute 阶段</div>
+            <div id="v239-metric-stage" class="metric-value">就绪待压缩</div>
+            <div id="v239-metric-depth" class="metric-sub">并行树深度：O(log₂ N) = 5 步</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">📦 显存紧凑利用率</div>
+            <div id="v239-metric-alive" class="metric-value">16 / 32 存活</div>
+            <div id="v239-metric-cpu" class="metric-sub">CPU↔GPU 回传：0 字节!</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 并行粒度与算法解析</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🎞️ 动画演示速度</span><b id="v239-val-spd">1.0×</b></span>
+            <input id="v239-slider-spd" type="range" min="0.4" max="2.5" step="0.1" value="1.0" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么不能用全局原子加 <code>atomicAdd</code> 硬挤？</strong><br>
+            100 万个线程如果同时抢一个全局原子计数器，就像 100 万人挤一扇旋转门，GPU 当场串行堵死；而 <strong>Prefix Sum</strong> 全程分治树状并行、<strong>零原子锁竞争</strong>，且直接输出 <code>DrawIndirect</code> 绘制计数，全程数据永不回传 CPU！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：CPU 回读重排 / 原子锁堵车 vs GPU 并行前缀和</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 逐帧回传 CPU 整理 或 百万线程抢原子锁</strong>
+          把 100 万粒子读回 CPU 再传回显存直接把 PCIe 带宽打爆；不压缩直接画空洞又白白浪费一半着色器线程。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Blelloch 并行前缀和（Exclusive Prefix Sum）</strong>
+          只需 <code>O(log₂ N)</code> 步全并行树状求和，每个活线程 <code>i</code> 立刻知道“我前面正好有 <code>scan[i]</code> 个活同伴”——所有线程同时往 <code>out[scan[i]]</code> 写入，<strong>零冲突、零回传 CPU！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：3 步 GPU 流压缩管线</h3>
+      <ol>
+        <li><strong>Mark</strong>：并行给每个粒子槽打标：<code>flag[i] = alive[i] ? 1 : 0</code>。</li>
+        <li><strong>Exclusive Scan</strong>：在共享显存里执行树状 Up-Sweep + Down-Sweep，算出排他前缀和 <code>dstIndex[i] = sum(flag[0 .. i-1])</code>。</li>
+        <li><strong>Scatter + Indirect Draw</strong>：若 <code>flag[i] == 1</code>，直接写入 <code>compactBuf[dstIndex[i]] = particles[i]</code>，把总活数塞进 <code>IndirectArgs</code> 直接开画！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Compute Shader Stream Compaction 核心写入（零冲突并行！）</span>
+<span class="kw">if</span> (flags[tid] == <span class="num">1u</span>) {
+  <span class="kw">uint</span> dst = exclusiveScan[tid]; <span class="cm">// 唯一专属新座位号！</span>
+  outParticles[dst] = inParticles[tid];
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：百万级可碰撞 GPU 霓虹粒子（《声名狼藉：次子》）、GPU 视锥剔除（把可见实例压缩成连续 Indirect 缓冲）、全 GPU 流体/弹幕雨。</li>
+        <li><strong>避坑：善用硬件 Subgroup / Wave 内置原语！</strong> 现代显卡（Vulkan Subgroup / DX12 WaveIntrinsics）硬件直接提供 <code>WavePrefixSum()</code> 指令，一条指令就在 32/64 线程内算完前缀和，比手写共享内存快好几倍！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《纳米虫群流压缩炮》星际清屏</h3>
+      <p style="margin:0;">
+        整个屏幕游荡着上万颗活体纳米能量粒子，被黑洞和障碍物打得支离破碎。你长按蓄力发射“流压缩光束”——<strong>屏幕上所有存活的纳米粒子沿着发光的 Prefix Sum 索引弧线瞬间紧凑归队，聚合成一发毁天灭地的超新星主炮！</strong>
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-240"><span class="pill green">🎮 含交互沙盒</span><section id="demo-240" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gpu">第二十四卷 · 贴图压缩与 GPU 加速</span>
+      <span class="tag tag-diff">编号 #240 · 上手难度 ★★★★☆</span>
+    </div>
+    <h2>240. 微网格簇剔除与网格着色器（UE5 Nanite 幕后真神：Meshlet Cone Culling）</h2>
+    <p class="chapter-lead">
+      传统 3D 渲染里，一座 50 万个三角形的巨型雕像只要露出一根手指头，整座雕像的 <strong>50 万个三角形都得全部塞进显卡顶点管线硬算一遍！</strong>而 UE5 Nanite 与现代 <strong>Mesh Shader</strong> 彻底掀了桌子：先把大模型切成每块 <strong>64 个三角形的微网格簇（Meshlet）</strong>，给每个微块算好包围球和<strong>法线朝向锥（Normal Cone）</strong>——<strong>画之前一瞬间并行毙掉所有视锥外与背对相机的微块，直接砍掉 65%–80% 几何算力！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-240.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">微网格簇剔除实验</span>
+        <button id="v240-mode-trad" class="btn">🔴 传统整模型提交（100% 傻算）</button>
+        <button id="v240-mode-meshlet" class="btn active-good">🟢 Meshlet 视锥 + 法线锥剔除（狂省 70%！）</button>
+        <button id="v240-xray" class="btn">👁️ 透视被提前毙掉的背面微块</button>
+        <button id="v240-orbit" class="btn btn-action">🔄 自动环绕巡航相机</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v240-canvas" class="demo-canvas" width="720" height="420" style="cursor:grab;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>拖动右侧俯视相机（或滑动相机视角与视锥张角）！</strong>左半区 = 彩色微网格簇（每块代表 64 个三角形）实时 3D 预览；右半区 = 俯视相机视锥与每块的<strong>法线朝向锥（Normal Cone）</strong>：凡是整个法线锥都背对相机的红/灰微块，连顶点着色器都进不去就直接被一刀毙掉！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v240-box-cull" class="metric-box good">
+            <div class="metric-label">✂️ 微网格簇剔除率</div>
+            <div id="v240-metric-cull" class="metric-value">68.8%</div>
+            <div id="v240-metric-alive" class="metric-sub">实际送入光栅化：15 / 48 簇</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🔺 省下的三角形计算</div>
+            <div id="v240-metric-tris" class="metric-value">2,112 面</div>
+            <div id="v240-metric-break" class="metric-sub">视锥毙 14 簇 · 法线锥毙 19 簇</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 相机姿态与视锥控制</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🎥 相机环绕角度</span><b id="v240-val-angle">30°</b></span>
+            <input id="v240-slider-angle" type="range" min="0" max="360" step="2" value="30" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>📐 相机视锥张角（FOV）</span><b id="v240-val-fov">56°</b></span>
+            <input id="v240-slider-fov" type="range" min="24" max="110" step="2" value="56" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>什么叫“法线锥背面剔除（Normal Cone Culling）”？</strong><br>
+            传统背面剔除要等 64 个三角形全部做完顶点矩阵变换后才逐个丢弃；而 Meshlet 把 64 个面的法线打包成一个圆锥 <code>(axis, cutoff)</code>，<strong>只要 1 次点积算完发现整块背对相机，64 个三角形打包秒删！</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：一损俱损的整模绘制 vs 64 面微块外科手术剔除</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统 DrawCall 整模型粗剔除</strong>
+          只要城堡大包围盒沾到屏幕边缘 1 个像素，整座 50 万面城堡（含背面 25 万个根本看不见的面）全得老老实实跑完顶点变换！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Meshlet 微网格簇 + Task / Mesh Shader</strong>
+          模型离线切分成 64~128 面一组的微块，在 GPU <strong>Task Shader（Amplification Shader）</strong>里一瞬间并行做<strong>视锥 + 深度遮挡 HZB + 法线锥</strong>三重精准手术剔除，只把真正露在镜头前的微块送进光栅化！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：离线切簇 + 1 行点积背面锥测试</h3>
+      <ol>
+        <li>导入模型时用开源神器 <code>meshoptimizer</code> 自动将大网格按空间邻近度切分成每块 ≤ 64 顶点 / ≤ 124 三角形的 Meshlet，并预计算包围球 <code>(center, radius)</code> 与法线锥 <code>(axis, cutoff)</code>。</li>
+        <li>在 GPU Compute / Task Shader 里对每个 Meshlet 先测视锥包围球，再用下面这 1 行点积做整块背面剔除！</li>
+        <li>把幸存微块无缝喂给 Mesh Shader（或 MultiDrawIndirect），几何吞吐直接翻倍！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 法线锥整块背面剔除：1 次点积瞬间干掉 64 个背面三角形！</span>
+<span class="kw">vec3</span> viewDir = <span class="fn">normalize</span>(meshlet.coneApex - cameraPos);
+<span class="kw">bool</span> backFacing = <span class="fn">dot</span>(viewDir, meshlet.coneAxis) &gt;= meshlet.coneCutoff;
+<span class="kw">if</span> (backFacing || !<span class="fn">inFrustum</span>(meshlet.sphere)) <span class="kw">return</span>; <span class="cm">// 整簇秒毙!</span></pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：次世代高面数场景、UE5 Nanite 微多边形架构、《心灵杀手 2》式精细建筑与巨型雕像、百万级几何地形。</li>
+        <li><strong>避坑：别把空间上四分五裂的三角形塞进同一个 Meshlet！</strong> 如果一个微块里的三角形法线朝向五花八门，它的法线锥张角就会超过 90°（<code>cutoff &gt;= 1</code>）导致背面剔除完全失效！切分时必须按<strong>空间位置 + 法线相似度</strong>双重聚类。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《盲区微块剥离》巨像攀爬战</h3>
+      <p style="margin:0;">
+        巨型远古石像 Boss 由成百上千块发光的彩色 Meshlet 拼成——你绕到它背光盲区时，<strong>那些原本被相机背面剔除的微块会实体化虚影剥离，露出石像体内跳动的能量核心</strong>，逼你用钩索不断绕背抢输出窗口！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-23.html">← 上一卷</a><a href="vol-25.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

@@ -870,3 +870,6 @@ main>table a,#quick a{background:var(--primary-soft);border-radius:6px;padding:2
 
 /* Volume 14 Cross-Disciplinary Wild Ideas Tag */
 .tag-wild{background:#ede9fe;color:#5b21b6}
+
+/* Volume 24 GPU, Texture & Rendering Pipeline Tag */
+.tag-gpu{background:#e0f2fe;color:#0369a1}
