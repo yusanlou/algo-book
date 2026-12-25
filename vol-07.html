@@ -12,26 +12,1099 @@
 <body id="top"><header class="topbar"><nav class="wrap">
 <a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-06.html">← 上一卷</a><a href="vol-08.html">下一卷 →</a>
 <a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
-</nav></header><main class="wrap"><h1>第七卷：社会、经济与博弈系统（61–70）</h1><p>核心关键词：<strong>人心与市场自己演戏</strong>——模拟经营、策略、RPG 最让人沉迷的，从来不是打怪数值，而是活生生的利益冲突与蝴蝶效应。</p>
-<div class="anchors"><a href="#algo-61" title="重复囚徒困境与声誉博弈（Tit-for-Tat 以牙还牙）">#61</a><a href="#algo-62" title="谣言与瘟疫网络传播（SIR / SEIR 模型）">#62</a><a href="#algo-63" title="稳定婚姻算法（Gale-Shapley）">#63</a><a href="#algo-64" title="动态供需与自动做市商公式（AMM 恒定乘积  x · y = k ）">#64</a><a href="#algo-65" title="投票机制与群体政治算法（排序复选 / 康多塞悖论）">#65</a><a href="#algo-66" title="谢林隔离模型（Schelling&#x27;s Segregation Model）">#66</a><a href="#algo-67" title="极小极大与 Alpha-Beta 剪枝（Minimax &amp; Alpha-Beta）">#67</a><a href="#algo-68" title="社交中心度与 PageRank（谁才是真正的地下教父？）">#68</a><a href="#algo-69" title="网络最大流与最小割（Max-Flow Min-Cut）">#69</a><a href="#algo-70" title="拍卖机制设计（维克里二价拍卖 / 荷兰式降价拍卖）">#70</a></div><article id="algo-61"><div class="entry"><div class="line"><b>#61</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>重复囚徒困境与声誉博弈（Tit-for-Tat 以牙还牙）</h2><dl><dt>大白话原理</dt><dd>给游戏里的领主或商队分配不同博弈性格（老实合作、见利背刺、以牙还牙、绝不原谅），让他们在多轮交易与结盟中记仇或建立死党信任。</dd><dt>涌现魔力</dt><dd>即使不写外交剧本，游戏世界也会自然演化出“抱团老好人联盟”和“人人喊打的背刺孤狼”。</dd><dt>神作参考</dt><dd>《信任的进化（The Evolution of Trust）》互动神作、《十字军之王》。</dd><dt>玩法脑洞</dt><dd><strong>黑帮分赃博弈</strong>——每次抢劫完与 4 个不同博弈算法的同伙分钱，你必须通过几轮试探摸清谁是“以牙还牙”、谁是“潜伏背刺鬼”。</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-62"><div class="entry"><div class="line"><b>#62</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>谣言与瘟疫网络传播（SIR / SEIR 模型）</h2><dl><dt>大白话原理</dt><dd>把人群分成易感者（S）、感染者（I）、免疫/痊愈者（R），沿着社交关系网按接触概率传播；用于谣言时还能加上“每传一手随机变异一个关键词”的失真规则。</dd><dt>涌现魔力</dt><dd>看着一场丧尸危机或一条离谱绯闻顺着商路、港口和酒馆席卷整张地图，玩家既能当纵火者也能当防疫官。</dd><dt>神作参考</dt><dd><strong>《瘟疫公司》</strong>、《病理学（Pathologic）》、酒馆情报系统。</dd><dt>玩法脑洞</dt><dd><strong>中世纪假新闻制造机</strong>——你手无寸铁，却靠在合适的人耳边投放谣言，利用社交网络传播把两座敌对城堡忽悠得自己互相开战。</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-63"><div class="entry"><div class="line"><b>#63</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>稳定婚姻算法（Gale-Shapley）</h2><dl><dt>大白话原理</dt><dd>双方各有偏好排行榜，主动方轮流表白、被动方择优暂留，保证最终配对绝不会出现“两情相悦却没配在一起、进而私奔”的不稳定局。</dd><dt>涌现魔力</dt><dd>极优雅地解决游戏里“多势力联姻、佣兵抢着跟哪个雇主、英雄分配装备/公会”的自动撮合，而且藏着<strong>“主动出击的一方最占便宜”</strong>的反直觉策略点。</dd><dt>神作参考</dt><dd>经营模拟、足球经理/电竞经理转会窗、势力外交。</dd><dt>玩法脑洞</dt><dd><strong>江湖门派抢徒弟</strong>——每年招生季 20 个门派和 50 个天才少年用 Gale-Shapley 暗中双向拉扯，玩家靠提前搞臭对手名声改变少年们的偏好榜来截胡天才！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-64"><div class="entry"><div class="line"><b>#64</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>动态供需与自动做市商公式（AMM 恒定乘积 <code class="math">x · y = k</code>）</h2><dl><dt>大白话原理</dt><dd>用一条极简数学曲线把商品库存和价格锁死（比如 <code class="math">库存 × 价格 = 常数</code>）：库存越被买空，价格呈指数暴涨；你往城里倾销 1000 吨铁矿，铁价瞬间腰斩崩盘！</dd><dt>涌现魔力</dt><dd>彻底告别“全地图物价永远一成不变”的假商场，跑商、囤积居奇、垄断战争发国难财立刻变得无比真实上头！</dd><dt>神作参考</dt><dd>《大航海时代》、《星际公民 / EVE》、《星际贸易商》、《药剂工艺》。</dd><dt>玩法脑洞</dt><dd><strong>战争军火黑商</strong>——故意低价把铁矿卖给弱国帮它爆兵，等两国打成消耗战把粮价和药价推上天价时，反手抛售囤货赚翻！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-65"><div class="entry"><div class="line"><b>#65</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>投票机制与群体政治算法（排序复选 / 康多塞悖论）</h2><dl><dt>大白话原理</dt><dd>不同投票规则会导致完全不同的当选结果——多数制容易极端撕裂，排序复选制（IRV）会选出温和派，而“康多塞循环”会出现 A 赢 B、B 赢 C、C 又赢 A 的剪刀石头布僵局！</dd><dt>涌现魔力</dt><dd>让议会、部落长老会、星际联邦的政治投票充满算计、拉票与荒诞反转。</dd><dt>神作参考</dt><dd>《文明》世界议会、《群星》星海共同体、《冰汽时代》法案投票。</dd><dt>玩法脑洞</dt><dd><strong>暗箱议长模拟器</strong>——你不控制议员怎么投，但你可以决定<strong>投票顺序和投票制度</strong>（修改议事规则），靠操纵投票算法让原本只有 20% 支持率的奇葩法案强行通过！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-66"><div class="entry"><div class="line"><b>#66</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>谢林隔离模型（Schelling&#x27;s Segregation Model）</h2><dl><dt>大白话原理</dt><dd>棋盘上混住着红蓝两个阵营小人，每个小人其实很包容——只要身边 8 个邻居中<strong>至少有 30% 是同类</strong>就开心住下，否则就搬到随机空位。</dd><dt>涌现魔力</dt><dd>震撼全球社会学的反直觉涌现——哪怕所有人都愿意和 70% 的异族当邻居，几十轮搬家后，整座城市竟然会自发撕裂成<strong>泾渭分明、高度对立的隔离区</strong>！</dd><dt>神作参考</dt><dd><strong>《多边形的寓言（Parable of the Polygons）》</strong>（著名可玩科普神作）、城市建设游戏社区分化。</dd><dt>玩法脑洞</dt><dd><strong>魔法城市规划师</strong>——精灵、矮人、兽人住进你建的新城，他们按谢林模型偷偷搬家抱团形成黑帮区和富人区，你必须靠建共享公园和混居政策防止城市撕裂暴乱！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-67"><div class="entry"><div class="line"><b>#67</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>极小极大与 Alpha-Beta 剪枝（Minimax &amp; Alpha-Beta）</h2><dl><dt>大白话原理</dt><dd>面对回合制双人对弈，假设“对手永远走让我最难受的一步”，自己向前看 5 步挑出“最坏情况下依然最好”的走法，并用 Alpha-Beta 剪掉明显不用再算的烂分支。</dd><dt>涌现魔力</dt><dd>经典棋类、战棋、解谜对战中，几步前瞻就能让 AI 展现出令人敬畏的战术陷阱和舍车保帅。</dd><dt>神作参考</dt><dd>《陷阵之志》战术前瞻思路、一切双人策略棋牌游戏。</dd><dt>玩法脑洞</dt><dd><strong>“透明脑子”心理战棋</strong>——把 AI 用 Minimax 算出来的“前瞻 3 步预测线”直接半透明画在棋盘上，逼着玩家想办法打破它的算盘。</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-68"><div class="entry"><div class="line"><b>#68</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>社交中心度与 PageRank（谁才是真正的地下教父？）</h2><dl><dt>大白话原理</dt><dd>谷歌搜索起家的算法——一个人的影响力，不看他认识多少小喽啰，而看<strong>有多少本身就很有权势的大佬信任他</strong>。在 NPC 关系图上迭代十几轮就能精准排名。</dd><dt>涌现魔力</dt><dd>在 200 个 NPC 组成的复杂江湖里，哪怕城主坐在宝座上，算法也能告诉你真正的权力核心其实是那个每个帮派老大都欠人情的茶馆老板！</dd><dt>神作参考</dt><dd>大型江湖/黑帮/宫斗沙盒模拟。</dd><dt>玩法脑洞</dt><dd><strong>刺客/政客选票暗杀</strong>——界面不告诉你谁是幕后黑手，你通过窃听人际往来实时更新江湖 PageRank，顺藤摸瓜找出权力值最高却深藏不露的幕后教父。</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-69"><div class="entry"><div class="line"><b>#69</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>网络最大流与最小割（Max-Flow Min-Cut）</h2><dl><dt>大白话原理</dt><dd>把供水管道、铁路补给线、电网画成带容量上限的有向图；最大流算出整个系统极限能运多少货，<strong>最小割</strong>精准揪出“砍断哪几条关键咽喉要道就能让整条前线彻底瘫痪”！</dd><dt>涌现魔力</dt><dd>真实再现战略里的“卡脖子瓶颈”与“断粮绝水”。</dd><dt>神作参考</dt><dd>《钢铁雄心》补给线、《异星工厂》物流瓶颈、《都市：天际线》车流。</dd><dt>玩法脑洞</dt><dd><strong>游击队断粮行动</strong>——敌军有庞大的铁路补给网，你的炸药只够炸两座桥，必须自己肉眼找出“最小割”咽喉点一举截断敌军 80% 弹药供应！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-70"><div class="entry"><div class="line"><b>#70</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>拍卖机制设计（维克里二价拍卖 / 荷兰式降价拍卖）</h2><dl><dt>大白话原理</dt><dd>• <strong>维克里二价密封拍卖</strong>：大家暗中写底价，出价最高者得，但只需付<strong>第二高价</strong>（数学证明最优策略是老实报出心里真实估值，但充满心理博弈）。<br>• <strong>荷兰式降价拍卖</strong>：价格从天价每秒狂掉，谁先忍不住拍下按钮谁买走（心跳加速的胆小鬼游戏！）。</dd><dt>涌现魔力</dt><dd>把枯燥的“买装备/招英雄”瞬间变成肾上腺素飙升的心理博弈小游戏！</dd><dt>神作参考</dt><dd>《魔力宝藏》、桌游《现代艺术》、拍卖主题经营独立游戏。</dd><dt>玩法脑洞</dt><dd><strong>黑市倒计时拍卖行</strong>——和 5 个性格各异（财大气粗/爱抬杠/精打细算）的 AI 买家同场玩荷兰式降价拍，盯着价格狂跌看谁先手抖拍桌子！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article></main>
-<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-06.html">← 上一卷</a><a href="vol-08.html">下一卷 →</a></footer></body></html>
+</nav></header><main class="wrap"><h1>第七卷：社会、经济与博弈系统（61–70）</h1><span class="pill green">🎮 含交互沙盒</span><p>核心关键词：<strong>人心与市场自己演戏</strong>——模拟经营、策略、RPG 最让人沉迷的，从来不是打怪数值，而是活生生的利益冲突与蝴蝶效应。</p>
+<div class="anchors"><a href="#algo-61" title="重复囚徒困境与声誉博弈（Tit-for-Tat 以牙还牙）">🎮#61</a><a href="#algo-62" title="谣言与瘟疫网络传播（SIR / SEIR 模型）">🎮#62</a><a href="#algo-63" title="稳定婚姻算法（Gale-Shapley）">🎮#63</a><a href="#algo-64" title="动态供需与自动做市商公式（AMM 恒定乘积  x · y = k ）">🎮#64</a><a href="#algo-65" title="投票机制与群体政治算法（排序复选 / 康多塞悖论）">🎮#65</a><a href="#algo-66" title="谢林隔离模型（Schelling&#x27;s Segregation Model）">🎮#66</a><a href="#algo-67" title="极小极大与 Alpha-Beta 剪枝（Minimax &amp; Alpha-Beta）">🎮#67</a><a href="#algo-68" title="社交中心度与 PageRank（谁才是真正的地下教父？）">🎮#68</a><a href="#algo-69" title="网络最大流与最小割（Max-Flow Min-Cut）">🎮#69</a><a href="#algo-70" title="拍卖机制设计（维克里二价拍卖 / 荷兰式降价拍卖）">🎮#70</a></div><article id="algo-61"><span class="pill green">🎮 含交互沙盒</span><section id="demo-61" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第七卷 · 社会、经济与博弈系统</span>
+      <span class="tag tag-diff">编号 #61 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>61. 重复囚徒困境与声誉博弈（《信任的进化》：好人真能赢过老千吗？）</h2>
+    <p class="chapter-lead">
+      单次交易里“背刺老实人”永远赚最多，但为什么人类社会和长线策略游戏里最终称霸的往往是守信盟友？博弈论神作《信任的进化》揭开了秘密：在<strong>多轮重复博弈 + 优胜劣汰</strong>的圆桌锦标赛里，<strong>“以牙还牙（Tit-for-Tat：第一把永远释放善意，之后你敬我一尺我敬你一丈、你捅我一刀我立刻反击）”</strong>能把无脑老好人与黑心老千统统熬死！<strong>点击下方“▶ 演化下一代淘汰赛”，再拉高“误会噪音率”看看谁才是乱世真神！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-61.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">圆桌信任演化锦标赛</span>
+        <button id="v61-step" class="btn active-good">▶ 对战并淘汰繁衍 1 代！</button>
+        <button id="v61-auto" class="btn btn-action">⏩ 自动连续演化</button>
+        <button id="v61-preset-fair" class="btn">🕊️ 预设：零误会乌托邦</button>
+        <button id="v61-preset-noise" class="btn">🌩️ 预设：10% 误会乱世（宽容者胜!）</button>
+        <button id="v61-reset" class="btn">🔄 重置 24 人混编局</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v61-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>点击圆环上任意角色可切换其博弈性格！</strong>每代两两交手 10 轮后，垫底 4 人被淘汰、前 4 名复制席位：蓝=<strong>复读机(以牙还牙)</strong> · 粉=<strong>无脑老好人</strong> · 红=<strong>黑心背刺鬼</strong> · 绿=<strong>宽容复读机(挨两刀才反击)</strong>！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v61-box-win" class="metric-box good">
+            <div class="metric-label">👑 当前统治性格</div>
+            <div id="v61-metric-win" class="metric-value">均衡混居</div>
+            <div id="v61-metric-gen" class="metric-sub">已演化：第 0 代</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🤝 全社会总体信任率</div>
+            <div id="v61-metric-trust" class="metric-value">62%</div>
+            <div id="v61-metric-coins" class="metric-sub">本代总产出：0 金币</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 调教人性与世界残酷度</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🌩️ 沟通误会率（手滑变成背刺）</span><b id="v61-val-noise">0%</b></span>
+            <input id="v61-slider-noise" type="range" min="0" max="25" step="1" value="0" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>🗡️ 背刺暴利收益（诱惑度）</span><b id="v61-val-tempt">+3 金</b></span>
+            <input id="v61-slider-tempt" type="range" min="2" max="5" step="0.5" value="3" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>震撼博弈论实验（必试！）：</strong><br>
+            1. <code>误会率 = 0%</code> 时：<strong>老千先吃光老好人，随后被“复读机”抱团饿死！</strong><br>
+            2. 把误会率拉到 <code>10%</code>：两个复读机因为一次无心误会陷入永无止境的冤冤相报，反倒是<strong>“宽容复读机（绿）”</strong>笑到最后！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：死板好感度条 vs 自发演化的江湖生态</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统固定脚本外交</strong>
+          NPC 要么永远傻乎乎送钱给你抢，要么一言不合永久敌对，毫无拉扯与试探乐趣。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 重复囚徒困境人格池</strong>
+          只给不同派系配置 5 行博弈策略代码，乱世会自动长出“守望相助的商会同盟”、“专吃软柿子的劫掠团”与“有仇必报的硬骨头”！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：记忆字典 + 收益矩阵</h3>
+      <ol>
+        <li>设定双人单轮收益矩阵：<code>双赢 (+2,+2)</code>、<code>单方背刺 (+3,-1)</code>、<code>互撕 (0,0)</code>。</li>
+        <li>每个 NPC 只存一张极简历史字典 <code>lastMoveOf[otherId]</code>。</li>
+        <li>组合 4–5 种经典人格：<code>TitForTat</code>（复刻对方上一步）、<code>GenerousTFT</code>（连挨两刀才报复）、<code>Grudger</code>（背刺一次终身拉黑）、<code>Opportunist</code>（试探软柿子）！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 以牙还牙 vs 宽容以牙还牙：短短 4 行撑起鲜活外交人格！</span>
+<span class="kw">function</span> <span class="fn">decideMove</span>(npc, targetId, history) {
+  <span class="kw">const</span> last = history[targetId] ?? <span class="str">'COOP'</span>;
+  <span class="kw">if</span> (npc.type === <span class="str">'TFT'</span>) <span class="kw">return</span> last;
+  <span class="kw">if</span> (npc.type === <span class="str">'GENEROUS'</span>) <span class="kw">return</span> (last === <span class="str">'CHEAT'</span> &amp;&amp; prev2 === <span class="str">'CHEAT'</span>) ? <span class="str">'CHEAT'</span> : <span class="str">'COOP'</span>;
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：4X 大战略外交（《文明》《十字军之王》）、末日营地幸存者互助/背叛、黑帮分赃桌游。</li>
+        <li><strong>避坑：别告诉玩家“还剩最后一轮”！</strong> 博弈论证明：一旦双方确切知道“第 10 轮游戏结束”，理性人第 10 轮必背刺、倒推第 9 轮也必背刺，信任瞬间崩盘！务必让合作回合数带有<strong>随机延续概率</strong>。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《黑帮分赃夜：谁是潜伏二五仔？》</h3>
+      <p style="margin:0;">
+        每晚劫案结束后，你和 4 名蒙面同伙暗中按“平分”或“独吞”按钮。没人头顶写着性格标签——你必须通过前 3 晚的小额试探摸清谁是讲义气的“复读机”、谁是装老实准备最后一票大的“潜伏老千”！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-62"><span class="pill green">🎮 含交互沙盒</span><section id="demo-62" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第七卷 · 社会、经济与博弈系统</span>
+      <span class="tag tag-diff">编号 #62 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>62. 谣言与瘟疫社交网络传播（SIR 模型与“酒馆超级传播者”）</h2>
+    <p class="chapter-lead">
+      无论是《瘟疫公司》里席卷全球的病毒，还是 RPG 王都里一夜之间让城主身败名裂的离谱八卦，底层全是一套优雅的传染病动力学——<strong>SIR 网络模型（易感者 S → 感染/深信者 I → 免疫/辟谣者 R）</strong>！<strong>点击下方关系网里的任意居民投放“零号谣言/病毒”，或者点击封锁连接港口的桥梁，亲眼看一个“酒馆老板超级节点”如何瞬间引爆全城！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-62.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">SIR 传播与封控沙盘</span>
+        <button id="v62-seed-edge" class="btn">🕯️ 在偏远村落投毒</button>
+        <button id="v62-seed-hub" class="btn active-good">🍺 在中央大酒馆投毒（瞬间爆燃!）</button>
+        <button id="v62-cut-mode" class="btn">✂️ 点击道路模式：切断/恢复商路</button>
+        <button id="v62-reset" class="btn btn-action">🔄 清零重建王都网络</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v62-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>直接点击任意圆点投放感染源（开启“✂️ 切路模式”后点击连线可封锁桥梁隔离疫区）！</strong>蓝=易感平民(S) · 红=正在疯传(I) · 灰绿=已免疫/听腻(R)；底部同步绘制《瘟疫公司》同款实时 <strong>S-I-R 峰值曲线</strong>！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v62-box-r0" class="metric-box bad">
+            <div class="metric-label">🔥 实时感染峰值 / 当前</div>
+            <div id="v62-metric-inf" class="metric-value">0 人</div>
+            <div id="v62-metric-r0" class="metric-sub">等效传播指数 R₀ ≈ 2.6</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">🛡️ 幸存未波及居民</div>
+            <div id="v62-metric-sus" class="metric-value">100%</div>
+            <div id="v62-metric-rec" class="metric-sub">已免疫 / 冷却：0%</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 调节传染力与冷却速度</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🗣️ 接触传播率 β（八卦劲爆度）</span><b id="v62-val-beta">28%</b></span>
+            <input id="v62-slider-beta" type="range" min="5" max="70" step="1" value="28" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>💊 免疫/辟谣速率 γ（热度消退）</span><b id="v62-val-gamma">10%</b></span>
+            <input id="v62-slider-gamma" type="range" min="2" max="35" step="1" value="10" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>关卡与情报设计的黄金铁律：</strong><br>
+            决定一场危机能不能扑灭的从来不是总人数，而是<strong>枢纽节点（Hub：酒馆老板、驿站商人）</strong>！只要在病毒传进中央大酒馆前剪断那 2 条咽喉商路，90% 的城镇就能安然无恙！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：全图生硬广播 vs 顺着人脉蔓延的活世界</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统全局开关通缉</strong>
+          你在村口偷了一只鸡，0.1 秒后千里之外王宫里的守卫全像开了天眼一样拔刀追杀你，极其出戏。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 社交图上的 SIR 异步传播</strong>
+          目击者必须先跑去酒馆喝酒聊天，消息才会顺着商队一城接一城传开——<strong>你甚至能骑快马赶在商队进城前截住信使，把恶名掐灭在半路！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：社交图邻接表 + 每秒状态跃迁</h3>
+      <ol>
+        <li>将城镇/NPC 建成无向图（平民连 2–3 人，酒馆老板/行商连 10+ 人）。</li>
+        <li>每过 1 个时间步：每个处于 <code>I（传播中）</code> 的节点以概率 <code>β</code> 感染相邻的 <code>S</code> 节点，并以概率 <code>γ</code> 跃迁为 <code>R（不再轻信/痊愈）</code>。</li>
+        <li>做谣言系统时，每传一手顺带以 15% 概率<strong>随机篡改一个词条</strong>（“杀了一只鸡”传三手变成“屠了一条龙”）！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 图网络 SIR 单步演化：短短几行跑出真实疫情与流言风暴</span>
+<span class="kw">for</span> (<span class="kw">const</span> u <span class="kw">of</span> infectedNodes) {
+  <span class="kw">for</span> (<span class="kw">const</span> v <span class="kw">of</span> u.neighbors)
+    <span class="kw">if</span> (v.state === <span class="str">'S'</span> &amp;&amp; Math.<span class="fn">random</span>() &lt; beta) v.next = <span class="str">'I'</span>;
+  <span class="kw">if</span> (Math.<span class="fn">random</span>() &lt; gamma) u.next = <span class="str">'R'</span>;
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：丧尸/瘟疫封控策略（《瘟疫公司》）、沙盒 RPG 动态声望与通缉传播、间谍舆论战游戏。</li>
+        <li><strong>避坑：别用全连接网格！</strong> 如果所有人都平均连 4 个邻居，传播只是一圈无聊的圆形水波；一定要加入<strong>长程跨城航线（小世界网络 Small-World）与高连接度酒馆枢纽</strong>，戏剧感立刻翻十倍！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《舌尖上的纵火犯：零武力灭国》</h3>
+      <p style="margin:0;">
+        主角战斗力为 0，手里只有 3 枚“流言种子”。你专门挑敌国驿站老板和贵妇茶会精准投放假情报，看着猜忌沿着社交网呈指数级裂变变异，不出七天两座坚不可摧的敌军要塞自己拔刀火拼起来！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-63"><span class="pill green">🎮 含交互沙盒</span><section id="demo-63" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第七卷 · 社会、经济与博弈系统</span>
+      <span class="tag tag-diff">编号 #63 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>63. 稳定婚姻算法（Gale-Shapley：为什么主动表白的一方永远赢麻了？）</h2>
+    <p class="chapter-lead">
+      武侠门派抢天才徒弟、豪门家族政治联姻、电竞转会窗双向签约——如果随便乱配，早晚会出现“门派 A 和徒弟乙明明看对眼，却被硬塞给别人，结果半夜双双叛逃私奔”的崩盘局！诺贝尔经济学奖得主 <strong>Gale-Shapley 延迟接受算法</strong> 不仅保证 <strong>100% 零私奔稳定配对</strong>，还藏着一个极其反直觉的博弈秘密：<strong>切换下方“门派主动发邀 vs 徒弟主动拜师”，亲眼看主动出击的一方如何白白拿走全场最高满意度！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-63.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">江湖抢徒双向撮合台</span>
+        <button id="v63-proposer-sect" class="btn active-good">🏯 门派主动抢人（门派最优解!）</button>
+        <button id="v63-proposer-disc" class="btn">🧑‍🎓 徒弟主动拜师（徒弟最优解!）</button>
+        <button id="v63-step" class="btn btn-action">🪜 单步演示：表白 / 择优换人</button>
+        <button id="v63-run" class="btn">⚡ 一键撮合到底</button>
+        <button id="v63-shuffle" class="btn">🎲 重新洗牌双方心仪榜</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v63-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 左列 = 5 大江湖门派（附心仪徒弟顺位），右列 = 5 名绝世天才（附心仪师门顺位）。<strong>注意看金色暂留连线如何被更心仪的追求者“横刀夺爱”踢断，直到全员锁定零私奔稳定结局！</strong></span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good">
+            <div class="metric-label">🏯 门派平均如愿顺位</div>
+            <div id="v63-metric-sect" class="metric-value">第 1.4 志愿</div>
+            <div id="v63-metric-srole" class="metric-sub">当前身份：主动追求方（占尽先机）</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🧑‍🎓 徒弟平均如愿顺位</div>
+            <div id="v63-metric-disc" class="metric-value">第 2.6 志愿</div>
+            <div id="v63-metric-stab" class="metric-sub">私奔不稳定对：0 对（绝对稳定）</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>📜 实时撮合江湖战报</h4>
+          <div id="v63-log" class="bug-box" style="margin-top:0;min-height:105px;font-size:12px;line-height:1.6;">
+            点击“🪜 单步演示”或切换“主动方”，对比同一套偏好榜下完全合法却偏向不同阵营的两种稳定结局！
+          </div>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>诺奖级人生与游戏哲理：</strong><br>
+            主动发邀请的一方是从自己的<strong>第 1 女神/首选往下追</strong>；坐等别人表白的一方只能在“来找我的备胎里挑个还行的”——数学严格证明：<strong>主动方拿到的永远是所有稳定解里的天花板，被动方拿到的永远是地板！</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：贪心先到先得乱点鸳鸯 vs 诺奖零私奔稳定撮合</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统随机 / 战力硬绑配对</strong>
+          经常配出“A 更喜欢乙、乙也更喜欢 A，却被系统拆散”的荒唐怨偶，模拟经营里 NPC 天天闹跳槽叛变。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Gale-Shapley 延迟接受算法</strong>
+          最多只需 <code>N²</code> 次极速试探就必然收敛！<strong>100% 保证没有任何一对未配对男女“彼此都嫌弃现任、更爱对方”</strong>，社会秩序稳如泰山！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：单身队列 + 备胎升级机制</h3>
+      <ol>
+        <li>所有仍未配对的主动方 <code>m</code>，向自己偏好榜上<strong>还没拒绝过自己的最高顺位目标 <code>w</code></strong> 发起邀请。</li>
+        <li>若 <code>w</code> 当前单身，先<strong>暂时答应</strong>（注意是暂留，不是锁死！）。</li>
+        <li>若 <code>w</code> 已有暂留对象 <code>m_old</code>，对比心仪榜：如果新来的 <code>m</code> 排名更高，立刻踹掉 <code>m_old</code>（退回单身队列继续追下一志愿）并换牵 <code>m</code>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Gale-Shapley 核心：暂时牵手，遇到更心仪的随时换人！</span>
+<span class="kw">while</span> (freeProposers.length &gt; <span class="num">0</span>) {
+  <span class="kw">const</span> m = freeProposers.<span class="fn">shift</span>(), w = m.<span class="fn">nextChoice</span>();
+  <span class="kw">if</span> (!w.partner || w.<span class="fn">prefers</span>(m, w.partner)) {
+    <span class="kw">if</span> (w.partner) freeProposers.<span class="fn">push</span>(w.partner); <span class="cm">// 前任惨遭退货</span>
+    w.partner = m;
+  } <span class="kw">else</span> freeProposers.<span class="fn">push</span>(m);
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：门派招生/电竞转会模拟、中世纪家族联姻外交、多英雄自动认领最契合武器/领地、多人组队双向匹配。</li>
+        <li><strong>玩法深度彩蛋</strong>：把“夺取主动提案权”做成游戏里的昂贵特权卡！平时你只能被动等天才来挑你，一旦砸重金买下“先行招贤令”切换为主动方，同样声望下瞬间截胡顶尖奇才！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《造谣截胡掌门人》</h3>
+      <p style="margin:0;">
+        每年武林招生大典按 Gale-Shapley 公开撮合！你的小破门派本来排在剑道奇才心仪榜第 5 名——开赛前三天你派暗探散布名门正派的丑闻，只把奇才心仪榜微调两格，大典当天直接上演连环退婚连锁反应，奇才阴差阳错掉进你碗里！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-64"><span class="pill green">🎮 含交互沙盒</span><section id="demo-64" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第七卷 · 社会、经济与博弈系统</span>
+      <span class="tag tag-diff">编号 #64 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>64. 动态供需与自动做市商曲线（AMM 恒定乘积 x·y = k：大航海跑商灵魂）</h2>
+    <p class="chapter-lead">
+      很多 RPG 商店蠢到好笑：哪怕全城闹饥荒，面包永远卖 10 金币；你往铁匠铺倒卖 9,999 把破铁剑，收购价居然一分钱不跌！其实根本不需要写几千行宏观经济学模拟，DeFi 与《大航海时代》都在用的极简神公式——<strong>自动做市商恒定乘积曲线 <code>商品库存 x × 资金池 y = 常数 k</code></strong>，一行代码就能实现<strong>“越抢购价格指数飙升、越倾销物价当场腰斩、还有大单滑点惩罚”</strong>！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-64.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">跑商操盘手模拟台</span>
+        <button id="v64-buy-small" class="btn">🛒 买入 10 吨精铁</button>
+        <button id="v64-buy-whale" class="btn active-good">🐋 巨鲸扫货 +45 吨（看价格飙升!）</button>
+        <button id="v64-sell-dump" class="btn">📉 恶意倾销 60 吨（物价瞬间崩盘!）</button>
+        <button id="v64-arb" class="btn btn-action">⚖️ 触发 NPC 行商套利平抑物价</button>
+        <button id="v64-reset" class="btn">🔄 重置均衡市场</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v64-canvas" class="demo-canvas" width="720" height="420" style="cursor:ew-resize;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>直接在双曲线上左右拖动金色锚点（或猛戳上方扫货/倾销按钮）！</strong>库存 <code>x</code> 越往左逼近枯竭，单价 <code>P = y / x</code> 顺着双曲线垂直冲上云霄，永远买不空、永远自动平衡！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v64-box-price" class="metric-box">
+            <div class="metric-label">💰 精铁实时现货单价</div>
+            <div id="v64-metric-price" class="metric-value">10.0 金/吨</div>
+            <div id="v64-metric-slip" class="metric-sub">上笔交易大单滑点：0.0%</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">📦 城池库存 x × 资金池 y</div>
+            <div id="v64-metric-pool" class="metric-value">100吨 × 1000金</div>
+            <div id="v64-metric-k" class="metric-sub">恒定乘积 k = 100,000</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 调整城市池子深度（抗操纵力）</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🏛️ 城市市场流动性深度 k</span><b id="v64-val-depth">中型港 (1.0×)</b></span>
+            <input id="v64-slider-depth" type="range" min="0.3" max="3.0" step="0.1" value="1.0" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么“大城池深、小村池浅”一下子就活了？</strong><br>
+            把上方流动性深度拉到 <code>0.3×（偏远小渔村）</code> 再点一次巨鲸扫货：买 45 吨就能把小村物价拉爆 5 倍；而拉到 <code>3.0×（帝国首都）</code>，买 45 吨几乎掀不起波澜——<strong>大都市与小村镇的经济体量差异瞬间涌现！</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：死水一潭的固定商店 vs 自带防刷钱护城河的活市场</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 固定单价 或 简单加减法调价</strong>
+          固定价格让玩家刷一种材料刷到吐；用线性减法调价又经常算出<strong>负数价格或库存被清零卡死</strong>的恶性刷钱 Bug！
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 AMM 双曲线做市商（x · y = k）</strong>
+          天然具备三大神级数学性质：① <strong>库存永远 &gt; 0 买不穿</strong>；② <strong>刷同一种材料倾销越多越不值钱</strong>（逼玩家多元经营）；③ 自带无套利闭环，原地一买一卖必亏手续费，彻底堵死左手倒右手刷钱漏洞！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：4 行公式搞定买入、卖出与滑点</h3>
+      <ol>
+        <li>每座城市的每种商品只存两个浮点数：<code>stockX</code>（库存量）和 <code>goldY</code>（资金池），满足 <code>k = stockX * goldY</code>。</li>
+        <li>玩家想买走 <code>dx</code> 吨货时，新库存 <code>newX = stockX - dx</code>，新资金池必须涨到 <code>newY = k / newX</code>。</li>
+        <li>玩家应付总价就是 <code>cost = (newY - goldY) * (1 + taxRate)</code>！卖出倾销同理反推，永不越界！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// AMM 购买 dx 件商品应付总价（自动包含稀缺溢价与滑点！）</span>
+<span class="kw">const</span> k = market.x * market.y;
+<span class="kw">const</span> newX = market.x - dx;
+<span class="kw">const</span> newY = k / newX;
+<span class="kw">const</span> totalCost = (newY - market.y) * (<span class="num">1</span> + fee);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：航海/太空跑商（《大航海时代》《星际贸易商》）、模拟经营物价波动、MMO 系统资源兑换交易所。</li>
+        <li><strong>避坑：别忘了加“产能自然回归（Mean Reversion）”！</strong> 如果没有本地矿场慢慢补库存，玩家十小时前倾销的一批铁会让铁价一辈子爬不起来；每过一天让 <code>(x, y)</code> 按 5% 速率向城市基准产销平衡点温和回弹即可。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《军火做空大亨：靠物价打赢世界大战》</h3>
+      <p style="margin:0;">
+        你不带一兵一卒，纯粹靠 AMM 曲线当幕后金融霸主：先在和平期悄悄买空敌国邻城的全部硝石库存把火药价格拉上 10 倍天价，导致敌军炮兵补给破产哑火，再趁停战瞬间高点抛售血赚十座城池！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-65"><span class="pill green">🎮 含交互沙盒</span><section id="demo-65" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第七卷 · 社会、经济与博弈系统</span>
+      <span class="tag tag-diff">编号 #65 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>65. 投票机制与群体政治算法（100 张选票一字不改，换套规则换个赢家！）</h2>
+    <p class="chapter-lead">
+      想在《群星》《文明》《冰汽时代》里做出暗流涌动的议会政治，千万别只做“谁票多谁赢”！社会选择理论最震撼的发现（阿罗不可能定理 &amp; 康多塞悖论）告诉我们：<strong>哪怕全议会 100 位议员心里的偏好排行榜一字不改，只要议长换一种计票规则（简单多数制 / 排序复选 IRV / 博达计数 / 两两淘汰议程），当选赢家竟然会在 A、B、C 三人之间轮流翻转！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-65.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">操纵计票规则（选票完全不变！）</span>
+        <button id="v65-rule-plur" class="btn active-good">🗳️ 简单多数制（极端派 A 险胜!）</button>
+        <button id="v65-rule-irv" class="btn">🔄 排序复选 IRV（黑马 B 逆袭!）</button>
+        <button id="v65-rule-borda" class="btn">📊 博达积分制（温和派 C 夺冠!）</button>
+        <button id="v65-rule-cond" class="btn btn-action">♾️ 触发康多塞剪刀石头布悖论！</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v65-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>依次点击上方前三个按钮试试！</strong>左侧 100 名议员的选票一票未改，却在三种合法民主制度下分别选出了 <strong>🔴 战争狂派 A</strong>、<strong>🔵 商业寡头 B</strong>、<strong>🟢 温和折中派 C</strong> 三位截然不同的执政官！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v65-box-win" class="metric-box">
+            <div class="metric-label">👑 当前制度当选法案</div>
+            <div id="v65-metric-win" class="metric-value">🔴 派系 A</div>
+            <div id="v65-metric-rule" class="metric-sub">当前规则：简单多数制</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">😡 落败选民愤怒指数</div>
+            <div id="v65-metric-anger" class="metric-value">58% 极度不满</div>
+            <div id="v65-metric-note" class="metric-sub">58% 议员把 A 排在倒数第一!</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 游说拉票调配阵营人数</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🔴 铁杆鹰派选民团 (A&gt;C&gt;B)</span><b id="v65-val-g1">42 席</b></span>
+            <input id="v65-slider-g1" type="range" min="15" max="60" step="1" value="42" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>🔵 商业派选民团 (B&gt;C&gt;A)</span><b id="v65-val-g2">34 席</b></span>
+            <input id="v65-slider-g2" type="range" min="15" max="60" step="1" value="34" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>看懂为什么“谁定议程谁就是真皇帝”：</strong><br>
+            点一下 <code>♾️ 康多塞悖论</code>：单挑对决时 <strong>A 赢 B、B 赢 C、但 C 又反杀 A！</strong>这时候议长想让 C 赢，只需要宣布：“第一轮先让 A 和 B 单挑，胜者再跟 C 决战”——C 躺着稳赢！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：无脑砸钱买票 vs 高智商程序正义暗箱博弈</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统游戏议会（纯拼票数大小）</strong>
+          谁金币多买够 51 票谁赢，本质只是换皮商店，毫无政治博弈的阴谋感。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 完整偏好序选票 + 多制度议程博弈</strong>
+          每位 NPC 议员都有完整的第 1/2/3 顺位喜好。玩家买不起票时，可以<strong>故意推一个“搅局陪跑候选人”分流对手选票（Spoiler Effect）</strong>，或提案修改计票规则实现四两拨千斤翻盘！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：选票偏好表 + 三套 10 行计票函数</h3>
+      <ol>
+        <li>给每个派系团存储人数与候选人顺位数组，例如 <code>{ seats: 42, order: ['A','C','B'] }</code>。</li>
+        <li><strong>简单多数（Plurality）</strong>：只数每团的 <code>order[0]</code> 第一志愿。</li>
+        <li><strong>排序复选（IRV）</strong>：每轮淘汰第一志愿最少者，把他的票顺延转给该团的第二志愿，直到有人过半数！<strong>博达制（Borda）</strong>则按第 1/2/3 名分别赋 `2/1/0` 分求和。</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 排序复选制 (IRV)：淘汰末位，选票自动继承给该选民的第二志愿！</span>
+<span class="kw">while</span> (active.size &gt; <span class="num">1</span>) {
+  <span class="kw">const</span> tally = <span class="fn">countTopActiveChoice</span>(blocs, active);
+  <span class="kw">if</span> (tally.max &gt; totalSeats / <span class="num">2</span>) <span class="kw">return</span> tally.leader;
+  active.<span class="fn">delete</span>(tally.lowestCandidate); <span class="cm">// 末位淘汰，触发选票转移!</span>
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：星际/奇幻议会政治（《群星》《冰汽时代 2》《苏州河》类政坛模拟）、多人社交推理桌游投票环节。</li>
+        <li><strong>避坑：界面一定要可视化“选票转移流向”！</strong> 如果后台偷偷算完 IRV 直接宣布第二名翻盘，玩家会以为出了算错票的 Bug；像上面沙盒一样用动画把被淘汰者的选票飞进第二志愿柱子里，玩家会瞬间拍案叫绝！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《黑箱议长模拟器》</h3>
+      <p style="margin:0;">
+        你扮演帝国元老院没有投票权的议长！皇帝密令你必须让支持率只有 24% 的奇葩加税法案通过——你一票都不能投，只能靠<strong>安排两两表决的先后出场顺序、塞入烟雾弹陪跑修正案、切换计票制</strong>，在众目睽睽下合法操纵出皇帝想要的结果！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-66"><span class="pill green">🎮 含交互沙盒</span><section id="demo-66" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第七卷 · 社会、经济与博弈系统</span>
+      <span class="tag tag-diff">编号 #66 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>66. 谢林隔离模型（《多边形的寓言》：哪怕人人包容，城市也会自发撕裂！）</h2>
+    <p class="chapter-lead">
+      诺贝尔经济学奖得主托马斯·谢林发现了一个震撼全世界的反直觉现象：在一座混居着红、蓝两族居民的城市里，<strong>每个人都非常友善包容——“我完全愿意和 67% 的异族当邻居，只要身边 8 个邻居里至少有 1/3（33%）是同族我就不搬家！”</strong>猜猜会发生什么？<strong>点击下方“▶ 开始自由搬家演化”，亲眼看原本其乐融融的混居小镇，如何在几十秒内多米诺骨牌般彻底撕裂成铁板一块的对立隔离区！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-66.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">谢林社区演化沙盘</span>
+        <button id="v66-play" class="btn active-good">▶ 开始自由搬家演化</button>
+        <button id="v66-tol-low" class="btn">🕊️ 设定：35% 微弱偏好（照样分裂!）</button>
+        <button id="v66-tol-high" class="btn">🔥 设定：65% 排外偏好（彻底抱团）</button>
+        <button id="v66-diversity" class="btn btn-action">🌈 开启“讨厌全同族（&gt;80% 也搬走）”解药！</button>
+        <button id="v66-reset" class="btn">🔄 重新随机混居</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v66-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>带哭脸抖动的小块 = 当前邻居同族比例低于底线、正准备搬去空地的居民（点击任意不开心居民可手动帮它搬家）！</strong>试着点一下 <code>🌈 开启“讨厌全同族”解药</code>，看整座城市如何奇迹般重新融合！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v66-box-seg" class="metric-box bad">
+            <div class="metric-label">🧱 城市实际隔离度</div>
+            <div id="v66-metric-seg" class="metric-value">50%</div>
+            <div id="v66-metric-note" class="metric-sub">初始随机混居状态</div>
+          </div>
+          <div class="metric-box good">
+            <div class="metric-label">😊 满意定居居民比例</div>
+            <div id="v66-metric-happy" class="metric-value">82%</div>
+            <div id="v66-metric-moves" class="metric-sub">累计搬家次数：0 次</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 个体心理阈值调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🏠 最低同族邻居要求</span><b id="v66-val-tol">35%</b></span>
+            <input id="v66-slider-tol" type="range" min="15" max="75" step="5" value="35" />
+          </label>
+          <label class="slider-row">
+            <span class="slider-head"><span>⬜ 城市空置房比例（搬家余地）</span><b id="v66-val-empty">20%</b></span>
+            <input id="v66-slider-empty" type="range" min="8" max="35" step="2" value="20" />
+          </label>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>为什么温和个体会涌现出极端宏观结果？</strong><br>
+            1 户红族搬走 → 留下的红族同胞占比跌破 33% 也被迫搬走 → 新搬去的街区蓝族占比跌破 33% 触发连锁逃离！<strong>微小的“不想当少数派”心理经过正反馈放大，最终造出了没人想要的隔离高墙！</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：策划硬画分区 vs 自发长出贫民窟、精灵街与唐人街</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统建城游戏硬设“精灵区 / 矮人区”</strong>
+          全靠玩家手动刷地块标签，居民像没有灵魂的木偶塞哪住哪。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 谢林邻域满意度自动迁徙</strong>
+          把精灵、矮人、炼金术士混投进新城，几十年后<strong>矮人自动抱团聚成铁匠工业街、精灵聚成森林富人区</strong>；如果隔离度突破 80% 还会滋生帮派火拼，逼玩家建跨族酒馆促进融合！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：8 邻域扫描 + 随机空位跃迁</h3>
+      <ol>
+        <li>在二维网格上留出 `15%~25%` 空位，其余随机填入两类或多类市民。</li>
+        <li>每步扫描所有市民的摩尔 8 邻域：统计同族占非空邻居的比例 `sameRatio`。</li>
+        <li>若 `sameRatio &lt; minTolerance`，将该市民移入一个随机（或就近满足条件的）空置格，直到全城 100% 满意收敛！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 谢林模型全部核心：连 33% 温和偏好都会引发 80%+ 宏观隔离！</span>
+<span class="kw">const</span> sameRatio = sameNeighbors / totalNonEmptyNeighbors;
+<span class="kw">const</span> tooBoring = seekDiversity &amp;&amp; sameRatio &gt; <span class="num">0.85</span>; <span class="cm">// 破除隔离的唯一解药!</span>
+<span class="kw">if</span> (sameRatio &lt; tolerance || tooBoring) <span class="fn">moveToEmptyCell</span>(citizen);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：城市营建模拟（《都市：天际线》《冰汽时代》派系聚居）、奇幻酒馆座位排布解谜、严肃科普互动叙事（《Parable of the Polygons》）。</li>
+        <li><strong>避坑：空置率千万别低于 5%！</strong> 如果全城几乎住满没有空房，不满意的市民根本找不到落脚点，系统会卡死在原地无限震荡；保持 `15%~25%` 空位演化最丝滑！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《巴别塔房东：不许抱团打架！》</h3>
+      <p style="margin:0;">
+        你经营一栋住满吸血鬼、狼人、驱魔师的魔幻公寓！他们每晚都按谢林模型偷偷换房间抱团，一旦整层楼变成纯狼人区就会拆家暴乱——你必须巧妙摆放“免费咖啡机”和“隔音墙”引导混居，赚取最高多元文化房租加成！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-67"><span class="pill green">🎮 含交互沙盒</span><section id="demo-67" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第七卷 · 社会、经济与博弈系统</span>
+      <span class="tag tag-diff">编号 #67 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>67. 极小极大与 Alpha-Beta 剪枝（一眼砍掉 70% 废棋分支的读心大脑）</h2>
+    <p class="chapter-lead">
+      战棋、卡牌残局与棋类对战里，AI 怎么做到“往前算 4 步设下必杀陷阱”还不卡顿？<strong>极小极大（Minimax）</strong>假设“我选最高分（MAX），对手永远选让我最痛苦的最低分（MIN）”；而神来之笔 <strong>Alpha-Beta 剪枝</strong> 在搜索中途一旦发现<strong>“这条分支里对手只要走一步就会让我比保底方案还惨（β ≤ α）”</strong>，当场一刀咔嚓剪掉整棵子树不再浪费 1 毫秒！<strong>点击下方播放扫描，亲眼看红色剪刀如何把大半棵博弈树直接砍飞，却算出分毫不差的必胜解！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-67.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">博弈树搜索与剪枝透视</span>
+        <button id="v67-run-ab" class="btn active-good">✂️ 播放 Alpha-Beta 极速剪枝！</button>
+        <button id="v67-run-full" class="btn">🐢 对比：无剪枝暴力全搜 Minimax</button>
+        <button id="v67-order-best" class="btn btn-action">⚡ 启发式好棋排前面（剪枝率飙升!）</button>
+        <button id="v67-shuffle" class="btn">🎲 随机生成新残局树</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v67-canvas" class="demo-canvas" width="720" height="420"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 顶层 ▲ = <strong>我方 MAX（挑最大分）</strong>，中层 ▼ = <strong>敌方 MIN（挑最小分）</strong>。金色高亮线 = 最终锁定的最优博弈主变例（Principal Variation）；<strong>灰色虚线 + 红色 ✂️ = 被 <code>β ≤ α</code> 铁律提前一刀砍掉、连看都不用看的废分支！</strong></span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v67-box-prune" class="metric-box good">
+            <div class="metric-label">✂️ 算力节省（剪枝率）</div>
+            <div id="v67-metric-prune" class="metric-value">0%</div>
+            <div id="v67-metric-nodes" class="metric-sub">已评估叶节点：0 / 27</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🏆 根节点必胜评分</div>
+            <div id="v67-metric-score" class="metric-value">待搜索</div>
+            <div id="v67-metric-move" class="metric-sub">AI 最佳首步：--</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 扫描速度与实时 α / β 窗口</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🎞️ 搜索树动画步速</span><b id="v67-val-spd">1.0×</b></span>
+            <input id="v67-slider-spd" type="range" min="0.4" max="3.0" step="0.2" value="1.0" />
+          </label>
+          <div id="v67-log" class="bug-box" style="margin-top:8px;min-height:92px;">
+            点击“✂️ 播放 Alpha-Beta 极速剪枝”，再点“⚡ 启发式好棋排前面”对比看：<strong>先把好棋排在左边先搜，剪枝率能直接从 35% 暴涨到 65%+！</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：贪心只看眼前 1 步 vs 算穿未来 5 步的战术大师</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 只看当前回合最高伤的蠢 AI</strong>
+          你随便丢个残血诱饵它就冲上来吃，下一回合被你全军包饺子秒杀，毫无智力挑战。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Minimax + Alpha-Beta 剪枝</strong>
+          把原本指数爆炸的 <code>O(bᵈ)</code> 搜索量硬生生压到接近 <code>O(b^(d/2))</code>——<strong>同样 10 毫秒预算，搜索深度直接翻倍</strong>，AI 瞬间学会“弃子引诱、围魏救赵、卡死你唯一逃生格”！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：12 行递归搞定零误差剪枝</h3>
+      <ol>
+        <li>维护两个上下界：<code>α</code>（MAX 方目前已确保的保底最高分）和 <code>β</code>（MIN 方目前已确保的封顶最低分）。</li>
+        <li><strong>最重要提速秘诀（Move Ordering）</strong>：展开子节点前，先把“吃子、暴击、占高地”排在数组最前面先搜，越早把 <code>α</code> 抬高，后面砍掉的废树就越多！</li>
+        <li>一旦任何时刻出现 <code>β &lt;= α</code>，立刻 <code>break</code> 剪枝跳出循环！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// Alpha-Beta 剪枝核心：一旦 β &lt;= α，后面全不用算了，结果 100% 等价！</span>
+<span class="kw">for</span> (<span class="kw">const</span> child <span class="kw">of</span> <span class="fn">orderMoves</span>(node)) {
+  <span class="kw">const</span> val = -<span class="fn">negamax</span>(child, depth - <span class="num">1</span>, -beta, -alpha);
+  alpha = Math.<span class="fn">max</span>(alpha, val);
+  <span class="kw">if</span> (alpha &gt;= beta) <span class="kw">break</span>; <span class="cm">// ✂️ Beta Cutoff 一刀剪断整棵子树！</span>
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：双人零和战棋/棋牌（《陷阵之志》风微型战棋、昆特牌/炉石斩杀计算器、井字/五子/黑白棋小游戏）。</li>
+        <li><strong>避坑：小心“地平线效应（Horizon Effect）”！</strong> 如果搜索固定停在第 4 步，AI 为了逃避第 4 步被吃王，可能会故意送一个小兵把被将死推迟到第 5 步（以为自己逃过一劫）！解决办法是在叶节点对正在吃子/连击的剧烈局面多追算 1~2 步<strong>静态搜索（Quiescence Search）</strong>。</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《透明读心棋手：剪断 Boss 的预测线！》</h3>
+      <p style="margin:0;">
+        像《陷阵之志》升级版一样，直接把 Boss 脑内的 3 层 Minimax 最优预测分支用发光虚线画在战棋地板上！玩家能使用特殊技能“迷雾干扰”强行污染 Boss 的局面估值函数，诱使它自己剪掉真正致命的杀招、一步步踏进你的陷阱！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-68"><span class="pill green">🎮 含交互沙盒</span><section id="demo-68" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第七卷 · 社会、经济与博弈系统</span>
+      <span class="tag tag-diff">编号 #68 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>68. 社交中心度与 PageRank（谁才是全城深藏不露的地下真教父？）</h2>
+    <p class="chapter-lead">
+      在 100 个 NPC 交织的黑帮沙盒或朝堂权谋游戏里，怎么算出谁才是真正的权力核心？如果只数“谁的小弟多（入度中心度）”，那个被 6 个街头混混吹捧的<strong>傀儡市长</strong>排第一；但套上谷歌起家的神级算法 <strong>PageRank（特征向量权力传导）</strong>——<strong>“被 1 个大佬敬重，顶得上被 100 个小喽啰吹捧”</strong>，算法迭代 10 轮后瞬间揪出真凶：那个平时不起眼、却让三大帮派堂主全都欠他人情的<strong>神秘茶馆老板</strong>，才是全城真正的地下教父！
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-68.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">地下权力网侦测仪</span>
+        <button id="v68-mode-deg" class="btn">👀 菜鸟侦探：按小弟数量排名（被傀儡骗了!）</button>
+        <button id="v68-mode-pr" class="btn active-good">🕵️ PageRank 权力迭代（揪出幕后真教父!）</button>
+        <button id="v68-cut" class="btn btn-action">🗡️ 刺杀/策反模式：点击连线斩断人脉！</button>
+        <button id="v68-reset" class="btn">🔄 恢复江湖原貌</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v68-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>有向箭头 <code>A → B</code> 代表“A 听命于 / 进贡给 B”！</strong>切换前两个按钮对比节点大小膨胀变化；开启“🗡️ 斩断人脉”后点击任意箭头切断关系，实时观察全城权力王座如何瞬间易主！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v68-box-boss" class="metric-box good">
+            <div class="metric-label">👑 算法锁定的头号人物</div>
+            <div id="v68-metric-boss" class="metric-value">🍵 茶馆老板</div>
+            <div id="v68-metric-score" class="metric-sub">PageRank 权重：28.4%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">🎭 表面风光傀儡对比</div>
+            <div id="v68-metric-puppet" class="metric-value">傀儡镇长 (6小弟)</div>
+            <div id="v68-metric-ppr" class="metric-sub">真实权力占比仅：9.1%</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 阻尼系数与排行榜</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>🌊 权力传导阻尼系数 d</span><b id="v68-val-damp">0.85</b></span>
+            <input id="v68-slider-damp" type="range" min="0.50" max="0.95" step="0.05" value="0.85" />
+          </label>
+          <div id="v68-rank" class="bug-box" style="margin-top:8px;font-family:ui-monospace,monospace;font-size:12px;line-height:1.6;">
+            加载江湖权力排行榜...
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：写死的头衔标签 vs 随人脉生死动态漂移的真王座</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 硬编码 `npc.isBoss = true`</strong>
+          你把城主手下三大将军全策反了，城主光杆司令一个居然还顶着“最高威望”发号施令，假得让人出戏。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 实时 PageRank 动态声望引擎</strong>
+          NPC 的实际话语权完全由人脉网实时算出！<strong>只要你暗杀或收买他麾下的关键中间人，教父的权力光环当场坍塌归零</strong>，新的野心家自动上位成为新教父！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：15 轮幂迭代极速收敛</h3>
+      <ol>
+        <li>初始令所有 `N` 个 NPC 的影响力相等：`PR[i] = 1 / N`。</li>
+        <li>每轮迭代：每个节点 `u` 把自己当前的 `PR[u]` 平分顺着出边传给它敬重/效忠的目标 `v`（若 `u` 谁都不服是死胡同，则平分给全城）。</li>
+        <li>套上阻尼公式 `PR_new = (1 - d)/N + d * sumIn`（通常 `d = 0.85`），循环 15 次不到 0.1 毫秒即精确收敛！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// PageRank 权力迭代：大佬的认可才会铸就真正的教父！</span>
+<span class="kw">for</span> (<span class="kw">let</span> iter = <span class="num">0</span>; iter &lt; <span class="num">15</span>; iter++) {
+  <span class="kw">const</span> next = <span class="kw">new</span> Float32Array(N).<span class="fn">fill</span>((<span class="num">1</span> - d) / N);
+  <span class="kw">for</span> (<span class="kw">const</span> u <span class="kw">of</span> nodes)
+    <span class="kw">for</span> (<span class="kw">const</span> v <span class="kw">of</span> u.outLinks) next[v] += d * (pr[u] / u.outLinks.length);
+  pr = next;
+}</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：黑帮/谍战调查解谜（《奥伯拉丁》《暗影侦探》式人物关系板）、武侠门派/宫斗权谋沙盒（《太吾绘卷》《十字军之王》风）、商业垄断并购模拟。</li>
+        <li><strong>避坑：必须处理“只进不出”的黑洞节点（Dangling Nodes）！</strong> 幕后教父往往谁都不拜（出度为 0），如果不把他的权重在每轮平分回流给全网，跑 20 轮后全城总权重就会漏光归零！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《窃听风云：只剩最后一颗子弹》</h3>
+      <p style="margin:0;">
+        你潜入一座腐败之城，手枪里只有 <strong>1 颗子弹</strong>。画面上没有一个敌人标着 Boss 血条——你只能靠每晚窃听电话、偷看账本在侦探黑板上连线，看着黑板右侧的实时 PageRank 排行榜一步步浮现出那位从不露面的真正幕后主脑！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-69"><span class="pill green">🎮 含交互沙盒</span><section id="demo-69" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第七卷 · 社会、经济与博弈系统</span>
+      <span class="tag tag-diff">编号 #69 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>69. 网络最大流与最小割（游击队神技：只炸 2 座桥瘫痪敌军整条补给网！）</h2>
+    <p class="chapter-lead">
+      战略游戏与工厂物流里最迷人的几何定理——<strong>最大流最小割定理（Max-Flow Min-Cut Theorem）</strong>：从敌军后方大本营 <code>S</code> 到前线要塞 <code>T</code> 纵横交错着 11 条不同运力的铁路桥，哪怕后方造了 100 吨/秒的超级大桥，整张补给网的真实极限运力也<strong>严格等于最窄那道“咽喉瓶颈割线（Min-Cut）”的容量之和！</strong><strong>你手里只有少许炸药，点击桥梁试着亲手炸断敌军补给，再点“🔍 揭晓数学最小割咽喉线”看看你找对命门没有！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-69.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">敌后游击队断粮行动</span>
+        <button id="v69-show-cut" class="btn active-good">🔍 高亮数学最小割（Min-Cut 致命咽喉!）</button>
+        <button id="v69-map-1" class="btn">🗺️ 关卡 1：双桥欺诈阵</button>
+        <button id="v69-map-2" class="btn">🗺️ 关卡 2：交叉迂回铁路网</button>
+        <button id="v69-reset" class="btn btn-action">🔄 修复全部桥梁重来</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v69-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>直接点击画布上的任意铁路线埋设炸药炸断它（再次点击恢复）！</strong>每条边上的 <code>流量 / 容量上限</code> 随 Edmonds-Karp 算法实时自动绕路重算——试着用<strong>最少的炸药</strong>让前线要塞 <code>T</code> 补给彻底断绝归零！</span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v69-box-flow" class="metric-box bad">
+            <div class="metric-label">🚂 敌军前线实时总补给</div>
+            <div id="v69-metric-flow" class="metric-value">14 吨/秒</div>
+            <div id="v69-metric-init" class="metric-sub">初始极限最大流：14 吨/秒</div>
+          </div>
+          <div id="v69-box-tnt" class="metric-box good">
+            <div class="metric-label">🧨 已消耗炸药 / 最小割</div>
+            <div id="v69-metric-tnt" class="metric-value">0 包炸药</div>
+            <div id="v69-metric-cut" class="metric-sub">理论彻底瘫痪最少需：2~3 处</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>📜 战区物流瓶颈诊断</h4>
+          <div id="v69-log" class="bug-box" style="margin-top:0;min-height:96px;font-size:12px;line-height:1.6;">
+            注意看满载变红的<strong>饱和管道</strong>！没满载的粗桥就算炸掉，物资也会瞬间从备用支线绕过去——只有精准炸在 <strong>Min-Cut 割集</strong> 上，流量才会立刻暴跌！
+          </div>
+          <div class="bug-box" style="margin-top:8px;">
+            <strong>自动化工厂玩家的顿悟时刻：</strong><br>
+            《异星工厂》《戴森球计划》里为什么你把主干传送带升到满级蓝带，产量却一动不动？因为下游某段不起眼的分拣器构成了整张图的 <strong>最小割（Min-Cut）</strong>——高亮最小割边就是全宇宙最好用的“工厂瓶颈诊断仪”！
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：假装扣血的粗糙补给 vs 牵一发而动全身的真实管网</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 假补给系统（简单按距离扣百分比）</strong>
+          敌军只有一条独木桥连着前线，你大军堵在桥上它居然还能隔空刷满粮草，战略包抄毫无意义。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 Edmonds-Karp 最大流 + 最小割</strong>
+          炸断主桥瞬间，车流自动涌向乡间小道并触发小道满载拥堵；一旦把最小割咽喉全部切断，百万大军瞬间断粮哗变！
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：BFS 找增广路 + 残差网络 BFS 提最小割</h3>
+      <ol>
+        <li>每次在<strong>残差网络（剩余容量 &gt; 0 的边 + 反向退流边）</strong>里用 BFS 找一条从 <code>S</code> 到 <code>T</code> 的最短增广路，推入该路径上的最小瓶颈流量。</li>
+        <li>重复直到找不到增广路，此时的总流量即为<strong>最大流（Max-Flow）</strong>！</li>
+        <li>最后从 <code>S</code> 沿剩余容量 &gt; 0 的边跑一次 BFS 标出可达集 <code>Reach</code>：所有从 <code>Reach</code> 指向外部的原图边，就是精准无误的<strong>最小割咽喉集（Min-Cut）</strong>！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 跑完最大流后，3 行代码直接揪出全图最致命的“卡脖子最小割”！</span>
+<span class="kw">const</span> reachable = <span class="fn">bfsResidual</span>(source); <span class="cm">// 沿 cap - flow &gt; 0 遍历</span>
+<span class="kw">const</span> minCutEdges = edges.<span class="fn">filter</span>(e =&gt;
+  reachable.<span class="fn">has</span>(e.u) &amp;&amp; !reachable.<span class="fn">has</span>(e.v) &amp;&amp; e.cap &gt; <span class="num">0</span>);</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：二战/星际大战略补给切断（《钢铁雄心》风）、自动化工厂/电网/水管瓶颈高亮诊断、黑客攻防网络隔离小游戏。</li>
+        <li><strong>避坑：别忘了加“反向残差边”！</strong> 初学者手写最大流最常漏掉 `revEdge.flow -= pushed`，没有反向退流边用来“反悔调配”，贪心选错第一条路就会算出错误的小流量！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《铁道游击爆破手》</h3>
+      <p style="margin:0;">
+        每关给你一张复杂的敌占区铁路、公路与水路混合运输网，你的背包里只有 <strong>2 包炸药和 1 次伪造调度令（临时改某条线流向）</strong>——在倒计时结束前找出那组隐藏最深的最小割咽喉，两声巨响直接让敌军装甲集群瘫痪在半路！
+      </p>
+    </div>
+  </div>
+</section>
+</article><article id="algo-70"><span class="pill green">🎮 含交互沙盒</span><section id="demo-70" class="chapter">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第七卷 · 社会、经济与博弈系统</span>
+      <span class="tag tag-diff">编号 #70 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>70. 拍卖机制设计（黑市荷兰式降价拍 vs 诺奖维克里二价暗标）</h2>
+    <p class="chapter-lead">
+      为什么把装备放进普通商店标价 500 金毫无波澜，改成<strong>黑市拍卖行</strong>就能让玩家手心冒汗、心跳狂飙？<strong>荷兰式降价钟拍卖</strong>让天价每秒狂跌——<strong>第一个拍下按钮的人直接拿走神装，晚 0.1 秒就被隔壁 AI 截胡，早拍 1 秒又肉疼买贵了！</strong>而诺奖神机制<strong>维克里二价暗标（最高价者得，但只需付第二高价！）</strong>更是用一行规则逼出所有老千心里的真实底牌！<strong>紧盯下方狂跌的荷兰钟指针，在 AI 剁手前抢下神器并赚取正利润！</strong>
+    </p>
+  </div>
+
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-70.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group">
+        <span class="toolbar-label">地下黑市拍卖大厅</span>
+        <button id="v70-mode-dutch" class="btn active-good">⏱️ 荷兰式降价抢拍（考验心跳!）</button>
+        <button id="v70-mode-vickrey" class="btn">✉️ 维克里二价暗标（诚实即最优!）</button>
+        <button id="v70-start" class="btn btn-action">🔔 开拍下一件黑市遗物！</button>
+        <button id="v70-grab" class="btn" style="background:#dc2626;color:#fff;border-color:#b91c1c;font-weight:700;">🔨 我拍了！（立刻成交）</button>
+      </div>
+    </div>
+
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap">
+          <canvas id="v70-canvas" class="demo-canvas" width="720" height="420" style="cursor:pointer;"></canvas>
+        </div>
+        <div class="canvas-caption">
+          <span>👆 <strong>荷兰拍模式：</strong>点击“🔔 开拍”后大钟价格从 <code>1000 金</code> 极速狂跌，注意观察台下 4 名 AI 买家的额头冷汗与蠢蠢欲动——<strong>直接点击画布大钟或红色“🔨 我拍了！”抢先成交（低于你的鉴定真值即净赚，高于真值就当冤大头亏损）！</strong></span>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div id="v70-box-val" class="metric-box">
+            <div class="metric-label">💎 你的独家鉴定真值</div>
+            <div id="v70-metric-val" class="metric-value">620 金</div>
+            <div id="v70-metric-hint" class="metric-sub">低于此价拍到 = 稳赚不赔!</div>
+          </div>
+          <div id="v70-box-profit" class="metric-box good">
+            <div class="metric-label">🏆 累计捡漏净收益</div>
+            <div id="v70-metric-profit" class="metric-value">+0 金</div>
+            <div id="v70-metric-record" class="metric-sub">战绩：0 胜 0 被截胡</div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h4>🎛️ 二价暗标出价 / 钟速调节</h4>
+          <label class="slider-row">
+            <span class="slider-head"><span>✉️ 暗标模式你的密封报价</span><b id="v70-val-bid">620 金</b></span>
+            <input id="v70-slider-bid" type="range" min="100" max="1000" step="10" value="620" />
+          </label>
+          <div id="v70-log" class="bug-box" style="margin-top:8px;min-height:92px;font-size:12px;line-height:1.6;">
+            切到“✉️ 维克里二价暗标”故意把报价拉高虚报（想吓退别人）或压低偷鸡试试——你会亲眼验证诺奖定理：<strong>在二价拍卖里，老老实实报你的鉴定真值永远期望收益最高！</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-grid">
+    <div class="info-card full">
+      <h3>👀 效果感受：明码标价逛超市 vs 肾上腺素狂飙的心理修罗场</h3>
+      <div class="ba-split">
+        <div class="ba-box before">
+          <strong>🔴 传统肉鸽/经营固定标价商店</strong>
+          攒够 300 块就买、不够就走，没有任何悬念、后悔或“虎口夺食”的戏剧张力。
+        </div>
+        <div class="ba-box after">
+          <strong>🟢 荷兰降价钟 + 维克里暗标 + 个性竞拍 AI</strong>
+          看着价格一路跌破你的心理价位 `620 → 550 → 480`，你贪心地想再等 1 秒省 50 块，结果隔壁土豪 AI 啪地拍桌截胡——<strong>那种捶胸顿足的“差一点就捡大漏”让你恨不得立刻再开十把！</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <h3>🧩 怎么使用：两套 8 行代码跑通四大经典拍卖</h3>
+      <ol>
+        <li>给玩家和每个 AI 生成围绕物品基础价值波动的私有估值 `v_i`（如某件火系遗物对火法 AI 值 `800`，对你只值 `550`）。</li>
+        <li><strong>荷兰拍</strong>：价格 `P(t)` 每秒递减，每个 AI 按自身风险偏好设定心理出手线 `bid_i = v_i * (0.75 ~ 0.92)`，当 `P(t) &lt;= bid_i` 时立刻抢拍！</li>
+        <li><strong>维克里二价拍</strong>：收集所有密封报价降序排列，第 1 名 `winner = bids[0].who` 中标，但扣款仅为 `price = bids[1].amount`（第二高价）！</li>
+      </ol>
+      <pre class="code-block"><span class="cm">// 维克里二价密封拍卖：最高者得，只付第二名的报价！</span>
+bids.<span class="fn">sort</span>((a, b) =&gt; b.offer - a.offer);
+<span class="kw">const</span> winner = bids[<span class="num">0</span>].agent;
+<span class="kw">const</span> finalPay = bids[<span class="num">1</span>].offer; <span class="cm">// 虚报高价可能被迫按高二价接盘血亏！</span>
+winner.profit += winner.trueValue - finalPay;</pre>
+    </div>
+
+    <div class="info-card callout-pitfall">
+      <h3>🎯 适用场景 &amp; 避坑红线</h3>
+      <ul>
+        <li><strong>最适合的场景</strong>：古董当铺/艺术品模拟经营（桌游神作《现代艺术》电子化）、肉鸽黑市抢遗物、多人联机战利品分金团（GKP）。</li>
+        <li><strong>避坑：荷兰拍一定要给 AI 加上“微表情前摇”！</strong> 如果 AI 毫无征兆在某一毫秒瞬发抢走，玩家只会觉得被电脑作弊针对；让 AI 在接近自己心理底价前 `0.6 秒` 开始擦汗、抬手颤抖，玩家立马读懂气氛、爽感翻倍！</li>
+      </ul>
+    </div>
+
+    <div class="info-card full callout-idea">
+      <h3>💡 制作人玩法脑洞：《赝品鉴宝黑市：故意抬价坑死宿敌！》</h3>
+      <p style="margin:0;">
+        你的鉴定放大镜提前看穿台上这尊黄金圣杯其实是<strong>一文不值的假货</strong>，而死对头富商 AI 却眼红得直搓手！在英式升价/二价拍里，你故意一路假装狂热跟价把泡沫吹到天上，在死对头上头梭哈的前一秒潇洒收手，看着他倾家荡产拍走破铜烂铁！
+      </p>
+    </div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-06.html">← 上一卷</a><a href="vol-08.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>

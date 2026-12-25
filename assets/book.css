@@ -873,3 +873,6 @@ main>table a,#quick a{background:var(--primary-soft);border-radius:6px;padding:2
 
 /* Volume 24 GPU, Texture & Rendering Pipeline Tag */
 .tag-gpu{background:#e0f2fe;color:#0369a1}
+
+/* Volume 7 Society, Economy & Game Theory Tag */
+.tag-soc{background:#fef3c7;color:#b45309}
