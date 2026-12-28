@@ -13,13 +13,118 @@
 <a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-22.html">← 上一卷</a><a href="vol-24.html">下一卷 →</a>
 <a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
 </nav></header><main class="wrap"><h1>第二十三卷：运筹最优化、调度博弈与“榨干极限”数学（221–230）</h1><span class="pill green">🎮 含交互沙盒</span><p>核心关键词：<strong>人类大脑天生痴迷“还能不能再省 1 块钱、再快 1 秒钟”</strong>——这 10 个来自运筹学、组合优化与现代寻优的硬核算法，既能直接长出《异星工厂》《缺氧》《Opus Magnum》级令人废寝忘食的“优化型神作”，也是制作人做数值平衡、自动调参与反向解谜的降维核武器！</p>
-<div class="anchors"><a href="#algo-221" title="线性规划与单纯形法（Linear Programming &amp; Simplex）">#221</a><a href="#algo-222" title="混合整数规划与分支定界（MILP &amp; Branch and Bound）">#222</a><a href="#algo-223" title="动态规划与状态压缩（Dynamic Programming &amp; Bitmask DP）">#223</a><a href="#algo-224" title="匈牙利算法与最小费用最大流（Hungarian Algorithm &amp; Min-Cost Max-Flow）">🎮#224</a><a href="#algo-225" title="多智能体冲突搜索（MAPF / Conflict-Based Search, CBS）">#225</a><a href="#algo-226" title="关键路径法与拓扑瓶颈分析（Critical Path Method, CPM）">#226</a><a href="#algo-227" title="贝叶斯优化与代理模型（Bayesian Optimization）">#227</a><a href="#algo-228" title="粒子群与协方差矩阵进化（PSO / CMA-ES）">#228</a><a href="#algo-229" title="梯度下降与可微反演（Gradient Descent / L-BFGS）">#229</a><a href="#algo-230" title="禁忌搜索与大邻域破坏重建（Tabu Search &amp; ALNS）">#230</a></div><article id="algo-221"><div class="entry"><div class="line"><b>#221</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>线性规划与单纯形法（Linear Programming &amp; Simplex）</h2><dl><dt>大白话原理</dt><dd>你有有限的电力、铁矿、时间和厂房面积，手里有 20 种配方，每种配方消耗不同资源、产出不同利润——<strong>到底该怎么配比，才能一滴不剩地榨干总利润最大值？</strong> 把所有约束条件画成高维空间里的一个多面体（可行域），<strong>单纯形法</strong>就像一只绝顶聪明的蚂蚁，沿着多面体的棱角一路往高处爬，用极少步数精准停在“数学证明无可超越的全局最高顶点”！</dd><dt>涌现魔力</dt><dd>既能做进工厂/SLG 游戏里当玩家的“神级副官”和赛后<strong>理论最优解标尺</strong>，更是数值策划的防崩坏照妖镜——拿它一键跑一遍你的游戏经济表，如果解出“无限大”，说明你游戏里有无限刷钱 Bug！</dd><dt>神作参考</dt><dd><strong>《异星工厂（Factorio）》</strong>社区产线配比求解器、《戴森球计划》、《幸福工厂（Satisfactory）》、经典商业大亨数值校验。</dd><dt>玩法脑洞</dt><dd><strong>“挑战理论天花板”极简炼金厂</strong>——每一关后台先用线性规划算出“人类理论上能达到的 100% 完美产率”，通关后像 Zachtronics 一样弹出全服分布直方图和那条发光的理论极限红线，逼死所有强迫症玩家熬夜冲榜！</dd><dt>上手难度</dt><dd>★★★☆☆</dd></dl></div></article><article id="algo-222"><div class="entry"><div class="line"><b>#222</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>混合整数规划与分支定界（MILP &amp; Branch and Bound）</h2><dl><dt>大白话原理</dt><dd>线性规划算出来说“建议造 2.73 座激光塔、雇 1.4 个厨师”——可现实里塔和人不能劈成小数！一旦要求部分变量必须是整数（0 或 1、建还是不建），问题难度瞬间飙升。<strong>分支定界（Branch &amp; Bound）</strong> 的绝活是“边分叉试探，边算天花板剪枝”：先拿轻松的实数松弛版算出这条分支“哪怕作弊最多也就拿 80 分”，如果你手里已经有一个 85 分的合法方案，直接把整棵上百万种组合的垃圾子树一刀砍掉！</dd><dt>涌现魔力</dt><dd>给战棋配装、塔防选址、肉鸽商店决策装上“上帝级精确大脑”，既能用来生成严丝合缝的谜题唯一解，也能帮开发者自动验证某一关在有限金币下是不是真的绝对无解！</dd><dt>神作参考</dt><dd><strong>《陷阵之志（Into the Breach）》</strong>类离散战术精确求解、《冰汽时代》资源取舍、各路 RPG 社区配装最优解工具。</dd><dt>玩法脑洞</dt><dd><strong>“预算审计官”极限塔防</strong>——你只有 1000 块死预算去买不可拆分的炮塔和城墙，后台 MILP 算出的最低通关造价是 780 块；如果你花 760 块靠风骚微操赢了，系统当场弹出“你打破了数学最优解”全服金杯！</dd><dt>上手难度</dt><dd>★★★★☆</dd></dl></div></article><article id="algo-223"><div class="entry"><div class="line"><b>#223</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>动态规划与状态压缩（Dynamic Programming &amp; Bitmask DP）</h2><dl><dt>大白话原理</dt><dd>面对一个要连续做 20 步决定的庞大选择树（比如 20 件奇葩装备选哪几件装进有限负重、肉鸽地图 15 层怎么走收益最高、回合制手牌按什么顺序打伤害最高），傻傻暴力穷举要算几百万年！<strong>动态规划（DP）</strong> 的神髓是“<strong>绝不重复算同一个子问题</strong>”：把走到每个状态时的历史最优值记在一张备忘录表里，下一步直接站在前一步的最优肩膀上推演；如果状态是“已访问过的十几个据点”，还能用二进制位压缩成整数索引（Bitmask DP）飞速求解！</dd><dt>涌现魔力</dt><dd>把肉眼看去无穷无尽的组合策略，压缩成毫秒级的清晰状态转移——无数卡牌肉鸽、背包构筑与回合制神作最迷人的“一步算三步、多阶段收益滚雪球”快感，底层灵魂正是动态规划！</dd><dt>神作参考</dt><dd><strong>《杀戮尖塔》</strong>爬塔路线与出牌最优解、<strong>《背包乱斗》</strong>负重价值权衡、《隐形公司（Invisible, Inc.）》限时搜刮。</dd><dt>玩法脑洞</dt><dd><strong>“未来预知草稿纸”回合肉鸽</strong>——玩家拥有消耗精力开启的“DP 推演视角”，能像棋谱一样直接看到接下来 3 回合不同出牌分支的伤害上限，但每次强行改写命运都会让 Boss 也多学一招！</dd><dt>上手难度</dt><dd>★★★☆☆</dd></dl></div></article><article id="algo-224"><span class="pill green">🎮 含交互沙盒</span>    <section id="demo-224" class="chapter">
+<div class="anchors"><a href="#algo-221" title="线性规划与单纯形法（Linear Programming &amp; Simplex）">🎮#221</a><a href="#algo-222" title="混合整数规划与分支定界（MILP &amp; Branch and Bound）">🎮#222</a><a href="#algo-223" title="动态规划与状态压缩（Dynamic Programming &amp; Bitmask DP）">🎮#223</a><a href="#algo-224" title="匈牙利算法与最小费用最大流（Hungarian Algorithm &amp; Min-Cost Max-Flow）">🎮#224</a><a href="#algo-225" title="多智能体冲突搜索（MAPF / Conflict-Based Search, CBS）">🎮#225</a><a href="#algo-226" title="关键路径法与拓扑瓶颈分析（Critical Path Method, CPM）">🎮#226</a><a href="#algo-227" title="贝叶斯优化与代理模型（Bayesian Optimization）">🎮#227</a><a href="#algo-228" title="粒子群与协方差矩阵进化（PSO / CMA-ES）">🎮#228</a><a href="#algo-229" title="梯度下降与可微反演（Gradient Descent / L-BFGS）">🎮#229</a><a href="#algo-230" title="禁忌搜索与大邻域破坏重建（Tabu Search &amp; ALNS）">🎮#230</a></div><article id="algo-221"><span class="pill green">🎮 含交互沙盒</span><section id="demo-221" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-or">第二十三卷 · 运筹优化</span>
+      <span class="tag tag-diff">编号 #221 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>221. 线性规划与单纯形法（Linear Programming &amp; Simplex）</h2>
+    <p class="chapter-lead">一件甲货耗两份铁一份电，一件乙货耗一份铁两份电。有限资源全做哪一种更合算？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-221.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">工坊的利润角点</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v221-canvas" class="demo-canvas" width="640" height="400" aria-label="工坊的利润角点。改变铁、电和甲货利润。逐步走过可行区角点，再点「求最优」看最终的生产配比。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　改变铁、电和甲货利润。逐步走过可行区角点，再点「求最优」看最终的生产配比。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>横轴是甲货，纵轴是乙货，绿色区域同时满足两条约束。每一步用单纯形表选入一项能提高利润的变量，沿边走到下一个约束。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>这里允许生产小数件，适合可分割的连续原料。若只能造整座建筑，需要再加整数条件。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>你有有限的电力、铁矿、时间和厂房面积，手里有 20 种配方，每种配方消耗不同资源、产出不同利润——<strong>到底该怎么配比，才能一滴不剩地榨干总利润最大值？</strong> 把所有约束条件画成高维空间里的一个多面体（可行域），<strong>单纯形法</strong>就像一只绝顶聪明的蚂蚁，沿着多面体的棱角一路往高处爬，用极少步数精准停在“数学证明无可超越的全局最高顶点”！</p><p>既能做进工厂/SLG 游戏里当玩家的“神级副官”和赛后<strong>理论最优解标尺</strong>，更是数值策划的防崩坏照妖镜——拿它一键跑一遍你的游戏经济表，如果解出“无限大”，说明你游戏里有无限刷钱 Bug！</p>
+      <p><strong>作品参考　</strong><strong>《异星工厂（Factorio）》</strong>社区产线配比求解器、《戴森球计划》、《幸福工厂（Satisfactory）》、经典商业大亨数值校验。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>“挑战理论天花板”极简炼金厂</strong>——每一关后台先用线性规划算出“人类理论上能达到的 100% 完美产率”，通关后像 Zachtronics 一样弹出全服分布直方图和那条发光的理论极限红线，逼死所有强迫症玩家熬夜冲榜！</p></div>
+  </div>
+</section>
+</article><article id="algo-222"><span class="pill green">🎮 含交互沙盒</span><section id="demo-222" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-or">第二十三卷 · 运筹优化</span>
+      <span class="tag tag-diff">编号 #222 · 上手难度 ★★★★☆</span>
+    </div>
+    <h2>222. 混合整数规划与分支定界（MILP &amp; Branch and Bound）</h2>
+    <p class="chapter-lead">八件宝物只有带走和留下两种选择。怎样提前排除不可能胜出的方案？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-222.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">背包的分支上限</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v222-canvas" class="demo-canvas" width="640" height="400" aria-label="背包的分支上限。逐个展开分支，再切换到不剪枝。比较相同容量下最高价值和检查的节点数。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　逐个展开分支，再切换到不剪枝。比较相同容量下最高价值和检查的节点数。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>按单位重量价值排序，把剩下的空间用可切分的宝物填满，就得到一个乐观上限。连这个上限都赶不上现有方案时，整支都能跳过。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>上限必须足够宽松。这里演示混合整数规划中的纯零一特例，最后装包时仍然只允许整件带走。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>线性规划算出来说“建议造 2.73 座激光塔、雇 1.4 个厨师”——可现实里塔和人不能劈成小数！一旦要求部分变量必须是整数（0 或 1、建还是不建），问题难度瞬间飙升。<strong>分支定界（Branch &amp; Bound）</strong> 的绝活是“边分叉试探，边算天花板剪枝”：先拿轻松的实数松弛版算出这条分支“哪怕作弊最多也就拿 80 分”，如果你手里已经有一个 85 分的合法方案，直接把整棵上百万种组合的垃圾子树一刀砍掉！</p><p>给战棋配装、塔防选址、肉鸽商店决策装上“上帝级精确大脑”，既能用来生成严丝合缝的谜题唯一解，也能帮开发者自动验证某一关在有限金币下是不是真的绝对无解！</p>
+      <p><strong>作品参考　</strong><strong>《陷阵之志（Into the Breach）》</strong>类离散战术精确求解、《冰汽时代》资源取舍、各路 RPG 社区配装最优解工具。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>“预算审计官”极限塔防</strong>——你只有 1000 块死预算去买不可拆分的炮塔和城墙，后台 MILP 算出的最低通关造价是 780 块；如果你花 760 块靠风骚微操赢了，系统当场弹出“你打破了数学最优解”全服金杯！</p></div>
+  </div>
+</section>
+</article><article id="algo-223"><span class="pill green">🎮 含交互沙盒</span><section id="demo-223" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-or">第二十三卷 · 运筹优化</span>
+      <span class="tag tag-diff">编号 #223 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>223. 动态规划与状态压缩（Dynamic Programming &amp; Bitmask DP）</h2>
+    <p class="chapter-lead">从港口出发，跑遍所有城镇再回来。两条不同的路线，什么时候可以共用后半程？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-223.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">记住走过的城镇</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v223-canvas" class="demo-canvas" width="640" height="400" aria-label="记住走过的城镇。拖动城镇改变距离，点「多走一站」逐层填表。按「算完整圈」查看最短闭环。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动城镇改变距离，点「多走一站」逐层填表。按「算完整圈」查看最短闭环。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>表格的一行表示访问过哪些点的一组二进制标记，列表示最后停在哪一站。相同的标记和终点只保留最短的到达路线。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>状态数仍随站点数量指数增长。小地图可以精确求最优，大地图可用第 144 节的路线改接快速找一条较短路线。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>面对一个要连续做 20 步决定的庞大选择树（比如 20 件奇葩装备选哪几件装进有限负重、肉鸽地图 15 层怎么走收益最高、回合制手牌按什么顺序打伤害最高），傻傻暴力穷举要算几百万年！<strong>动态规划（DP）</strong> 的神髓是“<strong>绝不重复算同一个子问题</strong>”：把走到每个状态时的历史最优值记在一张备忘录表里，下一步直接站在前一步的最优肩膀上推演；如果状态是“已访问过的十几个据点”，还能用二进制位压缩成整数索引（Bitmask DP）飞速求解！</p><p>把肉眼看去无穷无尽的组合策略，压缩成毫秒级的清晰状态转移——无数卡牌肉鸽、背包构筑与回合制神作最迷人的“一步算三步、多阶段收益滚雪球”快感，底层灵魂正是动态规划！</p>
+      <p><strong>作品参考　</strong><strong>《杀戮尖塔》</strong>爬塔路线与出牌最优解、<strong>《背包乱斗》</strong>负重价值权衡、《隐形公司（Invisible, Inc.）》限时搜刮。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>“未来预知草稿纸”回合肉鸽</strong>——玩家拥有消耗精力开启的“DP 推演视角”，能像棋谱一样直接看到接下来 3 回合不同出牌分支的伤害上限，但每次强行改写命运都会让 Boss 也多学一招！</p></div>
+  </div>
+</section>
+</article><article id="algo-224"><span class="pill green">🎮 含交互沙盒</span>    <section id="demo-224" class="chapter">
       <div class="chapter-header">
         <div class="chapter-meta">
           <span class="tag tag-or">第二十三卷 · 运筹最优化与玩法机制</span>
@@ -164,17 +269,227 @@
         </div>
       </div>
     </section>
-</article><article id="algo-225"><div class="entry"><div class="line"><b>#225</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>多智能体冲突搜索（MAPF / Conflict-Based Search, CBS）</h2><dl><dt>大白话原理</dt><dd>用普通 A* 给 50 台仓储机器人或列车分别寻路，结果全在狭窄十字路口头对头顶牛死锁，谁也动不了！<strong>CBS（基于冲突的搜索）</strong> 用极其优雅的两层结构破局：底层先让每台车各自按最短路走；顶层像交警一样扫描时间轴，一旦发现“A 车和 B 车在第 7 秒会撞在 (4, 5) 格”，立刻分裂出两个平行宇宙——宇宙 1 禁止 A 在第 7 秒踏入 (4, 5)，宇宙 2 禁止 B 在第 7 秒踏入 (4, 5)——一路展开直到找到<strong>全体零碰撞、总步数最短</strong>的绝美时空芭蕾！</dd><dt>涌现魔力</dt><dd>看几十台小车、无人机或火车在严丝合缝的窄道里擦肩错车、毫厘不差地同时抵达终点，那种精密机械表般的“零死锁爽感”让人头皮发麻！</dd><dt>神作参考</dt><dd><strong>《火车山谷（Train Valley）》</strong>、<strong>《铁路调度模拟器（Rail Route）》</strong>、《Opus Magnum》多机械臂防撞编排、《异星工厂》智能仓储机器人。</dd><dt>玩法脑洞</dt><dd><strong>“零死锁十字路口”时间轴解谜</strong>——你在狭窄工厂里同时给 12 台搬运机器人排班，每次试跑都会在冲突格冒出刺眼的红色时空撞击警报，玩家只需像 CBS 一样给某台车塞进一个“原地等 1 秒”指令就能丝滑解开死结！</dd><dt>上手难度</dt><dd>★★★★☆</dd></dl></div></article><article id="algo-226"><div class="entry"><div class="line"><b>#226</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>关键路径法与拓扑瓶颈分析（Critical Path Method, CPM）</h2><dl><dt>大白话原理</dt><dd>盖一座大教堂或跑一条 30 道工序的自动化产线，你花大价钱给“运木头”提速了 5 倍，结果总工期居然 1 秒都没缩短！为什么？因为拖死全局的真正卡点根本不在那儿。把所有前置依赖画成有向无环图，<strong>关键路径法（CPM）</strong> 正反各扫一遍，算出每个环节的“最早开始、最晚允许开始与宽裕时间（Slack）”——<strong>宽裕时间为 0 的那条链，就是决定生死的关键路径</strong>，只要它慢 1 秒，全盘就慢 1 秒！</dd><dt>涌现魔力</dt><dd>在自动化、基建、科技树和 RTS 运营游戏里，把“抽象的效率问题”变成肉眼一眼看穿的<strong>发红瓶颈脉络</strong>，让玩家立刻收获“一刀切中要害，整条产线瞬间提速 300%”的顶级成就感！</dd><dt>神作参考</dt><dd><strong>《异星工厂》</strong>瓶颈指示灯 Mod、<strong>《戴森球计划》</strong>产线统计、《胡闹厨房》出餐瓶颈、《文明》科技树前置。</dd><dt>玩法脑洞</dt><dd><strong>“急诊流水线医生”解谜经营</strong>——你接手一家濒临破产的混乱工厂/魔法学院，戴上“关键路径透视镜”，整张地图瞬间暗下来，只有拖慢全局的那条致命红链在脉动发光，你只有 3 次改造名额去切断瓶颈救活全厂！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-227"><div class="entry"><div class="line"><b>#227</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>贝叶斯优化与代理模型（Bayesian Optimization）</h2><dl><dt>大白话原理</dt><dd>有些最优化问题“试错一次极其昂贵”——比如你要在 1000 万种神秘药水配方里找最香的那一瓶，但每天只能煮 1 锅；或者你想调一组 Boss 数值，但每次验证都要跑完 100 局自动对局！<strong>贝叶斯优化</strong>绝不盲目撒网，它一边用已有少量样本拟合出整张地形的<strong>“概率猜想曲面（高斯过程代理模型）”</strong>，一边用<strong>采集函数</strong>在“已知高分附近深挖（利用）”和“从没去过的未知盲区探险（探索）”之间精准平衡，往往十几步就能直击全局最高峰！</dd><dt>涌现魔力</dt><dd>对开发者来说，它是自动校准肉鸽难度曲线、自动找出最爽手感参数的黑盒调参神器；搬到玩法里，它就是极具悬疑感与推理感的“有限次数盲盒寻宝”核心循环！</dd><dt>神作参考</dt><dd>大厂 AI 自动平衡与难度调优管线、<strong>《坎巴拉太空计划》</strong>试射改装、《扫雷》概率推断进阶变体、地质钻探探测小游戏。</dd><dt>玩法脑洞</dt><dd><strong>“只有 12 根钻头的深星寻矿”</strong>——整颗星球埋着看不见的稀有矿脉分布，你每次钻探都会得到一个读数，车载贝叶斯电脑会实时在地图上画出“高概率富矿区”与“高不确定迷雾区”的彩色等高线，赌稳妥还是赌暴富全看你一念之间！</dd><dt>上手难度</dt><dd>★★★☆☆</dd></dl></div></article><article id="algo-228"><div class="entry"><div class="line"><b>#228</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>粒子群与协方差矩阵进化（PSO / CMA-ES）</h2><dl><dt>大白话原理</dt><dd>传统梯度算法遇到“满地坑洼、根本求不出导数”的复杂连续参数（比如 12 条机械腿的 36 个关节频率、赛车的 20 项悬架参数）直接抓瞎！<strong>粒子群（PSO）</strong> 放出几十只像鸟群一样在参数空间里飞舞的“探索粒子”，每只鸟一边记住自己去过的最高峰，一边被全群目前的冠军吸引，很快成群扑向最优解；而更强的 <strong>CMA-ES</strong> 则像一团会伸缩、会旋转的智能变形云，不断根据优胜者的分布拉长云团朝山顶精准包抄！</dd><dt>涌现魔力</dt><dd>不需要写死任何动作公式，只需给一个“跑得越远分越高”的目标，就能在几分钟内看着奇形怪状的物理生物从原地抽搐一路进化出丝滑爆笑的狂奔步态！</dd><dt>神作参考</dt><dd><strong>《Evolution / 进化模拟器》</strong>、各路 AI 物理步态训练爆款、《围攻》奇葩机械竞速、赛车调校自动优化器。</dd><dt>玩法脑洞</dt><dd><strong>“赛博驯兽师训练营”</strong>——玩家只负责用积木自由拼装长着 5 条腿或 3 个螺旋桨的奇葩机甲，按下“云进化”按钮，满屏同时冒出 30 个半透明幽灵残影疯狂试错扭动，10 秒后收敛成一台动作丝滑如跑酷大师的冠军神机！</dd><dt>上手难度</dt><dd>★★★☆☆</dd></dl></div></article><article id="algo-229"><div class="entry"><div class="line"><b>#229</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>梯度下降与可微反演（Gradient Descent / L-BFGS）</h2><dl><dt>大白话原理</dt><dd>你蒙着眼睛站在一座大雾弥漫的山坡上想最快走到山谷最低点，怎么办？用脚试探四周哪边下坡最陡，就朝哪边迈一步——这就是<strong>梯度下降</strong>，而 <strong>L-BFGS</strong> 还会记住前几步的坡度曲率，绕开弯路一步跨进谷底！在游戏里它远远不止用来炼丹训 AI：<strong>只要你能给一个画面或物理结果打一个“丑不丑/准不准”的连续误差分，它就能自动帮你微调所有坐标直到误差归零</strong>——比如一键让挤成一团的技能树/星图丝滑散开防重叠，或者已知靶子位置<strong>反向推导出该用什么角度、风速和折射镜</strong>才能一击命中！</dd><dt>涌现魔力</dt><dd>把“顺着因果正推”的传统物理游戏，倒过来变成令人拍案叫绝的<strong>“先画结果、让数学反推原因”</strong>的逆向创世体验！</dd><dt>神作参考</dt><dd><strong>《投影寻真（Shadowmatic）》</strong>逆向投影拼形、图谱/星图自动美观排布、逆向运动学（IK）约束优化与光学焦散反演。</dd><dt>玩法脑洞</dt><dd><strong>“反向光雕师”绝美解谜</strong>——墙上有一幅残缺的蝴蝶剪影，你面前的玻璃镜片是一团可连续微调曲率的液态透镜；拖动滑块调整焦点误差，或激活梯度辅助，看着散乱的光斑如魔法般丝滑聚拢雕刻出整只发光蝴蝶！</dd><dt>上手难度</dt><dd>★★★☆☆</dd></dl></div></article><article id="algo-230"><div class="entry"><div class="line"><b>#230</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>禁忌搜索与大邻域破坏重建（Tabu Search &amp; ALNS）</h2><dl><dt>大白话原理</dt><dd>所有贪心优化最怕一件事——<strong>掉进“局部最优死胡同”</strong>（怎么微调 1 格都变差，必须先忍痛拆掉一整片重来才能脱胎换骨！）。<strong>禁忌搜索（Tabu Search）</strong> 随身带一本“黑名单小本本”，强行禁止算法在接下来几步反悔走回头路，逼它硬着头皮走出山谷探索新大陆；而工业界最狠的 <strong>ALNS（自适应大邻域搜索）</strong> 更是简单粗暴到优雅：<strong>每轮故意随机“炸毁”当前方案的 20% 区域，再用最聪明的修复策略把它重新拼起来</strong>，并且越用越知道哪种“拆法 + 拼法”最容易出奇迹！</dd><dt>涌现魔力</dt><dd>面对动态变化、约束多到爆炸的超大城市重排、实时快递改道、甚至被玩家玩崩的关卡自愈，它能在毫秒到秒级内反复“破而后立”，不断刷出连人类大师都惊叹的鬼才布局！</dd><dt>神作参考</dt><dd><strong>《迷你高速公路（Mini Motorways）》</strong>拆路重铺、《都市：天际线》与《异星工厂》老厂区推倒重构、大型物流排班求解器。</dd><dt>玩法脑洞</dt><dd><strong>“破而后立的灾变城市”</strong>——你的城市越建越挤陷入效率死锁，此时你可以主动召唤可控的小陨石“精准炸毁”最拥堵的 15% 街区，废墟上立刻触发限时翻倍重建奖励，逼你在“阵痛拆迁”与“全局跃迁”之间做出爽快抉择！</dd><dt>上手难度</dt><dd>★★★☆☆</dd></dl></div></article></main>
-<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-22.html">← 上一卷</a><a href="vol-24.html">下一卷 →</a></footer><script src="assets/sandbox-loader.js"></script></body></html>
+</article><article id="algo-225"><span class="pill green">🎮 含交互沙盒</span><section id="demo-225" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-or">第二十三卷 · 运筹优化</span>
+      <span class="tag tag-diff">编号 #225 · 上手难度 ★★★★☆</span>
+    </div>
+    <h2>225. 多智能体冲突搜索（MAPF / Conflict-Based Search, CBS）</h2>
+    <p class="chapter-lead">两台搬运车都沿最短路走，为什么偏偏同时挤到中间一格？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-225.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">两车让行</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v225-canvas" class="demo-canvas" width="640" height="400" aria-label="两车让行。选十字路口或狭窄会车，切换独立寻路和冲突搜索。逐拍播放，对比两车的位置。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　选十字路口或狭窄会车，切换独立寻路和冲突搜索。逐拍播放，对比两车的位置。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>先在时间和格子组成的地图里为每辆车单独找路。若两车同一拍挤进一格或对穿，就分别尝试禁止其中一辆这样走，再取总代价较低的方案。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>到终点的车仍占据那个格子。这里保留等待动作，低层使用等权广度优先搜索，高层每次先检查两条路径总长最短的候选。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>用普通 A* 给 50 台仓储机器人或列车分别寻路，结果全在狭窄十字路口头对头顶牛死锁，谁也动不了！<strong>CBS（基于冲突的搜索）</strong> 用极其优雅的两层结构破局：底层先让每台车各自按最短路走；顶层像交警一样扫描时间轴，一旦发现“A 车和 B 车在第 7 秒会撞在 (4, 5) 格”，立刻分裂出两个平行宇宙——宇宙 1 禁止 A 在第 7 秒踏入 (4, 5)，宇宙 2 禁止 B 在第 7 秒踏入 (4, 5)——一路展开直到找到<strong>全体零碰撞、总步数最短</strong>的绝美时空芭蕾！</p><p>看几十台小车、无人机或火车在严丝合缝的窄道里擦肩错车、毫厘不差地同时抵达终点，那种精密机械表般的“零死锁爽感”让人头皮发麻！</p>
+      <p><strong>作品参考　</strong><strong>《火车山谷（Train Valley）》</strong>、<strong>《铁路调度模拟器（Rail Route）》</strong>、《Opus Magnum》多机械臂防撞编排、《异星工厂》智能仓储机器人。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>“零死锁十字路口”时间轴解谜</strong>——你在狭窄工厂里同时给 12 台搬运机器人排班，每次试跑都会在冲突格冒出刺眼的红色时空撞击警报，玩家只需像 CBS 一样给某台车塞进一个“原地等 1 秒”指令就能丝滑解开死结！</p></div>
+  </div>
+</section>
+</article><article id="algo-226"><span class="pill green">🎮 含交互沙盒</span><section id="demo-226" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-or">第二十三卷 · 运筹优化</span>
+      <span class="tag tag-diff">编号 #226 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>226. 关键路径法与拓扑瓶颈分析（Critical Path Method, CPM）</h2>
+    <p class="chapter-lead">造船得先备料。把运木材的时间缩短两天，真的能提前两天下水吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-226.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">哪道工序拖了工期</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v226-canvas" class="demo-canvas" width="640" height="400" aria-label="哪道工序拖了工期。点击工序查看它能晚开工多久，再拖动工期。比较金色关键工序和蓝色非关键工序。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点击工序查看它能晚开工多久，再拖动工期。比较金色关键工序和蓝色非关键工序。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>从前往后按所有前置任务的最晚完工时刻排时间，再从总工期倒推每项最晚开工点。两者之差就是它能等待的时间。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>两条并行工序都有可能成为瓶颈。若同时有两条关键路径，只缩短其中一条不一定能让整个项目提前。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>盖一座大教堂或跑一条 30 道工序的自动化产线，你花大价钱给“运木头”提速了 5 倍，结果总工期居然 1 秒都没缩短！为什么？因为拖死全局的真正卡点根本不在那儿。把所有前置依赖画成有向无环图，<strong>关键路径法（CPM）</strong> 正反各扫一遍，算出每个环节的“最早开始、最晚允许开始与宽裕时间（Slack）”——<strong>宽裕时间为 0 的那条链，就是决定生死的关键路径</strong>，只要它慢 1 秒，全盘就慢 1 秒！</p><p>在自动化、基建、科技树和 RTS 运营游戏里，把“抽象的效率问题”变成肉眼一眼看穿的<strong>发红瓶颈脉络</strong>，让玩家立刻收获“一刀切中要害，整条产线瞬间提速 300%”的顶级成就感！</p>
+      <p><strong>作品参考　</strong><strong>《异星工厂》</strong>瓶颈指示灯 Mod、<strong>《戴森球计划》</strong>产线统计、《胡闹厨房》出餐瓶颈、《文明》科技树前置。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>“急诊流水线医生”解谜经营</strong>——你接手一家濒临破产的混乱工厂/魔法学院，戴上“关键路径透视镜”，整张地图瞬间暗下来，只有拖慢全局的那条致命红链在脉动发光，你只有 3 次改造名额去切断瓶颈救活全厂！</p></div>
+  </div>
+</section>
+</article><article id="algo-227"><span class="pill green">🎮 含交互沙盒</span><section id="demo-227" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-or">第二十三卷 · 运筹优化</span>
+      <span class="tag tag-diff">编号 #227 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>227. 贝叶斯优化与代理模型（Bayesian Optimization）</h2>
+    <p class="chapter-lead">配方从 0 到 100，哪一锅最香？每试一次，只告诉你那个点的分数。</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-227.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">一天只能试一锅</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v227-canvas" class="demo-canvas" width="640" height="400" aria-label="一天只能试一锅。点曲线区域亲自试配方，或让电脑推荐下一锅。调大探索权重，看推荐点是否转向未知区域。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点曲线区域亲自试配方，或让电脑推荐下一锅。调大探索权重，看推荐点是否转向未知区域。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>实心点来自真实试验，蓝线是高斯过程的预测均值，蓝带是上下一个标准差。推荐点让「均值加权重乘标准差」最大。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>配方相近时得分也应相近，模型才容易学对。建议把验证成本固定下来，在相同试验次数下比较策略。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>有些最优化问题“试错一次极其昂贵”——比如你要在 1000 万种神秘药水配方里找最香的那一瓶，但每天只能煮 1 锅；或者你想调一组 Boss 数值，但每次验证都要跑完 100 局自动对局！<strong>贝叶斯优化</strong>绝不盲目撒网，它一边用已有少量样本拟合出整张地形的<strong>“概率猜想曲面（高斯过程代理模型）”</strong>，一边用<strong>采集函数</strong>在“已知高分附近深挖（利用）”和“从没去过的未知盲区探险（探索）”之间精准平衡，往往十几步就能直击全局最高峰！</p><p>对开发者来说，它是自动校准肉鸽难度曲线、自动找出最爽手感参数的黑盒调参神器；搬到玩法里，它就是极具悬疑感与推理感的“有限次数盲盒寻宝”核心循环！</p>
+      <p><strong>作品参考　</strong>大厂 AI 自动平衡与难度调优管线、<strong>《坎巴拉太空计划》</strong>试射改装、《扫雷》概率推断进阶变体、地质钻探探测小游戏。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>“只有 12 根钻头的深星寻矿”</strong>——整颗星球埋着看不见的稀有矿脉分布，你每次钻探都会得到一个读数，车载贝叶斯电脑会实时在地图上画出“高概率富矿区”与“高不确定迷雾区”的彩色等高线，赌稳妥还是赌暴富全看你一念之间！</p></div>
+  </div>
+</section>
+</article><article id="algo-228"><span class="pill green">🎮 含交互沙盒</span><section id="demo-228" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-or">第二十三卷 · 运筹优化</span>
+      <span class="tag tag-diff">编号 #228 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>228. 粒子群与协方差矩阵进化（PSO / CMA-ES）</h2>
+    <p class="chapter-lead">地图上有三个山头，哪一群探险者能更快找到最高处？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-228.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">粒子群寻找山峰</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v228-canvas" class="demo-canvas" width="640" height="400" aria-label="粒子群寻找山峰。切换粒子群和协方差进化，按「推进一代」逐步观察。点地图改变出发位置，再看两种方法是否会困在不同山头。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　切换粒子群和协方差进化，按「推进一代」逐步观察。点地图改变出发位置，再看两种方法是否会困在不同山头。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>粒子群受自身最好位置和全队最好位置吸引。协方差进化则根据前六名调整下一代采样的中心、偏向和尺度。椭圆表示采样范围。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>金色标记是实测最高分。一次找到高分不代表一定找到了全局最高点。对比不同算法时要把每代的评估次数也算上。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>传统梯度算法遇到“满地坑洼、根本求不出导数”的复杂连续参数（比如 12 条机械腿的 36 个关节频率、赛车的 20 项悬架参数）直接抓瞎！<strong>粒子群（PSO）</strong> 放出几十只像鸟群一样在参数空间里飞舞的“探索粒子”，每只鸟一边记住自己去过的最高峰，一边被全群目前的冠军吸引，很快成群扑向最优解；而更强的 <strong>CMA-ES</strong> 则像一团会伸缩、会旋转的智能变形云，不断根据优胜者的分布拉长云团朝山顶精准包抄！</p><p>不需要写死任何动作公式，只需给一个“跑得越远分越高”的目标，就能在几分钟内看着奇形怪状的物理生物从原地抽搐一路进化出丝滑爆笑的狂奔步态！</p>
+      <p><strong>作品参考　</strong><strong>《Evolution / 进化模拟器》</strong>、各路 AI 物理步态训练爆款、《围攻》奇葩机械竞速、赛车调校自动优化器。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>“赛博驯兽师训练营”</strong>——玩家只负责用积木自由拼装长着 5 条腿或 3 个螺旋桨的奇葩机甲，按下“云进化”按钮，满屏同时冒出 30 个半透明幽灵残影疯狂试错扭动，10 秒后收敛成一台动作丝滑如跑酷大师的冠军神机！</p></div>
+  </div>
+</section>
+</article><article id="algo-229"><span class="pill green">🎮 含交互沙盒</span><section id="demo-229" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-or">第二十三卷 · 运筹优化</span>
+      <span class="tag tag-diff">编号 #229 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>229. 梯度下降与可微反演（Gradient Descent / L-BFGS）</h2>
+    <p class="chapter-lead">想让落点落在靶心，同时让轨迹经过空中的圆环，该怎样反推两次推力？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-229.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">反推发射参数</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v229-canvas" class="demo-canvas" width="640" height="400" aria-label="反推发射参数。点击参数图选择起点。分别用梯度下降和 L-BFGS 走几步，看谁能更快把两处误差都压下来。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点击参数图选择起点。分别用梯度下降和 L-BFGS 走几步，看谁能更快把两处误差都压下来。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>把两个时刻的高度误差平方后相加。第一个参数影响整段轨迹，第二个参数影响后半段弯曲程度。每次都沿着能减小误差的方向尝试。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>两项误差的尺度差异很大时，普通梯度容易左右摆动。L-BFGS 利用最近几步的参数差和梯度差估计曲率，线搜索负责缩短走过头的步子。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>你蒙着眼睛站在一座大雾弥漫的山坡上想最快走到山谷最低点，怎么办？用脚试探四周哪边下坡最陡，就朝哪边迈一步——这就是<strong>梯度下降</strong>，而 <strong>L-BFGS</strong> 还会记住前几步的坡度曲率，绕开弯路一步跨进谷底！在游戏里它远远不止用来炼丹训 AI：<strong>只要你能给一个画面或物理结果打一个“丑不丑/准不准”的连续误差分，它就能自动帮你微调所有坐标直到误差归零</strong>——比如一键让挤成一团的技能树/星图丝滑散开防重叠，或者已知靶子位置<strong>反向推导出该用什么角度、风速和折射镜</strong>才能一击命中！</p><p>把“顺着因果正推”的传统物理游戏，倒过来变成令人拍案叫绝的<strong>“先画结果、让数学反推原因”</strong>的逆向创世体验！</p>
+      <p><strong>作品参考　</strong><strong>《投影寻真（Shadowmatic）》</strong>逆向投影拼形、图谱/星图自动美观排布、逆向运动学（IK）约束优化与光学焦散反演。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>“反向光雕师”绝美解谜</strong>——墙上有一幅残缺的蝴蝶剪影，你面前的玻璃镜片是一团可连续微调曲率的液态透镜；拖动滑块调整焦点误差，或激活梯度辅助，看着散乱的光斑如魔法般丝滑聚拢雕刻出整只发光蝴蝶！</p></div>
+  </div>
+</section>
+</article><article id="algo-230"><span class="pill green">🎮 含交互沙盒</span><section id="demo-230" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-or">第二十三卷 · 运筹优化</span>
+      <span class="tag tag-diff">编号 #230 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>230. 禁忌搜索与大邻域破坏重建（Tabu Search &amp; ALNS）</h2>
+    <p class="chapter-lead">局部改线再也省不出一米时，暂时绕远一点，有机会找到更短的路吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-230.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">拆掉一段再修路</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v230-canvas" class="demo-canvas" width="640" height="400" aria-label="拆掉一段再修路。先让贪心法跑到停下，再切换禁忌搜索或拆除重建。比较当前路线和历史最短路线。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　先让贪心法跑到停下，再切换禁忌搜索或拆除重建。比较当前路线和历史最短路线。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>贪心法只接受相邻两站互换后更短的路线。禁忌搜索允许暂时变差，但短期内不能撤销。大邻域法拆掉几站，按最省里程的位置插回。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>重建法交替使用随机拆站与高代价拆站，成功改进的策略会提高下轮被选中的机会。保留最好解，别把最后一轮当作最优解。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>所有贪心优化最怕一件事——<strong>掉进“局部最优死胡同”</strong>（怎么微调 1 格都变差，必须先忍痛拆掉一整片重来才能脱胎换骨！）。<strong>禁忌搜索（Tabu Search）</strong> 随身带一本“黑名单小本本”，强行禁止算法在接下来几步反悔走回头路，逼它硬着头皮走出山谷探索新大陆；而工业界最狠的 <strong>ALNS（自适应大邻域搜索）</strong> 更是简单粗暴到优雅：<strong>每轮故意随机“炸毁”当前方案的 20% 区域，再用最聪明的修复策略把它重新拼起来</strong>，并且越用越知道哪种“拆法 + 拼法”最容易出奇迹！</p><p>面对动态变化、约束多到爆炸的超大城市重排、实时快递改道、甚至被玩家玩崩的关卡自愈，它能在毫秒到秒级内反复“破而后立”，不断刷出连人类大师都惊叹的鬼才布局！</p>
+      <p><strong>作品参考　</strong><strong>《迷你高速公路（Mini Motorways）》</strong>拆路重铺、《都市：天际线》与《异星工厂》老厂区推倒重构、大型物流排班求解器。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>“破而后立的灾变城市”</strong>——你的城市越建越挤陷入效率死锁，此时你可以主动召唤可控的小陨石“精准炸毁”最拥堵的 15% 街区，废墟上立刻触发限时翻倍重建奖励，逼你在“阵痛拆迁”与“全局跃迁”之间做出爽快抉择！</p></div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-22.html">← 上一卷</a><a href="vol-24.html">下一卷 →</a></footer><script src="assets/book-lab.js"></script><script src="assets/sandbox-loader.js"></script></body></html>

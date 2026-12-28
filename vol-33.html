@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第三十三卷：解谜、出题与难度检验（301–306）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-32.html">← 上一卷</a><a href="vol-34.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第三十三卷：解谜、出题与难度检验（301–306）</h1><span class="pill green">🎮 含交互沙盒</span><p>机器能证明有解，还能告诉你这关难在哪里吗？试着从一张已经解开的滑块盘出发，倒着走几步，再亲手解回来。你会发现，打乱用了多少步、最少要走多少步、玩家会重试多久，是三个不同的问题。</p>
+<div class="anchors"><a href="#algo-301" title="欧拉通路与一笔遍历（Eulerian trail）">🎮#301</a><a href="#algo-302" title="精确覆盖与算法 X（Exact cover · Algorithm X）">🎮#302</a><a href="#algo-303" title="贪心集合覆盖（Greedy set cover）">🎮#303</a><a href="#algo-304" title="从终局逆向构造（Backward generation）">🎮#304</a><a href="#algo-305" title="检查点与预期重玩时间（Expected retry cost）">🎮#305</a><a href="#algo-306" title="难度与区分度（Item response theory · 2PL）">🎮#306</a></div><article id="algo-301"><span class="pill green">🎮 含交互沙盒</span><section id="demo-301" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第三十三卷 · 解谜、出题与难度检验</span>
+      <span class="tag tag-diff">编号 #301 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>301. 欧拉通路与一笔遍历（Eulerian trail）</h2>
+    <p class="chapter-lead">要一次走完所有街道，起点能随便挑吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-301.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">一笔走遍街区</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v301-canvas" class="demo-canvas" width="640" height="400" aria-label="一笔走遍街区。先点一个路口，再沿相邻的街道逐点走。试着加一座桥，打开奇点标记检查自己的判断。选好起点后也能自动走。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　先点一个路口，再沿相邻的街道逐点走。试着加一座桥，打开奇点标记检查自己的判断。选好起点后也能自动走。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>金环标出连着奇数条街道的路口，绿线是已走的街道。交叉处没有路口就不能拐弯。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>画线谜题、巡逻或布线都能靠增删一条边精准改变可解性。要检查所有带边的点是否连通。恰有两个奇点时，一笔走完的起终点只能是它们。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>无向图里，有边的点都连通，且连着奇数条边的点有零个或两个，才能每条边恰好走一次。</p><p>路过中间的路口必须一进一出，所以用掉的边总是成对。只有起点和终点可以各多一条。恰有两个奇数度路口时，它们必须分居首尾。全是偶数度时，走完可以回到原地。</p>
+      <p><strong>对照阅读　</strong><a href="vol-15.html#algo-144">第 144 节 · 物流派单与车辆路径优化</a>　那一节要求经过各站，这里要求用过每条边且不重走。　·　<a target="_blank" rel="noopener noreferrer" href="https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.euler.has_eulerian_path.html">延伸阅读 · 欧拉路</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>一线刺绣</strong>　绣线不能沿旧线折返。开针前允许把一座桥挪到另两个路口之间，既要修正奇点，又不能让一块花纹脱离整张图。</p></div>
+  </div>
+</section>
+</article><article id="algo-302"><span class="pill green">🎮 含交互沙盒</span><section id="demo-302" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第三十三卷 · 解谜、出题与难度检验</span>
+      <span class="tag tag-diff">编号 #302 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>302. 精确覆盖与算法 X（Exact cover · Algorithm X）</h2>
+    <p class="chapter-lead">只改一个人的班次，为什么整张表就无解了？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-302.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">谁来值哪一班</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v302-canvas" class="demo-canvas" width="640" height="400" aria-label="谁来值哪一班。点一行锁定人选，点「试下一行」继续，再用「撤回一步」返回。试试依次锁定甲早、乙晚和丙晚。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点一行锁定人选，点「试下一行」继续，再用「撤回一步」返回。试试依次锁定甲早、乙晚和丙晚。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>左三列是人，右三列是班次，每列必须恰好用一次。灰行已被排除，金框是剩余选择最少的列。右侧显示锁定后还能排出几张表。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>同一套求解过程能检查拼板、排班和数字谜题。可把拼片和占格也写成列。小表可以枚举全部解，大表若只检查唯一性，找到第二个解即可停。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>把可选方案排成行，把必须恰好满足一次的要求排成列。先挑选择少的列，试一行，再排除冲突行。</p><p>先找剩余选择最少的一列，试着选中其中一行。它满足的列一起撤掉，所有会重复满足这些列的行也同时排除。若有一列还没满足却无行可选，就回到最近的分叉改试另一行。</p>
+      <p><strong>对照阅读　</strong><a href="vol-16.html#algo-154">第 154 节 · 多联骨牌空间拼装</a>　那一节按拼片试摆。这里把不同题型变成同一种恰好一次的约束表。　·　<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/cs/0011047">延伸阅读 · 算法X</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>只有一把钥匙</strong>　每位守夜人只能值一次班，每间密室只能开一次。玩家通过调换钥匙权限，让排班表从很多种答案逐步缩成唯一一种。</p></div>
+  </div>
+</section>
+</article><article id="algo-303"><span class="pill green">🎮 含交互沙盒</span><section id="demo-303" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第三十三卷 · 解谜、出题与难度检验</span>
+      <span class="tag tag-diff">编号 #303 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>303. 贪心集合覆盖（Greedy set cover）</h2>
+    <p class="chapter-lead">每次都点亮最多的新住户，最后一定最省灯塔吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-303.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">哪座灯塔看似最划算</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v303-canvas" class="demo-canvas" width="640" height="400" aria-label="哪座灯塔看似最划算。拖动字母标记改变候选塔位。点「贪心走一步」，看每轮多照亮几户，再与右侧穷举结果比较。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动字母标记改变候选塔位。点「贪心走一步」，看每轮多照亮几户，再与右侧穷举结果比较。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>圆圈表示照明范围，白点是还没照到的住户。右侧列出贪心的选择顺序和用塔最少的一个方案。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>快速放置补给和观察哨，给玩家一个还可以改进的参考解。这里每座塔造价相同。画面只放五个候选点，因此能用全部 32 种组合核对结果。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>每个候选点的成本相同，每轮都选能新增覆盖最多目标的位置。全部覆盖时停止。</p><p>一座塔能照到十户，若其中九户已有照明，这轮新增收益就只有一户。贪心法每轮重算这笔收益。可能有两座彼此互补的塔各自都排第二，合在一起却比第一名省得多。</p>
+      <p><strong>对照阅读　</strong><a href="vol-23.html#algo-222">第 222 节 · 混合整数规划与分支定界</a>　分支定界会排除整批方案，这里只看本轮新增覆盖，允许重复覆盖。　·　<a target="_blank" rel="noopener noreferrer" href="https://www.cs.umd.edu/class/fall2025/cmsc451-0101/Lects/lect07-greedy-set-cover.pdf#page=2">延伸阅读 · 覆盖</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>守夜人预算</strong>　系统先照自己的办法布灯。玩家可以拆掉最耀眼的那座，改在两条街的转角建设，省下的灯用来点亮隐藏街区。</p></div>
+  </div>
+</section>
+</article><article id="algo-304"><span class="pill green">🎮 含交互沙盒</span><section id="demo-304" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第三十三卷 · 解谜、出题与难度检验</span>
+      <span class="tag tag-diff">编号 #304 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>304. 从终局逆向构造（Backward generation）</h2>
+    <p class="chapter-lead">从答案开始打乱十步，就能得到一道十步难题吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-304.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">打乱十步，复原要几步</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v304-canvas" class="demo-canvas" width="640" height="400" aria-label="打乱十步，复原要几步。点「合法打乱十步」或点空格旁的滑块自己出题。选择反放记录或最短解，点「开始复原」逐步验证。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点「合法打乱十步」或点空格旁的滑块自己出题。选择反放记录或最短解，点「开始复原」逐步验证。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>下方数字记录依次移动了哪块滑块，红色标记直接折返的一对动作。右侧用广度优先搜索求出最短步数。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>给关卡分难度时，可以先按最短解筛一遍。例如，要出一道至少五步的题，打乱十步后先交给求解器。如果四步就能还原，就把它留给教学关。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>从已经完成的局面出发，每次只选能用合法正向动作还原的前一步。逆向记录倒过来就是一条解。</p><p>每次倒推都要验证，找到的上一步确实能按正向规则回来。把这些动作反序并取逆，会得到一条解。它给出的是步数上限，连续折返甚至可能让十步打乱白忙一场。</p>
+      <p><strong>对照阅读　</strong><a href="vol-06.html#algo-52">第 52 节 · 模拟退火与自动求解器反向挖关</a>　那一节修改候选后正向求解，这里从完整终局沿合法前驱构造。　·　<a target="_blank" rel="noopener noreferrer" href="https://ianparberry.com/research/sokoban/">延伸阅读 · 出题</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>会出题的钥匙</strong>　守门人先演示锁合，再按玩家指定的顺序打散机关。挑战者既可以记住复原过程，也可以找出其中几步能直接跳过。</p></div>
+  </div>
+</section>
+</article><article id="algo-305"><span class="pill green">🎮 含交互沙盒</span><section id="demo-305" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第三十三卷 · 解谜、出题与难度检验</span>
+      <span class="tag tag-diff">编号 #305 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>305. 检查点与预期重玩时间（Expected retry cost）</h2>
+    <p class="chapter-lead">存档点放在难关之前，还是放在长路之后？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-305.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">唯一的存档点放哪儿</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v305-canvas" class="demo-canvas" width="640" height="400" aria-label="唯一的存档点放哪儿。点路段之间的菱形移动存档点。给三段路分别调时长和通过率，比较不存档和两种放法。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点路段之间的菱形移动存档点。给三段路分别调时长和通过率，比较不存档和两种放法。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>上方每段都按走完整段后才判定成败。下方绿条是平均多花的秒数，金点给出九成玩家的重跑时间上限。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>能决定存档点更该靠近耗时长的路段，还是靠近容易失手的跳跃。假设每次尝试相互独立，没有额外复活等待。若玩家会越练越熟，或常在半路失败，需要调整模型。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>先假定各段失败率固定，失败回到最近存档点。把每次再来要花的时间按发生概率加权。</p><p>一段路每次耗时 t，通过率 p，失败就整段重来时，平均额外耗时是 t×(1/p−1)。多段共用一个存档点，后段的失误还会让玩家重复前段。算清每次退回的距离，比只数死亡次数更有用。</p>
+      <p><strong>对照阅读　</strong><a href="vol-26.html#algo-260">第 260 节 · 房间隔离切屏、隐藏通道显隐与“0.3 秒无缝重生”快照</a>　那一节决定复活恢复什么，这里决定把进度存在哪里。　·　<a target="_blank" rel="noopener noreferrer" href="https://web.stanford.edu/class/archive/cs/cs109/cs109.1212/lectureNotes/LN08_poisson_and_more.pdf#page=3">延伸阅读 · 重试</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>山路上的营火</strong>　背包里只剩一根火柴。平缓长坡耗时间，后面短短几步却容易失足。玩家可选择当场扎营，或冒险再向前一段。</p></div>
+  </div>
+</section>
+</article><article id="algo-306"><span class="pill green">🎮 含交互沙盒</span><section id="demo-306" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-level">第三十三卷 · 解谜、出题与难度检验</span>
+      <span class="tag tag-diff">编号 #306 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>306. 难度与区分度（Item response theory · 2PL）</h2>
+    <p class="chapter-lead">两关都只有一半人通过，哪一关更能体现练习的成果？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-306.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">两关都过半，差别在哪儿</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v306-canvas" class="demo-canvas" width="640" height="400" aria-label="两关都过半，差别在哪儿。点「都调到一半」，拉开两关的区分度。在图中左右拖动，比较不同水平玩家过关的机会。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点「都调到一半」，拉开两关的区分度。在图中左右拖动，比较不同水平玩家过关的机会。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>同一批模拟玩家分成九组，每组人数相同。圆点标出所选组，曲线越陡，难度附近的水平差异越容易反映在通过率上。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>能提醒作者检查一关是否体现了练习成果。真实判断还要有试玩记录。这里演示给定参数后的预测。真实关卡要结合试玩估计难度和区分度，不能只凭总通过率判断。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>用一条曲线表示不同水平玩家的通过概率。曲线左右位置表示难度，中间的斜率反映区分度。</p><p>把能力水平放在横轴，通过概率放在纵轴。双参数模型里，难度决定曲线经过五成的位置，区分度决定那里有多陡。相同的总体通过率既可能来自清楚的技术门槛，也可能来自各水平玩家都差不多的成功机会。</p>
+      <p><strong>对照阅读　</strong><a href="vol-09.html#algo-85">第 85 节 · 动态技能评估</a>　那一节估计实力和难度，这里单独估计关卡区分不同水平的能力。　·　<a target="_blank" rel="noopener noreferrer" href="https://www.stat.cmu.edu/~brian/PIER-methods/For%202013-02-28/Readings/Interactive%20pdf%20on%20Item%20Response%20Theory.pdf#page=24">延伸阅读 · 区分度</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>训练场选拔</strong>　从一组成功率相近的试炼里挑三关，分别检验入门、熟练和精通。只看整体过关率很难挑对，按玩家水平拆开看就会发现差别。</p></div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-32.html">← 上一卷</a><a href="vol-34.html">下一卷 →</a></footer><script src="assets/book-lab.js"></script><script src="assets/sandbox-loader.js"></script></body></html>

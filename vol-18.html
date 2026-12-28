@@ -12,26 +12,376 @@
 <body id="top"><header class="topbar"><nav class="wrap">
 <a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-17.html">← 上一卷</a><a href="vol-19.html">下一卷 →</a>
 <a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
-</nav></header><main class="wrap"><h1>第十八卷：视觉错觉、透视魔术与相机玩法（171–180）</h1><p>核心关键词：<strong>所见即所得，骗过眼睛就改写了物理</strong>——投影矩阵不只是渲染工具，把摄像机交到玩家手里，整个空间的尺寸、维度与连通性都能瞬间变成魔术舞台。</p>
-<div class="anchors"><a href="#algo-171" title="强制透视实时缩放（Forced Perspective Scaling）">#171</a><a href="#algo-172" title="2D 照片投射成真实 3D 实体（Viewfinder 视锥体实景化）">#172</a><a href="#algo-173" title="彭罗斯不可能楼梯与视角拼接图（Orthographic Illusion Graph）">#173</a><a href="#algo-174" title="画框分屏叠加与空间缝合（Frame-Layering &amp; Panel Stitching）">#174</a><a href="#algo-175" title="模板缓冲镜面世界（Stencil Mirror &amp; Reflection Realm）">#175</a><a href="#algo-176" title="正交降维旋转（2D / 3D Dimension Flip）">#176</a><a href="#algo-177" title="精灵堆叠伪 3D（Sprite Stacking）">#177</a><a href="#algo-178" title="景深焦平面虚实切换（Depth-of-Field Plane Shift）">#178</a><a href="#algo-179" title="快门定格与状态覆写相机（Snapshot Freeze Camera）">#179</a><a href="#algo-180" title="歪像投影与黄金视角聚合（Anamorphic Projection）">#180</a></div><article id="algo-171"><div class="entry"><div class="line"><b>#171</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>强制透视实时缩放（Forced Perspective Scaling）</h2><dl><dt>大白话原理</dt><dd>抓取一个物体举到眼前遮住远处墙壁，松手时沿视线射线把物体推到背后撞到的新距离，并严格按公式：<br><code class="math">新尺寸 = 原尺寸 × (新距离) / (旧距离)</code><br>实时放大或缩小它！</dd><dt>涌现魔力</dt><dd>低头捡起一颗拇指大的小棋子，抬头往远山一放，它瞬间“轰隆”一声砸下来变成十层楼高的巨型楼梯；把天上的月亮捏在指尖拉近就变成一颗能揣进兜里的小灯泡！</dd><dt>神作参考</dt><dd><strong>《超阈限空间（Superliminal）》</strong>。</dd><dt>玩法脑洞</dt><dd><strong>透视打怪动作游戏</strong>——抓起路边一颗小石子，往远方巨型 Boss 脸上松手直接砸出一颗陨石；或者把冲过来的巨龙往自己脚边拉近缩小成一只蜥蜴一脚踩扁！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-172"><div class="entry"><div class="line"><b>#172</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>2D 照片投射成真实 3D 实体（Viewfinder 视锥体实景化）</h2><dl><dt>大白话原理</dt><dd>玩家按下快门拍下一张包含场景切片的照片；再次举起照片贴进世界时，算法沿着照片四个角射出的<strong>相机视锥体（Frustum）</strong>，用几何布尔裁剪挖空背后原有的 3D 世界，再把照片里保存的迷你 3D 区块无缝实例化嵌进去！</dd><dt>涌现魔力</dt><dd>一幅画着彩虹桥的素描、一张把门拍歪了的拍立得照片，举在眼前“啪”一声按进空气，居然真的变成了能走上去的实体道路！</dd><dt>神作参考</dt><dd><strong>《取景器（Viewfinder）》</strong>。</dd><dt>玩法脑洞</dt><dd><strong>2D 像素版“截图粘贴解谜”</strong>——在 2D 横版里实现难度低十倍！按快捷键框选屏幕上任意一块带梯子或弹簧的画面剪下来，直接 Ctrl+V 贴在深渊上空瞬间变出实体跳板！</dd><dt>上手难度</dt><dd>★★★★☆（2D 截图剪贴版仅 ★★☆☆☆！）</dd></dl></div></article><article id="algo-173"><div class="entry"><div class="line"><b>#173</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>彭罗斯不可能楼梯与视角拼接图（Orthographic Illusion Graph）</h2><dl><dt>大白话原理</dt><dd>把摄像机切成<strong>正交投影</strong>（彻底消灭近大远小），3D 空间里明明前后相隔十米的两条石桥，旋转到特定角度时在 2D 屏幕上会严丝合缝首尾相接！算法每帧检测屏幕 2D 投影重合度，一旦对齐就在寻路图里临时打通一条“错觉通道边”！</dd><dt>涌现魔力</dt><dd>走上埃舍尔画里那种永远向上却走回原点的不可能阶梯，优雅、宁静、每一关都像一件可把玩的建筑艺术品。</dd><dt>神作参考</dt><dd><strong>《纪念碑谷（Monument Valley）》</strong>、《无限回廊（Echochrome）》。</dd><dt>玩法脑洞</dt><dd><strong>视角拼图逃脱</strong>——敌人和陷阱也在同一个不可能建筑里巡逻，你旋转建筑不仅能给自己搭路，还能故意把敌人脚下的路“转错位”让它掉进虚空！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-174"><div class="entry"><div class="line"><b>#174</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>画框分屏叠加与空间缝合（Frame-Layering &amp; Panel Stitching）</h2><dl><dt>大白话原理</dt><dd>把整个屏幕当成一张 2×2 漫画分镜纸，每个画框都是可缩放、可拖拽、可剥离透明图层的独立小世界。当把 A 画框里的镂空窗户拖到 B 画框的树枝上重叠时，两个世界的触发器自动合二为一！</dd><dt>涌现魔力</dt><dd>完全不需要复杂 3D 引擎，纯 2D 贴图 + 图层遮罩就能讲出令人拍案叫绝的跨时空诗意叙事！</dd><dt>神作参考</dt><dd><strong>《画中世界（Gorogoa）》</strong>、《致命框架（FRAMED）》。</dd><dt>玩法脑洞</dt><dd><strong>漫画分镜动作解谜</strong>——主角在 1 号格里被子弹追杀，玩家手疾眼快把 3 号格里的“铁门”拖过来叠在 1 号格挡住子弹，顺手把 4 号格里的“蹦床”接在主角脚下！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-175"><div class="entry"><div class="line"><b>#175</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>模板缓冲镜面世界（Stencil Mirror &amp; Reflection Realm）</h2><dl><dt>大白话原理</dt><dd>利用 GPU 的<strong>模板缓冲（Stencil Buffer）</strong>在镜子区域做像素级抠图，只在这个抠图窗口里渲染一台对称镜像摄像机拍到的“镜中世界”——甚至让镜中世界的机关布局和现实略有不同！</dd><dt>涌现魔力</dt><dd>镜子不再只是反光装饰，而是通往另一重平行维度的真实窗口！</dd><dt>神作参考</dt><dd>《传送门》递归视界、《马里奥 64》镜屋、《鬼屋魔影》镜谜题。</dd><dt>玩法脑洞</dt><dd><strong>“镜中才能看见桥”</strong>——现实世界面前是万丈深渊，但举起一面手镜照向深渊，镜子里清晰地架着一座桥——你必须<strong>倒着看镜子里的画面</strong>一步步盲走过桥！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-176"><div class="entry"><div class="line"><b>#176</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>正交降维旋转（2D / 3D Dimension Flip）</h2><dl><dt>大白话原理</dt><dd>场景实际建在 3D 网格里，但玩家只能沿着当前屏幕 2D 平面左右跑跳；按下旋转键后整个世界绕竖轴转 90° 并重新拍扁投影，原本在纵深方向隔着老远的平台在 2D 平面上瞬间紧贴在一起！</dd><dt>涌现魔力</dt><dd>一个动作键瞬间把传统横版跳跃的解谜维度从 2D 炸裂到 3D，充满了“转个视角豁然开朗”的惊喜！</dd><dt>神作参考</dt><dd><strong>《菲斯（FEZ）》</strong>、《超级纸片马里奥》、《Crush》。</dd><dt>玩法脑洞</dt><dd><strong>降维躲弹幕</strong>——正面看密密麻麻一整面无解弹幕墙向你压来，按下转 90° 侧身拍扁，发现子弹其实前后错开了八丈远，轻松穿缝而过！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-177"><div class="entry"><div class="line"><b>#177</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>精灵堆叠伪 3D（Sprite Stacking）</h2><dl><dt>大白话原理</dt><dd>不会用 Blender 建 3D 模型？画 12 张像“切片火腿”一样的 2D 像素横截面，渲染时把它们按高度每层往上偏移 1~2 像素摞在一起，并且每一层都绕中心同步旋转！</dd><dt>涌现魔力</dt><dd>只需要 2D 像素画功底，就能做出极其软萌、360° 丝滑旋转、自带复古玩具手办质感的伪 3D 赛车、飞船与建筑！</dd><dt>神作参考</dt><dd><strong>《Nium》</strong>、《Micro Machines》像素复兴、《红怪》类像素体积感延伸。</dd><dt>玩法脑洞</dt><dd><strong>切片破坏战车</strong>——因为你的坦克本来就是 10 层像素切片摞出来的，挨一发炮弹直接把最顶上 2 层炮塔切片炸飞，露出身下的底盘继续狂飙！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-178"><div class="entry"><div class="line"><b>#178</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>景深焦平面虚实切换（Depth-of-Field Plane Shift）</h2><dl><dt>大白话原理</dt><dd>把现实相机的“对焦距离”做成物理碰撞开关——镜头按景深分成近、中、远 3 层平面，<strong>只有此刻清晰对焦的那一层才具备实体物理碰撞</strong>，虚化掉的前后两层全部变成可穿过的幽灵幻影！</dd><dt>涌现魔力</dt><dd>转动鼠标滚轮调焦，一秒让挡路的实心石墙变虚穿过，下一秒再把远处的瀑布拉清变成踩脚的平台！</dd><dt>神作参考</dt><dd>《Shady Part of Me》类多层交互思路、先锋光学独立 Demo。</dd><dt>玩法脑洞</dt><dd><strong>微距摄影师大冒险</strong>——一只小甲虫在 3 层景深景物之间自由穿梭，躲避巨型青蛙扑击的瞬间猛扭焦距把自己“虚化”出青蛙的碰撞平面！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-179"><div class="entry"><div class="line"><b>#179</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>快门定格与状态覆写相机（Snapshot Freeze Camera）</h2><dl><dt>大白话原理</dt><dd>相机的本质是“记录视野内一组对象的状态快照”；给玩家装上<strong>时间相机</strong>——按快门拍下空中正在下落的瀑布或飞箭，不仅拍到的东西瞬间凝固在半空当垫脚石，再次按下释放键还能把这发高速飞箭原速吐出来砸向敌人！</dd><dt>涌现魔力</dt><dd>把“截图”动作变成时间冻结与子弹反射的超能力！</dd><dt>神作参考</dt><dd>《Toem》摄影冒险、《宝可梦随乐拍》机制魔改、《时空幻境》衍生。</dd><dt>玩法脑洞</dt><dd><strong>鬼屋捉鬼相机</strong>——幽灵只在相机的取景框里显形且可以被快门“定身 3 秒”，但拍完照片必须等胶卷洗出来的 2 秒冷却期，心跳爆表！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-180"><div class="entry"><div class="line"><b>#180</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>歪像投影与黄金视角聚合（Anamorphic Projection）</h2><dl><dt>大白话原理</dt><dd>把一幅完整图案或桥梁从“唯一指定相机点”沿透视射线打散投射到房间前后错落的墙面和柱子上——平时走进去看是一堆毫无意义的破碎色块，只有走到那个唯一黄金点站定，碎片在视网膜里瞬间“啪”一声咬合成完整实体！</dd><dt>涌现魔力</dt><dd>极其高级的空间探索“哇塞时刻（Wow Moment）”，最适合做隐藏彩蛋、解谜门锁与艺术装置感关卡！</dd><dt>神作参考</dt><dd><strong>《蝙蝠侠：阿卡姆》谜语人问号</strong>、《见证者（The Witness）》环境连线谜题、《地狱之刃》符文对齐。</dd><dt>玩法脑洞</dt><dd><strong>把“对齐瞬间”做成实体生成</strong>——只要你走位找到让 5 块废铁在屏幕上对齐拼出一把钥匙的角度，那把钥匙立刻“咔嚓”从空气中掉进你手里！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article></main>
-<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-17.html">← 上一卷</a><a href="vol-19.html">下一卷 →</a></footer></body></html>
+</nav></header><main class="wrap"><h1>第十八卷：视觉错觉、透视魔术与相机玩法（171–180）</h1><span class="pill green">🎮 含交互沙盒</span><p>核心关键词：<strong>所见即所得，骗过眼睛就改写了物理</strong>——投影矩阵不只是渲染工具，把摄像机交到玩家手里，整个空间的尺寸、维度与连通性都能瞬间变成魔术舞台。</p>
+<div class="anchors"><a href="#algo-171" title="强制透视实时缩放（Forced Perspective Scaling）">🎮#171</a><a href="#algo-172" title="2D 照片投射成真实 3D 实体（Viewfinder 视锥体实景化）">🎮#172</a><a href="#algo-173" title="彭罗斯不可能楼梯与视角拼接图（Orthographic Illusion Graph）">🎮#173</a><a href="#algo-174" title="画框分屏叠加与空间缝合（Frame-Layering &amp; Panel Stitching）">🎮#174</a><a href="#algo-175" title="模板缓冲镜面世界（Stencil Mirror &amp; Reflection Realm）">🎮#175</a><a href="#algo-176" title="正交降维旋转（2D / 3D Dimension Flip）">🎮#176</a><a href="#algo-177" title="精灵堆叠伪 3D（Sprite Stacking）">🎮#177</a><a href="#algo-178" title="景深焦平面虚实切换（Depth-of-Field Plane Shift）">🎮#178</a><a href="#algo-179" title="快门定格与状态覆写相机（Snapshot Freeze Camera）">🎮#179</a><a href="#algo-180" title="歪像投影与黄金视角聚合（Anamorphic Projection）">🎮#180</a></div><article id="algo-171"><span class="pill green">🎮 含交互沙盒</span><section id="demo-171" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第十八卷 · 透视与相机</span>
+      <span class="tag tag-diff">编号 #171 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>171. 强制透视实时缩放（Forced Perspective Scaling）</h2>
+    <p class="chapter-lead">箱子在画面里不变大，为什么放到远处却能挡住整扇门？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-171.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">举起远处的箱子</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v171-canvas" class="demo-canvas" width="640" height="400" aria-label="举起远处的箱子。拖动下方的小箱子改变距离。切换保持实物大小和保持画面大小，看门能否被挡住。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动下方的小箱子改变距离。切换保持实物大小和保持画面大小，看门能否被挡住。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>上半是镜头画面，下半是俯视图。画面宽度正比于真实宽度除以距离。把距离和宽度同乘一个数，镜头里就看不出差别。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>松手时要用新尺寸再做一次碰撞检测。这里把箱子当作很薄的立牌，只比较宽度，不处理前后厚度。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>抓取一个物体举到眼前遮住远处墙壁，松手时沿视线射线把物体推到背后撞到的新距离，并严格按公式：<br><code class="math">新尺寸 = 原尺寸 × (新距离) / (旧距离)</code><br>实时放大或缩小它！</p><p>低头捡起一颗拇指大的小棋子，抬头往远山一放，它瞬间“轰隆”一声砸下来变成十层楼高的巨型楼梯；把天上的月亮捏在指尖拉近就变成一颗能揣进兜里的小灯泡！</p>
+      <p><strong>作品参考　</strong><strong>《超阈限空间（Superliminal）》</strong>。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>透视打怪动作游戏</strong>——抓起路边一颗小石子，往远方巨型 Boss 脸上松手直接砸出一颗陨石；或者把冲过来的巨龙往自己脚边拉近缩小成一只蜥蜴一脚踩扁！</p></div>
+  </div>
+</section>
+</article><article id="algo-172"><span class="pill green">🎮 含交互沙盒</span><section id="demo-172" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第十八卷 · 透视与相机</span>
+      <span class="tag tag-diff">编号 #172 · 上手难度 ★★★★☆（2D 截图剪贴版仅 ★★☆☆☆！）</span>
+    </div>
+    <h2>172. 2D 照片投射成真实 3D 实体（Viewfinder 视锥体实景化）</h2>
+    <p class="chapter-lead">手里只有一小段石桥，能把它放进断崖中间吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-172.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">照片里的桥</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v172-canvas" class="demo-canvas" width="640" height="400" aria-label="照片里的桥。拖动取景中心，调整景深和画幅，再按「贴入照片」。桥的近端和远端要同时接上，才能过河。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动取景中心，调整景深和画幅，再按「贴入照片」。桥的近端和远端要同时接上，才能过河。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>河面画成一格厚的三维方块层。白线标出从相机发出的视锥截面，虚线框内的方块会先被裁掉，再复制照片里的桥和空白。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>照片里的空白也要覆盖原场景，否则可能留下旧障碍。本例用方块中心判断裁切，之后用四方向搜索验证连通。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>玩家按下快门拍下一张包含场景切片的照片；再次举起照片贴进世界时，算法沿着照片四个角射出的<strong>相机视锥体（Frustum）</strong>，用几何布尔裁剪挖空背后原有的 3D 世界，再把照片里保存的迷你 3D 区块无缝实例化嵌进去！</p><p>一幅画着彩虹桥的素描、一张把门拍歪了的拍立得照片，举在眼前“啪”一声按进空气，居然真的变成了能走上去的实体道路！</p>
+      <p><strong>作品参考　</strong><strong>《取景器（Viewfinder）》</strong>。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>2D 像素版“截图粘贴解谜”</strong>——在 2D 横版里实现难度低十倍！按快捷键框选屏幕上任意一块带梯子或弹簧的画面剪下来，直接 Ctrl+V 贴在深渊上空瞬间变出实体跳板！</p></div>
+  </div>
+</section>
+</article><article id="algo-173"><span class="pill green">🎮 含交互沙盒</span><section id="demo-173" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第十八卷 · 透视与相机</span>
+      <span class="tag tag-diff">编号 #173 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>173. 彭罗斯不可能楼梯与视角拼接图（Orthographic Illusion Graph）</h2>
+    <p class="chapter-lead">两段桥在空间里相距几米，从哪个角度看却刚好相连？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-173.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">错位的石桥</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v173-canvas" class="demo-canvas" width="640" height="400" aria-label="错位的石桥。左右拖动旋转镜头。让两端的金色标记叠在一起，再点「过桥」。右上角小图始终保留真实位置。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　左右拖动旋转镜头。让两端的金色标记叠在一起，再点「过桥」。右上角小图始终保留真实位置。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>石桥的两个端点在同一高度。把它们投影到屏幕，横向误差小于容差时才临时连接。相机继续转动，连接随之消失。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>投影相接时还要检查角色宽度与遮挡。过桥动画中最好固定相机，避免角色站在临时连接上时突然断路。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>把摄像机切成<strong>正交投影</strong>（彻底消灭近大远小），3D 空间里明明前后相隔十米的两条石桥，旋转到特定角度时在 2D 屏幕上会严丝合缝首尾相接！算法每帧检测屏幕 2D 投影重合度，一旦对齐就在寻路图里临时打通一条“错觉通道边”！</p><p>走上埃舍尔画里那种永远向上却走回原点的不可能阶梯，优雅、宁静、每一关都像一件可把玩的建筑艺术品。</p>
+      <p><strong>作品参考　</strong><strong>《纪念碑谷（Monument Valley）》</strong>、《无限回廊（Echochrome）》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>视角拼图逃脱</strong>——敌人和陷阱也在同一个不可能建筑里巡逻，你旋转建筑不仅能给自己搭路，还能故意把敌人脚下的路“转错位”让它掉进虚空！</p></div>
+  </div>
+</section>
+</article><article id="algo-174"><span class="pill green">🎮 含交互沙盒</span><section id="demo-174" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第十八卷 · 透视与相机</span>
+      <span class="tag tag-diff">编号 #174 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>174. 画框分屏叠加与空间缝合（Frame-Layering &amp; Panel Stitching）</h2>
+    <p class="chapter-lead">移动窗棂，让树梢的月亮落在窗洞里。</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-174.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">画框里的月亮</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v174-canvas" class="demo-canvas" width="640" height="400" aria-label="画框里的月亮。拖动浅色窗框，用滑杆缩放。让金色月亮进入圆洞，再点「接住月光」。换位后还可以再玩。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动浅色窗框，用滑杆缩放。让金色月亮进入圆洞，再点「接住月光」。换位后还可以再玩。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>每个画框有自己的局部坐标。先用平移和缩放把窗洞中心、月亮中心都换成屏幕坐标，再比较圆心距离。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>图层叠起来时，只有镂空的部分允许触发。不要仅凭两个外框相交就宣布成功。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>把整个屏幕当成一张 2×2 漫画分镜纸，每个画框都是可缩放、可拖拽、可剥离透明图层的独立小世界。当把 A 画框里的镂空窗户拖到 B 画框的树枝上重叠时，两个世界的触发器自动合二为一！</p><p>完全不需要复杂 3D 引擎，纯 2D 贴图 + 图层遮罩就能讲出令人拍案叫绝的跨时空诗意叙事！</p>
+      <p><strong>作品参考　</strong><strong>《画中世界（Gorogoa）》</strong>、《致命框架（FRAMED）》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>漫画分镜动作解谜</strong>——主角在 1 号格里被子弹追杀，玩家手疾眼快把 3 号格里的“铁门”拖过来叠在 1 号格挡住子弹，顺手把 4 号格里的“蹦床”接在主角脚下！</p></div>
+  </div>
+</section>
+</article><article id="algo-175"><span class="pill green">🎮 含交互沙盒</span><section id="demo-175" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第十八卷 · 透视与相机</span>
+      <span class="tag tag-diff">编号 #175 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>175. 模板缓冲镜面世界（Stencil Mirror &amp; Reflection Realm）</h2>
+    <p class="chapter-lead">有一颗星只在水镜里看得见。移动镜子，找到它并点亮它。</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-175.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">镜中灯塔</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v175-canvas" class="demo-canvas" width="640" height="400" aria-label="镜中灯塔。拖动镜面找到金星，点镜内的星星收集。切到另一种镜框，观察边界怎样裁掉镜像。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动镜面找到金星，点镜内的星星收集。切到另一种镜框，观察边界怎样裁掉镜像。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>先画现实场景，再用镜框形状裁出窗口，在里面反向绘制另一套场景。这里用画布裁剪模拟模板缓冲的可见区域。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>点击判定要和图像使用同一形状，再把点击坐标反向换回场景坐标。只判断外接矩形会让圆镜的角落也能点到。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>利用 GPU 的<strong>模板缓冲（Stencil Buffer）</strong>在镜子区域做像素级抠图，只在这个抠图窗口里渲染一台对称镜像摄像机拍到的“镜中世界”——甚至让镜中世界的机关布局和现实略有不同！</p><p>镜子不再只是反光装饰，而是通往另一重平行维度的真实窗口！</p>
+      <p><strong>作品参考　</strong>《传送门》递归视界、《马里奥 64》镜屋、《鬼屋魔影》镜谜题。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>“镜中才能看见桥”</strong>——现实世界面前是万丈深渊，但举起一面手镜照向深渊，镜子里清晰地架着一座桥——你必须<strong>倒着看镜子里的画面</strong>一步步盲走过桥！</p></div>
+  </div>
+</section>
+</article><article id="algo-176"><span class="pill green">🎮 含交互沙盒</span><section id="demo-176" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第十八卷 · 透视与相机</span>
+      <span class="tag tag-diff">编号 #176 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>176. 正交降维旋转（2D / 3D Dimension Flip）</h2>
+    <p class="chapter-lead">从正面看悬在空中的平台，转到侧面也许就是下一级台阶。</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-176.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">四面旋塔</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v176-canvas" class="demo-canvas" width="640" height="400" aria-label="四面旋塔。点「转 90°」切换视向。数一数有几处断层，再试着走到最高点。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点「转 90°」切换视向。数一数有几处断层，再试着走到最高点。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>相机每转九十度，原来的深度就成了新的横坐标。高度保留不变，屏幕上的空隙则要重新计算。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>让角色跟随所在的平台转过去。视角切换后先刷新连接关系，再恢复移动，防止读到上一视角的旧通路。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>场景实际建在 3D 网格里，但玩家只能沿着当前屏幕 2D 平面左右跑跳；按下旋转键后整个世界绕竖轴转 90° 并重新拍扁投影，原本在纵深方向隔着老远的平台在 2D 平面上瞬间紧贴在一起！</p><p>一个动作键瞬间把传统横版跳跃的解谜维度从 2D 炸裂到 3D，充满了“转个视角豁然开朗”的惊喜！</p>
+      <p><strong>作品参考　</strong><strong>《菲斯（FEZ）》</strong>、《超级纸片马里奥》、《Crush》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>降维躲弹幕</strong>——正面看密密麻麻一整面无解弹幕墙向你压来，按下转 90° 侧身拍扁，发现子弹其实前后错开了八丈远，轻松穿缝而过！</p></div>
+  </div>
+</section>
+</article><article id="algo-177"><span class="pill green">🎮 含交互沙盒</span><section id="demo-177" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第十八卷 · 透视与相机</span>
+      <span class="tag tag-diff">编号 #177 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>177. 精灵堆叠伪 3D（Sprite Stacking）</h2>
+    <p class="chapter-lead">一叠平面像素图，转起来为什么像一座立体灯塔？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-177.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">切片造塔</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v177-canvas" class="demo-canvas" width="640" height="400" aria-label="切片造塔。拖动旋转角度，拉大切片间距，再切到单层剖面看看每张图实际画了什么。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动旋转角度，拉大切片间距，再切到单层剖面看看每张图实际画了什么。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>每一层都是一张俯视图。所有切片绕同一个中心旋转，再按高度向上错开。红白塔身、栏杆和灯室的截面都不一样。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>轴心不一致会让塔身摇摆。成品中可以提前把每层画成离屏图片，旋转时直接重复使用。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>不会用 Blender 建 3D 模型？画 12 张像“切片火腿”一样的 2D 像素横截面，渲染时把它们按高度每层往上偏移 1~2 像素摞在一起，并且每一层都绕中心同步旋转！</p><p>只需要 2D 像素画功底，就能做出极其软萌、360° 丝滑旋转、自带复古玩具手办质感的伪 3D 赛车、飞船与建筑！</p>
+      <p><strong>作品参考　</strong><strong>《Nium》</strong>、《Micro Machines》像素复兴、《红怪》类像素体积感延伸。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>切片破坏战车</strong>——因为你的坦克本来就是 10 层像素切片摞出来的，挨一发炮弹直接把最顶上 2 层炮塔切片炸飞，露出身下的底盘继续狂飙！</p></div>
+  </div>
+</section>
+</article><article id="algo-178"><span class="pill green">🎮 含交互沙盒</span><section id="demo-178" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第十八卷 · 透视与相机</span>
+      <span class="tag tag-diff">编号 #178 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>178. 景深焦平面虚实切换（Depth-of-Field Plane Shift）</h2>
+    <p class="chapter-lead">三座桥叠在一起，只有镜头对准的那座才有碰撞。</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-178.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">对焦过河</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v178-canvas" class="demo-canvas" width="640" height="400" aria-label="对焦过河。点画面切换焦点，按「向前跳」尝试落到下一根石柱。依次对准远、中、近三层过河。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点画面切换焦点，按「向前跳」尝试落到下一根石柱。依次对准远、中、近三层过河。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>每根石柱都有深度编号。起跳时，下一根石柱只有与当前焦点一致才可落脚。虚焦层用模糊和透明度标出。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>对焦切换时若立刻取消脚下支撑，玩家可能无故摔落。这里保留当前落脚点，直到跳向下一块。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>把现实相机的“对焦距离”做成物理碰撞开关——镜头按景深分成近、中、远 3 层平面，<strong>只有此刻清晰对焦的那一层才具备实体物理碰撞</strong>，虚化掉的前后两层全部变成可穿过的幽灵幻影！</p><p>转动鼠标滚轮调焦，一秒让挡路的实心石墙变虚穿过，下一秒再把远处的瀑布拉清变成踩脚的平台！</p>
+      <p><strong>作品参考　</strong>《Shady Part of Me》类多层交互思路、先锋光学独立 Demo。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>微距摄影师大冒险</strong>——一只小甲虫在 3 层景深景物之间自由穿梭，躲避巨型青蛙扑击的瞬间猛扭焦距把自己“虚化”出青蛙的碰撞平面！</p></div>
+  </div>
+</section>
+</article><article id="algo-179"><span class="pill green">🎮 含交互沙盒</span><section id="demo-179" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第十八卷 · 透视与相机</span>
+      <span class="tag tag-diff">编号 #179 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>179. 快门定格与状态覆写相机（Snapshot Freeze Camera）</h2>
+    <p class="chapter-lead">如果只让取景框里的箭停下，画面外的箭会怎么走？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-179.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">时间相机</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v179-canvas" class="demo-canvas" width="640" height="400" aria-label="时间相机。拖动相框罩住飞箭，按「定格」。改变速度后再「释放」，观察已拍下的箭会以多快的速度继续前进。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动相框罩住飞箭，按「定格」。改变速度后再「释放」，观察已拍下的箭会以多快的速度继续前进。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>快门只保存框中对象的位置和速度。暂停期间它们从更新列表中跳过，释放时恢复拍摄前的速度。其他箭和靶子一直运行。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>把计时器、运动速度和碰撞开关一起保存。只把速度设为零，恢复时就找不到原来的运动方向了。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>相机的本质是“记录视野内一组对象的状态快照”；给玩家装上<strong>时间相机</strong>——按快门拍下空中正在下落的瀑布或飞箭，不仅拍到的东西瞬间凝固在半空当垫脚石，再次按下释放键还能把这发高速飞箭原速吐出来砸向敌人！</p><p>把“截图”动作变成时间冻结与子弹反射的超能力！</p>
+      <p><strong>作品参考　</strong>《Toem》摄影冒险、《宝可梦随乐拍》机制魔改、《时空幻境》衍生。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>鬼屋捉鬼相机</strong>——幽灵只在相机的取景框里显形且可以被快门“定身 3 秒”，但拍完照片必须等胶卷洗出来的 2 秒冷却期，心跳爆表！</p></div>
+  </div>
+</section>
+</article><article id="algo-180"><span class="pill green">🎮 含交互沙盒</span><section id="demo-180" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第十八卷 · 透视与相机</span>
+      <span class="tag tag-diff">编号 #180 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>180. 歪像投影与黄金视角聚合（Anamorphic Projection）</h2>
+    <p class="chapter-lead">散在不同深度的碎片，能从同一个位置拼成星星吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-180.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">星图观测台</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v180-canvas" class="demo-canvas" width="640" height="400" aria-label="星图观测台。在画面上拖动观察点，直到所有碎片拼成一枚完整的星章。点「侧看」可以重新打散。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　在画面上拖动观察点，直到所有碎片拼成一枚完整的星章。点「侧看」可以重新打散。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>先从理想眼位向星形顶点发射射线，把各三角片放到不同距离。相机横移时，近片在画面上的偏移比远片更大。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>用最远和最近碎片之间的投影误差判断对齐。给一点容差，触屏操作就不必停在唯一一个像素上。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>把一幅完整图案或桥梁从“唯一指定相机点”沿透视射线打散投射到房间前后错落的墙面和柱子上——平时走进去看是一堆毫无意义的破碎色块，只有走到那个唯一黄金点站定，碎片在视网膜里瞬间“啪”一声咬合成完整实体！</p><p>极其高级的空间探索“哇塞时刻（Wow Moment）”，最适合做隐藏彩蛋、解谜门锁与艺术装置感关卡！</p>
+      <p><strong>作品参考　</strong><strong>《蝙蝠侠：阿卡姆》谜语人问号</strong>、《见证者（The Witness）》环境连线谜题、《地狱之刃》符文对齐。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>把“对齐瞬间”做成实体生成</strong>——只要你走位找到让 5 块废铁在屏幕上对齐拼出一把钥匙的角度，那把钥匙立刻“咔嚓”从空气中掉进你手里！</p></div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-17.html">← 上一卷</a><a href="vol-19.html">下一卷 →</a></footer><script src="assets/book-lab.js"></script><script src="assets/sandbox-loader.js"></script></body></html>

@@ -879,3 +879,41 @@ main>table a,#quick a{background:var(--primary-soft);border-radius:6px;padding:2
 
 /* Volume 20 Kairosoft Cozy Tycoon & Micro-Space Tag */
 .tag-kairo{background:#ffedd5;color:#c2410c}
+
+/* 交互实验的局部样式 */
+.book-lab .canvas-wrap{background:#102036}
+.book-lab .demo-canvas:not(.interactive){cursor:default;touch-action:auto}
+.book-lab .canvas-caption{display:block;font-size:14px}
+.book-lab .canvas-caption strong{color:var(--primary)}
+.book-lab .lab-switch{display:flex;gap:4px;flex-wrap:wrap}
+.book-lab .lab-switch button{border-radius:7px}
+.book-lab .lab-actions{flex:1 1 auto}
+.book-lab .lab-actions .toolbar-label{color:var(--primary);font-size:14px}
+.book-lab .lab-time{margin-left:auto}
+.book-lab .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.book-lab .metric-value{font-size:clamp(16px,2vw,21px);line-height:1.45}
+.book-lab .metric-sub,.book-lab .metric-label{font-size:12px}
+.book-lab .lab-state{padding:11px 14px;border-left:3px solid #4d87ac;border-radius:0 9px 9px 0;background:#eff6fc;color:#1b415f;font-size:14px;line-height:1.65}
+.book-lab .lab-model{margin-top:9px;font-size:12.5px;color:#865516;align-self:flex-start}
+.book-lab .slider-row,.book-lab .lab-field{font-size:14px}
+.book-lab .slider-row input{min-height:26px}
+.book-lab .lab-field input{width:100%;padding:8px 10px;font:inherit;font-size:16px;border:1px solid #9faebd;border-radius:8px;background:white;color:var(--ink)}
+.book-lab .info-card p:last-child{margin:0}
+.book-lab button:focus-visible,.book-lab input:focus-visible{outline:3px solid #c98724;outline-offset:3px}
+.book-lab button:disabled{opacity:.56;cursor:default}
+@media(max-width:880px){
+ .book-lab .canvas-wrap{max-width:640px}
+ .book-lab .side-panel{padding:14px}
+ .book-lab .sandbox-toolbar{padding:10px 12px;gap:8px}
+ .book-lab .btn{min-height:38px}
+ .book-lab .slider-row input{min-height:32px}
+}
+@media(max-width:600px){
+ .book-lab .toolbar-label{width:100%}
+ .book-lab .lab-time{margin-left:0}
+ .book-lab .btn{padding:6px 10px}
+ .book-lab .chapter-header h2{font-size:22px}
+ .book-lab .canvas-stage{padding:6px}
+ .book-lab .canvas-caption,.book-lab .lab-model{padding:0 5px 5px}
+}
+.book-lab .chapter-header h2,.book-lab .chapter-lead{padding-inline-end:.65em;text-wrap:pretty}

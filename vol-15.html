@@ -12,26 +12,376 @@
 <body id="top"><header class="topbar"><nav class="wrap">
 <a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-14.html">← 上一卷</a><a href="vol-16.html">下一卷 →</a>
 <a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
-</nav></header><main class="wrap"><h1>第十五卷：建筑、自动化与交通物流算法（141–150）</h1><span class="pill red">🔗 Red Blob 延伸</span><p>核心关键词：<strong>“看自己搭的流水线跑起来，比打 Boss 还解压！”</strong>——自动化、基建与交通游戏拥有全游戏界最长的单局留存时长，秘密全在这些把复杂流转理顺的优雅算法里。</p>
-<div class="anchors"><a href="#algo-141" title="传送带空隙压缩算法（Transport Line Gap Compression）">#141</a><a href="#algo-142" title="铁路区间信号与防死锁链式锁（Block &amp; Chain Signals）">#142</a><a href="#algo-143" title="微观交通跟驰与变道模型（IDM &amp; MOBIL）">#143</a><a href="#algo-144" title="物流派单与车辆路径优化（TSP &amp; VRP 2-opt 启发式）">#144</a><a href="#algo-145" title="管网压强与电路节点松弛法（Iterative Pipe &amp; Circuit Solver）">#145</a><a href="#algo-146" title="二维/三维背包装箱算法（Bin Packing &amp; Skyline 轮廓线）">#146</a><a href="#algo-147" title="体素结构连通与悬空垮塌（Voxel Structural Stability）">#147</a><a href="#algo-148" title="悬链线电缆与智能磁吸网格（Catenary Curve &amp; Snap System）">#148</a><a href="#algo-149" title="看板拉动式供需调度（Pull-Based Kanban Logistics）">#149</a><a href="#algo-150" title="六边形立方坐标系（Hex Grid Cube Coordinates）">#150</a></div><article id="algo-141"><div class="entry"><div class="line"><b>#141</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>传送带空隙压缩算法（Transport Line Gap Compression）</h2><dl><dt>大白话原理</dt><dd>《异星工厂》最传奇的性能奇迹——如果传送带上有 100 万个齿轮，每帧逐个修改每个齿轮的坐标会直接把 CPU 干冒烟。算法反过来只存<strong>“相邻齿轮之间的空隙长度”</strong>：只要把排头那个空隙减 1，后面几千个紧紧挨着的齿轮瞬间 O(1) 集体前移！</dd><dt>涌现魔力</dt><dd>让玩家毫无顾忌地造出遮天蔽日的巨型超级工厂，看着几百万颗矿石像河水般丝滑奔涌。</dd><dt>神作参考</dt><dd><strong>《异星工厂（Factorio）》</strong>、《戴森球计划》、《Shapez 2》。</dd><dt>玩法脑洞</dt><dd><strong>把“拥堵挤压”本身做成机制</strong>——当传送带末端卡死、空隙全部归零时，过剩压力可以把软质货物挤变形甚至压爆成新品！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-142"><div class="entry"><div class="line"><b>#142</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>铁路区间信号与防死锁链式锁（Block &amp; Chain Signals）</h2><dl><dt>大白话原理</dt><dd>把铁路切成一段段互斥区间（Block）：红绿灯只看前方区间空不空；更妙的是<strong>链式信号（Chain Signal）</strong>——“除非出口后的下一段也是空的，否则绝不放火车开进十字路口占用交叉区”（本质是操作系统的银行家防死锁思想）。</dd><dt>涌现魔力</dt><dd>玩家像真正的铁路总调度一样设计双轨、立交与编组站，看着几十列呼啸而过的巨型货运列车错峰穿插却永不撞车、永不死锁，成就感爆棚！</dd><dt>神作参考</dt><dd><strong>《异星工厂》铁路系统</strong>、《运输大亨（OpenTTD）》、《铁路帝国》。</dd><dt>玩法脑洞</dt><dd><strong>极简火柴盒铁路调度解谜</strong>——只给玩家有限几个普通信号灯和链式信号灯，在复杂的单轨盲区里让 8 列不同速度的列车平安交汇。</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-143"><div class="entry"><div class="line"><b>#143</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>微观交通跟驰与变道模型（IDM &amp; MOBIL）</h2><dl><dt>大白话原理</dt><dd><strong>IDM（智能驾驶员模型）</strong>用 3 行加速度公式描述真实司机（前面空就加速到限速、前车近或急刹就按安全车距猛踩刹车）；<strong>MOBIL</strong> 决定什么时候“换道超车更划算且不坑后车”。</dd><dt>涌现魔力</dt><dd>不需要故意写堵车脚本，哪怕一条毫无红绿灯的环形高速，只要车流密度超过阈值，一个司机的微小点刹就会向后传播成壮观的<strong>“幽灵堵车波”</strong>！</dd><dt>神作参考</dt><dd><strong>《都市：天际线》</strong>、《迷你高速公路（Mini Motorways）》、《交通巨人》。</dd><dt>玩法脑洞</dt><dd><strong>城市治堵大师</strong>——不用造整座城市，专门给你一处真实拥堵的立交桥或环岛，通过改车道、调红绿灯相位和设单行道，亲眼看着红色拥堵波神奇消散！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-144"><div class="entry"><div class="line"><b>#144</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>物流派单与车辆路径优化（TSP &amp; VRP 2-opt 启发式）</h2><dl><dt>大白话原理</dt><dd>全城有 100 个订单、20 架快递无人机，怎么派单路线最短？先按最近邻/贪心把订单塞进顺路车次，再跑几轮极其简单的 <strong>2-opt 优化</strong>（只要发现路线里有两条边交叉打结，立刻把交叉解开，总路程必然变短！）。</dd><dt>涌现魔力</dt><dd>看着满天穿梭的无人机群或外卖小哥自动规划出极其聪明、绝少绕路的丝滑配送网。</dd><dt>神作参考</dt><dd>《戴森球计划》星际物流、《死亡搁浅》配送路线、《模拟快递公司》。</dd><dt>玩法脑洞</dt><dd><strong>疯狂外卖调度员</strong>——订单按泊松过程狂飙涌入，玩家可以手动拖拽重排骑手路线，和后台的 2-opt 算法比拼谁能拿更多准时五星好评！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-145"><div class="entry"><div class="line"><b>#145</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>管网压强与电路节点松弛法（Iterative Pipe &amp; Circuit Solver）</h2><dl><dt>大白话原理</dt><dd>把水管、燃气管或电线当成一张图，每个节点存“压强/电压”；每帧只算一句极其简单的局部公式：“流量 = 两端压差 × 管径”，迭代几次就自动达到全网平衡！</dd><dt>涌现魔力</dt><dd>不用写一堆特判，水管自动出现<strong>水泵增压、高处水压不足断流、并联分流、管道爆压、以及电路短路烧断保险丝</strong>！</dd><dt>神作参考</dt><dd><strong>《缺氧（Oxygen Not Included）》</strong>、《异星工厂》流体系统、《Stormworks》机电船只。</dd><dt>玩法脑洞</dt><dd><strong>末日潜艇轮机长</strong>——敌方鱼雷炸裂 3 号舱管道导致全船水压电控紊乱，你在仪表盘前疯狂拧阀门、切备用电路，靠真实管网物理救回下沉的潜艇！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-146"><div class="entry"><div class="line"><b>#146</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>二维/三维背包装箱算法（Bin Packing &amp; Skyline 轮廓线）</h2><dl><dt>大白话原理</dt><dd>把各种不规则长宽的战利品、集装箱或车间模块塞进有限矩形格子里；用 <strong>Skyline（轮廓线）</strong>或位图掩码极速判断能否塞进、旋转 90° 后怎么填缝最紧凑。</dd><dt>涌现魔力</dt><dd>把“整理行李箱”这种强迫症专属快乐，变成极度上头的策略取舍与自动整理辅助！</dd><dt>神作参考</dt><dd><strong>《生化危机 4》手提箱</strong>、<strong>《背包乱斗（Backpack Battles）》</strong>、《逃离塔科夫》、《背包英雄》。</dd><dt>玩法脑洞</dt><dd><strong>货轮配载平衡师</strong>——不仅要把不同尺寸的集装箱按装箱规则严丝合缝码满甲板，还要兼顾左右重量平衡防止大浪把船掀翻！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-147"><div class="entry"><div class="line"><b>#147</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>体素结构连通与悬空垮塌（Voxel Structural Stability）</h2><dl><dt>大白话原理</dt><dd>给每个建筑方块存一个“稳固度”：贴着地基的方块稳固度 100；往上叠不扣分，往侧面悬空每多伸出一格就扣除对应材质的悬空损耗（木头扣 25、钢铁扣 10）；稳固度跌破 0 的瞬间直接碎成物理落石！</dd><dt>涌现魔力</dt><dd>极其廉价（不需要算复杂有限元矩阵！），却能瞬间赋予沙盒建造游戏无比真实的力学敬畏感和拆楼爽感！</dd><dt>神作参考</dt><dd><strong>《七日杀（7 Days to Die）》</strong>、《英灵神殿（Valheim）》建筑承重、《地心护核者》。</dd><dt>玩法脑洞</dt><dd><strong>拆地基攻城战</strong>——攻城时不用爬墙硬打，派工兵悄悄挖空敌方箭塔底部的承重方块，整座 10 层高塔瞬间从顶部像雪崩一样哗啦解体！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-148"><div class="entry"><div class="line"><b>#148</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>悬链线电缆与智能磁吸网格（Catenary Curve &amp; Snap System）</h2><dl><dt>大白话原理</dt><dd>自然下垂的电线、铁链和吊桥不是抛物线，而是优美的<strong>悬链线 <code class="math">y = a cosh(x/a)</code></strong>；配合根据鼠标角度自动对齐网格、无缝生成斜坡与桥墩的磁吸算法。</dd><dt>涌现魔力</dt><dd>哪怕画面极其极简，只要拉起两根带轻微风吹晃动的悬链线电缆和自动生成的支架桥墩，工程美学和基建仪式感瞬间拉满！</dd><dt>神作参考</dt><dd>《幸福工厂（Satisfactory）》、《死亡搁浅》滑索、《戴森球计划》、《都市：天际线》。</dd><dt>玩法脑洞</dt><dd><strong>高空架线工模拟</strong>——在暴风雪悬崖间拉起一根根悬链线缆车和高压线，线缆拉力太紧会崩断、垂太低会被峡谷怪物勾到！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-149"><div class="entry"><div class="line"><b>#149</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>看板拉动式供需调度（Pull-Based Kanban Logistics）</h2><dl><dt>大白话原理</dt><dd>借鉴丰田精益生产思想——别让工人盲目生产堆爆仓库！每个工坊/货架只挂一块“需求看板”（如：<code>铁锭低于 10 个时发出补货单</code>），调度器按 <code>缺口紧急度 ÷ 搬运距离</code> 动态把全城搬运工派去救火。</dd><dt>涌现魔力</dt><dd>彻底治好模拟经营游戏里“小人傻站着不干活，或者把所有仓库全塞满木头导致饿死”的经典顽疾！</dd><dt>神作参考</dt><dd><strong>《环世界（RimWorld）》</strong>、《庄园领主》、《缺氧》、《纪元 1800》。</dd><dt>玩法脑洞</dt><dd><strong>把“优先级数字 1~9”做成极限救火玩法</strong>——类似《环世界》工作表，面对蝗灾、火灾、敌袭同时降临，靠微调几个看板优先级指挥 10 个小人奇迹般力挽狂澜！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-150"><div class="entry"><div class="line"><b>#150</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>六边形立方坐标系（Hex Grid Cube Coordinates）</h2><dl><dt>大白话原理</dt><dd>战棋和策略游戏为什么钟爱六边形（因为到周围 6 个格子距离完全一样，没有方格走斜线 <code class="math">√(2)</code> 倍的讨厌偏差）？传统行列坐标算六边形邻居极其折磨，改用满足 <code class="math">q + r + s = 0</code> 的<strong>三维立方坐标 <code class="math">(q, r, s)</code></strong>，距离公式瞬间退化成极其优雅的 <code class="math">(|dq| + |dr| + |ds|) / (2)</code>！</dd><dt>涌现魔力</dt><dd>六边形范围画圆、视野直线射线、旋转 60° 对称、环状扩散全部缩成 3 行极简加减法！</dd><dt>神作参考</dt><dd><strong>《文明 5/6》</strong>、《卡坦岛》、《英雄无敌》、《Dorfromantik》、《云顶之弈》。</dd><dt>玩法脑洞</dt><dd><strong>旋转六边形拼图战棋</strong>——利用立方坐标极易实现“以任意一格为圆心，把周围一圈 6 个地形块整体顺时针旋转 60°”的神仙控场技能！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div><a class="pill red" href="https://www.redblobgames.com/grids/hexagons/" target="_blank" rel="noopener">🔗 Red Blob Games 交互延伸</a></article></main>
-<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-14.html">← 上一卷</a><a href="vol-16.html">下一卷 →</a></footer></body></html>
+</nav></header><main class="wrap"><h1>第十五卷：建筑、自动化与交通物流算法（141–150）</h1><span class="pill green">🎮 含交互沙盒</span><span class="pill red">🔗 Red Blob 延伸</span><p>核心关键词：<strong>“看自己搭的流水线跑起来，比打 Boss 还解压！”</strong>——自动化、基建与交通游戏拥有全游戏界最长的单局留存时长，秘密全在这些把复杂流转理顺的优雅算法里。</p>
+<div class="anchors"><a href="#algo-141" title="传送带空隙压缩算法（Transport Line Gap Compression）">🎮#141</a><a href="#algo-142" title="铁路区间信号与防死锁链式锁（Block &amp; Chain Signals）">🎮#142</a><a href="#algo-143" title="微观交通跟驰与变道模型（IDM &amp; MOBIL）">🎮#143</a><a href="#algo-144" title="物流派单与车辆路径优化（TSP &amp; VRP 2-opt 启发式）">🎮#144</a><a href="#algo-145" title="管网压强与电路节点松弛法（Iterative Pipe &amp; Circuit Solver）">🎮#145</a><a href="#algo-146" title="二维/三维背包装箱算法（Bin Packing &amp; Skyline 轮廓线）">🎮#146</a><a href="#algo-147" title="体素结构连通与悬空垮塌（Voxel Structural Stability）">🎮#147</a><a href="#algo-148" title="悬链线电缆与智能磁吸网格（Catenary Curve &amp; Snap System）">🎮#148</a><a href="#algo-149" title="看板拉动式供需调度（Pull-Based Kanban Logistics）">🎮#149</a><a href="#algo-150" title="六边形立方坐标系（Hex Grid Cube Coordinates）">🎮#150</a></div><article id="algo-141"><span class="pill green">🎮 含交互沙盒</span><section id="demo-141" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十五卷 · 建筑与物流</span>
+      <span class="tag tag-diff">编号 #141 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>141. 传送带空隙压缩算法（Transport Line Gap Compression）</h2>
+    <p class="chapter-lead">出口堵住后，哪一段货物还能继续往前挪？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-141.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">传送带上的空格</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v141-canvas" class="demo-canvas" width="640" height="400" aria-label="传送带上的空格。先关闸，等货物挤到一起，再开闸。切换记录方式，对比同一拍要改多少个数。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　先关闸，等货物挤到一起，再开闸。切换记录方式，对比同一拍要改多少个数。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>下方从左到右按队首到队尾排列。选“逐件改坐标”看格号，选“只改空隙”看前方空格数。同一队货物前移时，只有第一处非零空隙缩短。队尾装货和队首出货另算。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>把每个货物都画出来依然需要逐个读取。实际项目可以只更新队列两端，并记住堵塞时的第一个空位，避免反复扫描。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>《异星工厂》最传奇的性能奇迹——如果传送带上有 100 万个齿轮，每帧逐个修改每个齿轮的坐标会直接把 CPU 干冒烟。算法反过来只存<strong>“相邻齿轮之间的空隙长度”</strong>：只要把排头那个空隙减 1，后面几千个紧紧挨着的齿轮瞬间 O(1) 集体前移！</p><p>让玩家毫无顾忌地造出遮天蔽日的巨型超级工厂，看着几百万颗矿石像河水般丝滑奔涌。</p>
+      <p><strong>作品参考　</strong><strong>《异星工厂（Factorio）》</strong>、《戴森球计划》、《Shapez 2》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>把“拥堵挤压”本身做成机制</strong>——当传送带末端卡死、空隙全部归零时，过剩压力可以把软质货物挤变形甚至压爆成新品！</p></div>
+  </div>
+</section>
+</article><article id="algo-142"><span class="pill green">🎮 含交互沙盒</span><section id="demo-142" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十五卷 · 建筑与物流</span>
+      <span class="tag tag-diff">编号 #142 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>142. 铁路区间信号与防死锁链式锁（Block &amp; Chain Signals）</h2>
+    <p class="chapter-lead">东边出口有一列车没走，西边的车要不要进路口等？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-142.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">谁能先过道口</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v142-canvas" class="demo-canvas" width="640" height="400" aria-label="谁能先过道口。保持东口堵塞，轮换两套信号，再点「疏通东口」。观察南北方向能通过多少列车。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　保持东口堵塞，轮换两套信号，再点「疏通东口」。观察南北方向能通过多少列车。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>区间信号只看路口当前有没有车，链式信号还检查出口。东西向被堵时，让南北向先通行能减少排队。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>这里模拟的是一个共享路口。多个路口首尾相连时，还要一并检查整条出路，避免列车占着上一段等下一段。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>把铁路切成一段段互斥区间（Block）：红绿灯只看前方区间空不空；更妙的是<strong>链式信号（Chain Signal）</strong>——“除非出口后的下一段也是空的，否则绝不放火车开进十字路口占用交叉区”（本质是操作系统的银行家防死锁思想）。</p><p>玩家像真正的铁路总调度一样设计双轨、立交与编组站，看着几十列呼啸而过的巨型货运列车错峰穿插却永不撞车、永不死锁，成就感爆棚！</p>
+      <p><strong>作品参考　</strong><strong>《异星工厂》铁路系统</strong>、《运输大亨（OpenTTD）》、《铁路帝国》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>极简火柴盒铁路调度解谜</strong>——只给玩家有限几个普通信号灯和链式信号灯，在复杂的单轨盲区里让 8 列不同速度的列车平安交汇。</p></div>
+  </div>
+</section>
+</article><article id="algo-143"><span class="pill green">🎮 含交互沙盒</span><section id="demo-143" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十五卷 · 建筑与物流</span>
+      <span class="tag tag-diff">编号 #143 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>143. 微观交通跟驰与变道模型（IDM &amp; MOBIL）</h2>
+    <p class="chapter-lead">一辆慢车能让后面的车排多长？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-143.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">双车道试车场</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v143-canvas" class="demo-canvas" width="640" height="400" aria-label="双车道试车场。点一辆车把它设为慢车。关掉换道，等车队排起来，再允许超车。拉高礼让程度看看后车的变化。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点一辆车把它设为慢车。关掉换道，等车队排起来，再允许超车。拉高礼让程度看看后车的变化。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>蓝色小车根据前车间距和速度差调整加速度。准备超车时，还会比较新旧两条车道上后车的加速度变化。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>道路在左右两端相接。这里每隔几拍只让一辆车试换道，避免两辆车同一时刻抢同一个空位。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p><strong>IDM（智能驾驶员模型）</strong>用 3 行加速度公式描述真实司机（前面空就加速到限速、前车近或急刹就按安全车距猛踩刹车）；<strong>MOBIL</strong> 决定什么时候“换道超车更划算且不坑后车”。</p><p>不需要故意写堵车脚本，哪怕一条毫无红绿灯的环形高速，只要车流密度超过阈值，一个司机的微小点刹就会向后传播成壮观的<strong>“幽灵堵车波”</strong>！</p>
+      <p><strong>作品参考　</strong><strong>《都市：天际线》</strong>、《迷你高速公路（Mini Motorways）》、《交通巨人》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>城市治堵大师</strong>——不用造整座城市，专门给你一处真实拥堵的立交桥或环岛，通过改车道、调红绿灯相位和设单行道，亲眼看着红色拥堵波神奇消散！</p></div>
+  </div>
+</section>
+</article><article id="algo-144"><span class="pill green">🎮 含交互沙盒</span><section id="demo-144" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十五卷 · 建筑与物流</span>
+      <span class="tag tag-diff">编号 #144 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>144. 物流派单与车辆路径优化（TSP &amp; VRP 2-opt 启发式）</h2>
+    <p class="chapter-lead">一条路线交叉了三次，先解开哪一处最省路？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-144.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">解开配送路线</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v144-canvas" class="demo-canvas" width="640" height="400" aria-label="解开配送路线。拖动任意站点，点「优化一步」看虚线处如何改接。换成两辆车，比较总里程。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动任意站点，点「优化一步」看虚线处如何改接。换成两辆车，比较总里程。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>先试着剪断两条不相邻的边，把中间一段反向接回。如果新路更短，就保留这个改动。虚线预告下一次会接上的边。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>两车模式按左右区域分单，随后分别优化。没有更短的改接方式，只说明当前这两条路线局部最短。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>全城有 100 个订单、20 架快递无人机，怎么派单路线最短？先按最近邻/贪心把订单塞进顺路车次，再跑几轮极其简单的 <strong>2-opt 优化</strong>（只要发现路线里有两条边交叉打结，立刻把交叉解开，总路程必然变短！）。</p><p>看着满天穿梭的无人机群或外卖小哥自动规划出极其聪明、绝少绕路的丝滑配送网。</p>
+      <p><strong>作品参考　</strong>《戴森球计划》星际物流、《死亡搁浅》配送路线、《模拟快递公司》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>疯狂外卖调度员</strong>——订单按泊松过程狂飙涌入，玩家可以手动拖拽重排骑手路线，和后台的 2-opt 算法比拼谁能拿更多准时五星好评！</p></div>
+  </div>
+</section>
+</article><article id="algo-145"><span class="pill green">🎮 含交互沙盒</span><section id="demo-145" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十五卷 · 建筑与物流</span>
+      <span class="tag tag-diff">编号 #145 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>145. 管网压强与电路节点松弛法（Iterative Pipe &amp; Circuit Solver）</h2>
+    <p class="chapter-lead">关掉一根管道，另一条路的水流会怎么变？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-145.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">水塔与六座阀井</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v145-canvas" class="demo-canvas" width="640" height="400" aria-label="水塔与六座阀井。点管道中间的小圆阀开关水路。清空压力后按「松弛一次」，看变化如何一站一站传出去。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点管道中间的小圆阀开关水路。清空压力后按「松弛一次」，看变化如何一站一站传出去。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>水塔和出口的压力固定。每轮把中间节点的压力改成相邻压力的加权平均，粗管的权重更大。亮点沿高压向低压移动。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>先检查哪些点和水源相连，避免把孤立管网残留的压力算成持续供水。这里管线没有储水量，只演示稳态求解。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>把水管、燃气管或电线当成一张图，每个节点存“压强/电压”；每帧只算一句极其简单的局部公式：“流量 = 两端压差 × 管径”，迭代几次就自动达到全网平衡！</p><p>不用写一堆特判，水管自动出现<strong>水泵增压、高处水压不足断流、并联分流、管道爆压、以及电路短路烧断保险丝</strong>！</p>
+      <p><strong>作品参考　</strong><strong>《缺氧（Oxygen Not Included）》</strong>、《异星工厂》流体系统、《Stormworks》机电船只。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>末日潜艇轮机长</strong>——敌方鱼雷炸裂 3 号舱管道导致全船水压电控紊乱，你在仪表盘前疯狂拧阀门、切备用电路，靠真实管网物理救回下沉的潜艇！</p></div>
+  </div>
+</section>
+</article><article id="algo-146"><span class="pill green">🎮 含交互沙盒</span><section id="demo-146" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十五卷 · 建筑与物流</span>
+      <span class="tag tag-diff">编号 #146 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>146. 二维/三维背包装箱算法（Bin Packing &amp; Skyline 轮廓线）</h2>
+    <p class="chapter-lead">同一批箱子，允许转向后能多装几件？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-146.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">货舱装箱台</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v146-canvas" class="demo-canvas" width="640" height="400" aria-label="货舱装箱台。逐件装货，观察绿色轮廓如何变化。再试「大件优先」和「允许旋转」，比较空位。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　逐件装货，观察绿色轮廓如何变化。再试「大件优先」和「允许旋转」，比较空位。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>每件货物尝试所有能放下的横坐标，在覆盖的列中取最大高度作为落脚点。先选落得低的，再选留下空洞少的。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>轮廓线只知道每列顶端在哪，回填不了台阶下面的洞。允许玩家手动补洞的背包最好额外记录每个格子是否被占用。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>把各种不规则长宽的战利品、集装箱或车间模块塞进有限矩形格子里；用 <strong>Skyline（轮廓线）</strong>或位图掩码极速判断能否塞进、旋转 90° 后怎么填缝最紧凑。</p><p>把“整理行李箱”这种强迫症专属快乐，变成极度上头的策略取舍与自动整理辅助！</p>
+      <p><strong>作品参考　</strong><strong>《生化危机 4》手提箱</strong>、<strong>《背包乱斗（Backpack Battles）》</strong>、《逃离塔科夫》、《背包英雄》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>货轮配载平衡师</strong>——不仅要把不同尺寸的集装箱按装箱规则严丝合缝码满甲板，还要兼顾左右重量平衡防止大浪把船掀翻！</p></div>
+  </div>
+</section>
+</article><article id="algo-147"><span class="pill green">🎮 含交互沙盒</span><section id="demo-147" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十五卷 · 建筑与物流</span>
+      <span class="tag tag-diff">编号 #147 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>147. 体素结构连通与悬空垮塌（Voxel Structural Stability）</h2>
+    <p class="chapter-lead">先挖掉一根桥墩，桥面从哪里开始断？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-147.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">拆桥实验</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v147-canvas" class="demo-canvas" width="640" height="400" aria-label="拆桥实验。点按或拖过砖块拆桥，也可以切到砌砖。对比木材和钢材能伸出多远。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点按或拖过砖块拆桥，也可以切到砌砖。对比木材和钢材能伸出多远。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>地面把支撑值 100 传给地基，同一列向上传递时不扣分，横向每延伸一格扣掉一次材料损耗。发暗的砖更接近极限。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>同一个方块可能同时连着多根柱子，要保留最强的支撑路线。算完整座桥再移除负分块，免得从左到右扫描时把右侧支撑漏掉。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>给每个建筑方块存一个“稳固度”：贴着地基的方块稳固度 100；往上叠不扣分，往侧面悬空每多伸出一格就扣除对应材质的悬空损耗（木头扣 25、钢铁扣 10）；稳固度跌破 0 的瞬间直接碎成物理落石！</p><p>极其廉价（不需要算复杂有限元矩阵！），却能瞬间赋予沙盒建造游戏无比真实的力学敬畏感和拆楼爽感！</p>
+      <p><strong>作品参考　</strong><strong>《七日杀（7 Days to Die）》</strong>、《英灵神殿（Valheim）》建筑承重、《地心护核者》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>拆地基攻城战</strong>——攻城时不用爬墙硬打，派工兵悄悄挖空敌方箭塔底部的承重方块，整座 10 层高塔瞬间从顶部像雪崩一样哗啦解体！</p></div>
+  </div>
+</section>
+</article><article id="algo-148"><span class="pill green">🎮 含交互沙盒</span><section id="demo-148" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十五卷 · 建筑与物流</span>
+      <span class="tag tag-diff">编号 #148 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>148. 悬链线电缆与智能磁吸网格（Catenary Curve &amp; Snap System）</h2>
+    <p class="chapter-lead">两根杆一高一低时，电线最低处还在正中间吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-148.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">山谷架线</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v148-canvas" class="demo-canvas" width="640" height="400" aria-label="山谷架线。拖动两端的金色挂点，调节绷紧程度。切换吸附，试着让电杆一样高。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动两端的金色挂点，调节绷紧程度。切换吸附，试着让电杆一样高。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>蓝线是悬链线，白色虚线是直接连接两端的弦。两根杆不等高时，最低点偏向较低的挂点，甚至可能落在端点。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>把端点先转换到同一坐标系，再解出水平偏移。这里按相同间隔采样，测量线长时加总每小段的长度。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>自然下垂的电线、铁链和吊桥不是抛物线，而是优美的<strong>悬链线 <code class="math">y = a cosh(x/a)</code></strong>；配合根据鼠标角度自动对齐网格、无缝生成斜坡与桥墩的磁吸算法。</p><p>哪怕画面极其极简，只要拉起两根带轻微风吹晃动的悬链线电缆和自动生成的支架桥墩，工程美学和基建仪式感瞬间拉满！</p>
+      <p><strong>作品参考　</strong>《幸福工厂（Satisfactory）》、《死亡搁浅》滑索、《戴森球计划》、《都市：天际线》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>高空架线工模拟</strong>——在暴风雪悬崖间拉起一根根悬链线缆车和高压线，线缆拉力太紧会崩断、垂太低会被峡谷怪物勾到！</p></div>
+  </div>
+</section>
+</article><article id="algo-149"><span class="pill green">🎮 含交互沙盒</span><section id="demo-149" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十五卷 · 建筑与物流</span>
+      <span class="tag tag-diff">编号 #149 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>149. 看板拉动式供需调度（Pull-Based Kanban Logistics）</h2>
+    <p class="chapter-lead">离仓库最近的店有六件存货，最远的只剩一件。下一趟应该先去哪里？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-149.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">一辆车补三家店</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v149-canvas" class="demo-canvas" width="640" height="400" aria-label="一辆车补三家店。点任一家店模拟突发订单，轮换「固定巡回」和「缺货叫车」。观察小车的选择和缺货次数。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点任一家店模拟突发订单，轮换「固定巡回」和「缺货叫车」。观察小车的选择和缺货次数。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>有补货需求时，把每家店距离目标库存的差额除以路程。比值越高，越值得先跑一趟。车出发后会把这趟送完。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>距离近的店可能一直抢到车。要避免偏远商店长期等货，可以把等待时间也折进优先级。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>借鉴丰田精益生产思想——别让工人盲目生产堆爆仓库！每个工坊/货架只挂一块“需求看板”（如：<code>铁锭低于 10 个时发出补货单</code>），调度器按 <code>缺口紧急度 ÷ 搬运距离</code> 动态把全城搬运工派去救火。</p><p>彻底治好模拟经营游戏里“小人傻站着不干活，或者把所有仓库全塞满木头导致饿死”的经典顽疾！</p>
+      <p><strong>作品参考　</strong><strong>《环世界（RimWorld）》</strong>、《庄园领主》、《缺氧》、《纪元 1800》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>把“优先级数字 1~9”做成极限救火玩法</strong>——类似《环世界》工作表，面对蝗灾、火灾、敌袭同时降临，靠微调几个看板优先级指挥 10 个小人奇迹般力挽狂澜！</p></div>
+  </div>
+</section>
+</article><article id="algo-150"><span class="pill green">🎮 含交互沙盒</span><section id="demo-150" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-sys">第十五卷 · 建筑与物流</span>
+      <span class="tag tag-diff">编号 #150 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>150. 六边形立方坐标系（Hex Grid Cube Coordinates）</h2>
+    <p class="chapter-lead">隔着一片蜂巢，走到另一格最少要几步？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-150.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">蜂巢战棋</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v150-canvas" class="demo-canvas" width="640" height="400" aria-label="蜂巢战棋。点一格定终点，再点「从这里出发」换起点。拖动步数，观察最短路线和可达范围。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点一格定终点，再点「从这里出发」换起点。拖动步数，观察最短路线和可达范围。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>每次移动会让一个坐标加一、另一个减一，三个坐标相加仍等于零。起终点的三个坐标差取绝对值后相加，再除以二，就是无障碍步数。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>在有墙或沼泽的地图里，这个距离可以作为寻路时的估计值。遇到传送门等捷径时要重新检查估计是否过大。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>战棋和策略游戏为什么钟爱六边形（因为到周围 6 个格子距离完全一样，没有方格走斜线 <code class="math">√(2)</code> 倍的讨厌偏差）？传统行列坐标算六边形邻居极其折磨，改用满足 <code class="math">q + r + s = 0</code> 的<strong>三维立方坐标 <code class="math">(q, r, s)</code></strong>，距离公式瞬间退化成极其优雅的 <code class="math">(|dq| + |dr| + |ds|) / (2)</code>！</p><p>六边形范围画圆、视野直线射线、旋转 60° 对称、环状扩散全部缩成 3 行极简加减法！</p>
+      <p><strong>作品参考　</strong><strong>《文明 5/6》</strong>、《卡坦岛》、《英雄无敌》、《Dorfromantik》、《云顶之弈》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>旋转六边形拼图战棋</strong>——利用立方坐标极易实现“以任意一格为圆心，把周围一圈 6 个地形块整体顺时针旋转 60°”的神仙控场技能！</p></div>
+  </div>
+</section>
+<a class="pill red" href="https://www.redblobgames.com/grids/hexagons/" target="_blank" rel="noopener">🔗 Red Blob Games 交互延伸</a></article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-14.html">← 上一卷</a><a href="vol-16.html">下一卷 →</a></footer><script src="assets/book-lab.js"></script><script src="assets/sandbox-loader.js"></script></body></html>

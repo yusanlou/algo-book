@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第三十五卷：经济、合作与集体选择（313–318）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-34.html">← 上一卷</a><a href="vol-36.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第三十五卷：经济、合作与集体选择（313–318）</h1><span class="pill green">🎮 含交互沙盒</span><p>每个人都做了对自己最划算的选择，为什么大家反而一起吃亏？建一条近路，试着让全城的车都慢下来。再去两座矿场选人少的那座，看看大家会不会一起换边。做交易、交通和合作系统时，别忘了玩家也会根据别人的选择改变主意。</p>
+<div class="anchors"><a href="#algo-313" title="邻居门槛与 k 核剥离（k-core decomposition）">🎮#313</a><a href="#algo-314" title="公共品博弈（Public goods game）">🎮#314</a><a href="#algo-315" title="少数者博弈（Minority game）">🎮#315</a><a href="#algo-316" title="自私路由与布雷斯悖论（Braess’s paradox）">🎮#316</a><a href="#algo-317" title="报童模型与单次备货（Newsvendor model）">🎮#317</a><a href="#algo-318" title="兑换环路与资源增殖（Bellman–Ford · Negative cycles）">🎮#318</a></div><article id="algo-313"><span class="pill green">🎮 含交互沙盒</span><section id="demo-313" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第三十五卷 · 经济、合作与集体选择</span>
+      <span class="tag tag-diff">编号 #313 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>313. 邻居门槛与 k 核剥离（k-core decomposition）</h2>
+    <p class="chapter-lead">一名成员离开，能让整条街的店铺都关门吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-313.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">谁一走，整团人都会散</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v313-canvas" class="demo-canvas" width="640" height="400" aria-label="谁一走，整团人都会散。点任意成员让他先离开。把门槛从 2 改成 3，逐轮剥离或播放，再换另一侧同样试一次。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点任意成员让他先离开。把门槛从 2 改成 3，逐轮剥离或播放，再换另一侧同样试一次。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>点内数字是当前邻居数。红点下一轮同时离开，叉号是已离开的成员。调门槛会从刚才选中的人重新推演。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>让公会、商圈或生态群落产生能提前推断的连锁衰退。一轮内统一按轮初的邻居数判断。适合模拟成员互相依赖的群体，未计算关系的亲疏或重新交友。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>反复移除邻居数低于门槛的点。离开的人不再计入他人的邻居，直到剩下的点都满足门槛。</p><p>把所有邻居数不够的成员放进队列。移走一人，只需给他的邻居各减一，刚跌破门槛的再排到队尾。规则只允许退出时，不同的处理顺序会留下相同的核心。</p>
+      <p><strong>对照阅读　</strong><a href="vol-15.html#algo-147">第 147 节 · 体素结构连通与悬空垮塌</a>　体素要有路连到地基，这里只看还剩多少直接邻居。　·　<a target="_blank" rel="noopener noreferrer" href="https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.core.k_core.html">延伸阅读 · 核剥离</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>灯火街区</strong>　每家店至少要有两家相邻店铺营业才肯开灯。玩家只有一次搬店机会，怎样让孤零零的支路接成一个能撑过淡季的环？</p></div>
+  </div>
+</section>
+</article><article id="algo-314"><span class="pill green">🎮 含交互沙盒</span><section id="demo-314" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第三十五卷 · 经济、合作与集体选择</span>
+      <span class="tag tag-diff">编号 #314 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>314. 公共品博弈（Public goods game）</h2>
+    <p class="chapter-lead">公共池明明会翻倍，为什么每个人都舍不得多出一枚币？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-314.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">公共池翻倍后，谁拿得最多</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v314-canvas" class="demo-canvas" width="640" height="400" aria-label="公共池翻倍后，谁拿得最多。保持其他三人的出资不动，把自己的投入从 0 拉到 10，再调高倍率。点「大家都出满」看另一种分配。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　保持其他三人的出资不动，把自己的投入从 0 拉到 10，再调高倍率。点「大家都出满」看另一种分配。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>每行绿条是自己留下的币，金条是公共池分回来的币。所有人都分到同一份公共收益。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>给合作建造设计出力和搭便车的矛盾，检验共享奖励是否足够。这里允许分到小数。倍率大于 1 时多投有利全队，超过 4 才能让自己每多投一枚也多赚。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>四人各有十枚币。投到公共池的币翻倍后由四人均分，没投入的币自己保留。</p><p>四人均分时，自己多投一枚，公共池多出两枚，自己只能拿回半枚。全队合计多了一枚，自己却净少半枚。调高倍率，看个人多投一枚的收益何时由负转正。</p>
+      <p><strong>对照阅读　</strong><a href="vol-07.html#algo-61">第 61 节 · 重复囚徒困境与声誉博弈</a>　那一节是两人反复选择合作或背叛，这里多人决定各出多少。　·　<a target="_blank" rel="noopener noreferrer" href="https://environmentalpolicy.ucdavis.edu/sites/g/files/dgvnsk6866/files/2019-02/Breeding%20Cooperation%20ASU%20Final.pdf#page=5">延伸阅读 · 公共品</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>山谷水渠</strong>　村民每天决定留多少水给自家菜地、送多少进公共渠。把渠修长能惠及更多户，也会摊薄每家的回报，扩建前得先谈好出水规则。</p></div>
+  </div>
+</section>
+</article><article id="algo-315"><span class="pill green">🎮 含交互沙盒</span><section id="demo-315" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第三十五卷 · 经济、合作与集体选择</span>
+      <span class="tag tag-diff">编号 #315 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>315. 少数者博弈（Minority game）</h2>
+    <p class="chapter-lead">这一轮最冷清的矿区，下一轮还值得去吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-315.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">去金矿还是去蓝矿</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v315-canvas" class="demo-canvas" width="640" height="400" aria-label="去金矿还是去蓝矿。先点矿区暗选，再点「翻开选择」。调高跟随上轮赢家的人数，连续玩几轮，看上一轮的冷门会不会变成热门。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　先点矿区暗选，再点「翻开选择」。调高跟随上轮赢家的人数，连续玩几轮，看上一轮的冷门会不会变成热门。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>21 人同时选择。金边标出你所在的位置，选人数较少一边的人各得 1 分。底部记录最近 12 轮。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>资源争夺不用固定稀有度，也能让玩家主动错峰。跟随者只知道上轮结果，其他人独立随机选择。第一轮没有历史。若全挤在同一边，本轮无人得分。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>奇数人同时二选一，只有人数较少的一边得分。每个人都在猜测别人会去哪里。</p><p>每个人同时暗选，结算时才公开人数。上一轮的胜方成了信号，但所有人都看得见这个信号。跟随者一多，原本有利的判断就可能反过来。</p>
+      <p><strong>对照阅读　</strong><a href="vol-07.html#algo-65">第 65 节 · 投票机制与群体政治算法</a>　投票决定集体结果。这里每个人的收益取决于是否挤在同一边。　·　<a target="_blank" rel="noopener noreferrer" href="https://ccl.northwestern.edu/netlogo/models/MinorityGame">延伸阅读 · 少数者</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>两条渡船</strong>　最后两班渡船同时开走，只有乘客少的那艘能赶在落潮前离港。每轮只能看昨天的客流，同行者也会读这张告示。</p></div>
+  </div>
+</section>
+</article><article id="algo-316"><span class="pill green">🎮 含交互沙盒</span><section id="demo-316" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第三十五卷 · 经济、合作与集体选择</span>
+      <span class="tag tag-diff">编号 #316 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>316. 自私路由与布雷斯悖论（Braess’s paradox）</h2>
+    <p class="chapter-lead">多了一条免费捷径，为什么大家都晚到了？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-316.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">多开一条近路，大家反而更慢？</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v316-canvas" class="demo-canvas" width="640" height="400" aria-label="多开一条近路，大家反而更慢？。打开或关闭捷径，点「重新出发」观察司机逐个改道。切到「统一调度」，比较相同路网上的平均用时。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　打开或关闭捷径，点「重新出发」观察司机逐个改道。切到「统一调度」，比较相同路网上的平均用时。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>每条边标明车辆数和分钟数。蓝路每多一辆就慢一分钟，金路固定耗时，绿色捷径单向免费。没人能单独改道省时即稳定。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>让玩家用封路、限行或改变入口的方式影响整座城市。只比较三条无环路线，每次一位司机改道，并把自己计入新路线。统一调度枚举所有分法，取总用时最短的一组。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>部分路段越挤越慢。每个司机独自挑最快的路，稳定后全体用时反而可能比没有捷径时更长。</p><p>四十辆车分走两条路，每路二十辆，若各有一段固定耗时 45 分钟、一段耗时等于车数，单程就是 65 分钟。捷径把两段拥堵路接起来，全部改走捷径后可能变成 40＋40 分钟。此时独自换路反而要 85 分钟。</p>
+      <p><strong>对照阅读　</strong><a href="vol-15.html#algo-144">第 144 节 · 物流派单与车辆路径优化</a>　那一节统一规划车队，这里每个司机各自选路，互相改变用时。　·　<a target="_blank" rel="noopener noreferrer" href="https://supernet.isenberg.umass.edu/facts/braess.html">延伸阅读 · 路网</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>节日散场</strong>　玩家只能封一条街。每条小路看起来都在帮人省时间，公告一发出去，所有司机却会重新选路。要等大家改完道，才能看到这一招是否奏效。</p></div>
+  </div>
+</section>
+</article><article id="algo-317"><span class="pill green">🎮 含交互沙盒</span><section id="demo-317" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第三十五卷 · 经济、合作与集体选择</span>
+      <span class="tag tag-diff">编号 #317 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>317. 报童模型与单次备货（Newsvendor model）</h2>
+    <p class="chapter-lead">明早只有一次烤面包的机会，做平均销量那么多就够了吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-317.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">明早该烤多少面包</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v317-canvas" class="demo-canvas" width="640" height="400" aria-label="明早该烤多少面包。拖动竖线定备货量，改下面四种客流，各有四分之一机会。把隔夜回收价调高，观察最高点怎么移动。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动竖线定备货量，改下面四种客流，各有四分之一机会。把隔夜回收价调高，观察最高点怎么移动。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>每个小摊按一种客流结算，红色是亏损。曲线为四种结果的平均值，金色区间里的备货量都能达到最高期望利润。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>用来判断经营游戏里囤货是否总比保守经营划算。每位顾客最多买一个，开门后不能补货。这里只求平均利润最高，不限制一天最多能承受多少亏损。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>只能提前备一次货。根据需求分布、缺一件的损失和剩一件的损失，比较不同库存的期望利润。</p><p>多烤一份卖不掉，损失是成本减去回收价。少烤一份本能卖出，损失是售价减去成本。把两种损失放到可能出现的客流里逐一计算，最合算的库存未必接近平均客流。</p>
+      <p><strong>对照阅读　</strong><a href="vol-15.html#algo-149">第 149 节 · 看板拉动式供需调度</a>　看板触发后还能补货，报童模型处理当天无法再补货的选择。　·　<a target="_blank" rel="noopener noreferrer" href="https://www.columbia.edu/~gmg2/4000/pdf/lect_07.pdf#page=1">延伸阅读 · 备货</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>灯会摊主</strong>　天亮前决定一天的备货。邻摊愿意收走剩点心，价格却每天变。哪怕顾客人数的规律没变，一句回收承诺也可能改变最好的选择。</p></div>
+  </div>
+</section>
+</article><article id="algo-318"><span class="pill green">🎮 含交互沙盒</span><section id="demo-318" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-soc">第三十五卷 · 经济、合作与集体选择</span>
+      <span class="tag tag-diff">编号 #318 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>318. 兑换环路与资源增殖（Bellman–Ford · Negative cycles）</h2>
+    <p class="chapter-lead">金币换木材，木材换石料，石料再换金币，绕一圈会多出钱吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-318.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">金币换一圈，真的会变多吗</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v318-canvas" class="demo-canvas" width="640" height="400" aria-label="金币换一圈，真的会变多吗。调三条单向兑换率和每步手续费。出现亮环后点「走一步」三次，或让 100 金币直接换一圈。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　调三条单向兑换率和每步手续费。出现亮环后点「走一步」三次，或让 100 金币直接换一圈。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>每条边的权重是扣费后汇率的负对数。三轮松弛后仍能降低距离就有负环。下方账本逐步向下取整。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>检查合成、拆解和商店回收一起开放后，会不会产生无限资源。本例只有一个单向闭环，汇率不随库存改变。小额取整可能吃掉全部利润，还要检查限购、库存和起始资金。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>按固定比例反复兑换，把扣除比例手续费后的汇率取负对数。沿环相加为负，就找到了账面盈利路线。</p><p>把每一步实际收到的比例相乘，超过一就有账面增益。将各比例取负对数，连乘变成相加。反复尝试沿每条边降低总代价，经过足够多轮还能下降，就能沿前驱找到负环。最后还要按游戏的取整规则实走一遍。</p>
+      <p><strong>对照阅读　</strong><a href="vol-07.html#algo-64">第 64 节 · 动态供需与自动做市商公式</a>　那一节按库存改变价格，这里在固定兑换表中找能获利的闭环。　·　<a target="_blank" rel="noopener noreferrer" href="https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/Arbitrage.html">延伸阅读 · 兑换环</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>边城审计员</strong>　三家行会同时打折。玩家只能改一笔手续费，要堵住所有能凭空生钱的路线，同时让普通商队还愿意做买卖。</p></div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-34.html">← 上一卷</a><a href="vol-36.html">下一卷 →</a></footer><script src="assets/book-lab.js"></script><script src="assets/sandbox-loader.js"></script></body></html>

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第三十一卷：地形、轮廓与空间取样（289–294）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-30.html">← 上一卷</a><a href="vol-32.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第三十一卷：地形、轮廓与空间取样（289–294）</h1><span class="pill green">🎮 含交互沙盒</span><p>画好一张粗略的地图，怎样把它变成可以探索的世界？一张手画地图，要经得起角色从缝里钻过去、子弹擦墙飞过、水从低处漫出来。先在第 289 节画一条很细的路，再到第 293 节比较隔墙相望的两个补给站到底离得有多远。</p>
+<div class="anchors"><a href="#algo-289" title="形态学开闭运算（Morphological opening &amp; closing）">🎮#289</a><a href="#algo-290" title="耳切法三角剖分（Ear clipping）">🎮#290</a><a href="#algo-291" title="网格射线遍历（Grid DDA）">🎮#291</a><a href="#algo-292" title="洼地填充与溢流高度（Priority-Flood）">🎮#292</a><a href="#algo-293" title="按路程做最远点采样（Farthest-first traversal）">🎮#293</a><a href="#algo-294" title="最小包围圆（Minimum enclosing circle）">🎮#294</a></div><article id="algo-289"><span class="pill green">🎮 含交互沙盒</span><section id="demo-289" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三十一卷 · 地形、轮廓与空间取样</span>
+      <span class="tag tag-diff">编号 #289 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>289. 形态学开闭运算（Morphological opening &amp; closing）</h2>
+    <p class="chapter-lead">手画的墙上漏了几条缝，能补上缝又保住门吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-289.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">细桥和断墙</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v289-canvas" class="demo-canvas" width="640" height="400" aria-label="细桥和断墙。拖动画笔画墙或擦出缝。切换先缩或先扩，再改变模板的形状和半径。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动画笔画墙或擦出缝。切换先缩或先扩，再改变模板的形状和半径。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>左边是原图，右边是处理结果。红色标出消失的格子，绿色标出补上的格子。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>适合清理手绘地形和随机洞穴，避免小碎点干扰后续判定。清理洞穴前先量一量最窄的通道。模板太大，会连设计好的细桥也抹掉。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>白区先缩再扩能去掉细刺，先扩再缩能补窄缝。模板形状与大小决定哪些细节会留下。</p><p>让一个小模板在白区上滑动。模板完全放得下才保留中心点，白区就会缩小。只要覆盖一点白就留下中心，白区便会扩大。先缩后扩时，已经消失的细刺往往长不回来。</p>
+      <p><strong>对照阅读　</strong><a href="vol-05.html#algo-49">第 49 节 · 多边形布尔运算与实时地形切割</a>　布尔运算按两块形状求交并差，这里按局部粗细处理整张图。　·　<a target="_blank" rel="noopener noreferrer" href="https://scikit-image.org/docs/stable/auto_examples/applications/plot_morphology.html">延伸阅读 · 开闭运算</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>潮间带</strong>　小岛每晚都会被海水削掉一圈，退潮时再长回一圈。你只有几块礁石，得把最细的桥墩补厚，才能保住清晨的退路。</p></div>
+  </div>
+</section>
+</article><article id="algo-290"><span class="pill green">🎮 含交互沙盒</span><section id="demo-290" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三十一卷 · 地形、轮廓与空间取样</span>
+      <span class="tag tag-diff">编号 #290 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>290. 耳切法三角剖分（Ear clipping）</h2>
+    <p class="chapter-lead">月牙形的屋顶，怎么铺三角瓦才不会盖住中间的空地？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-290.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">月牙不该被填满</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v290-canvas" class="demo-canvas" width="640" height="400" aria-label="月牙不该被填满。点「剪下一角」逐步剪完月牙，再切换到扇形连线。也可以点「自己画」，沿轮廓依次点出顶点后闭合。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点「剪下一角」逐步剪完月牙，再切换到扇形连线。也可以点「自己画」，沿轮廓依次点出顶点后闭合。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>金色三角是下一刀，彩色部分是已剪下的面。扇形法把所有角连到起点，面积多出的部分暴露了重叠或越界。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>把手绘形状变成能绘制、能碰撞的三角形，保住凹进去的边界。只处理没有孔洞、没有自交的简单多边形。导入手绘轮廓时先清除重复点和多余的共线点。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>沿没有自交和孔洞的多边形，找一个不包住别的顶点的凸角，剪下三角形后继续。</p><p>沿边界依次取三个相邻顶点，先核对转向，再排除三角形里还含其他顶点的情况。每剪下一只耳朵，边界就少一个点。没有孔洞的简单多边形有 n 个顶点时，最后得到 n−2 个三角形。</p>
+      <p><strong>对照阅读　</strong><a href="vol-03.html#algo-24">第 24 节 · Voronoi 图 + Delaunay 三角剖分 + 最小生成树</a>　那一节从散点建立三角网，这里给定了必须保留的边界。　·　<a target="_blank" rel="noopener noreferrer" href="https://www.geometrictools.com/Documentation/TriangulationByEarClipping.pdf#page=2">延伸阅读 · 耳切法</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>一刀一片</strong>　沿纸影轮廓剪下三角片，三角片的面积决定船帆大小。哪怕第一刀剪得合法，也可能提前用掉后面需要的长边。</p></div>
+  </div>
+</section>
+</article><article id="algo-291"><span class="pill green">🎮 含交互沙盒</span><section id="demo-291" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三十一卷 · 地形、轮廓与空间取样</span>
+      <span class="tag tag-diff">编号 #291 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>291. 网格射线遍历（Grid DDA）</h2>
+    <p class="chapter-lead">光线擦过墙角时，为什么沿线每隔几步检查一次会漏掉墙？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-291.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">墙角漏掉的那一格</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v291-canvas" class="demo-canvas" width="640" height="400" aria-label="墙角漏掉的那一格。拖动金色终点扫过墙角，拉长采样步长。切到「改墙」点格子，再查看第一块命中的墙。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动金色终点扫过墙角，拉长采样步长。切到「改墙」点格子，再查看第一块命中的墙。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>蓝色是逐格走过的区域，白点是等距采样。红墙被穿过却没有采到，金框标记射线最先遇到的墙。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>给挖掘、格子视线和射击判定找到第一块被穿过的地形。挖掘或射击通常在首面墙停止。这里让线穿透以便统计，穿过格角时只计对角一格。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>分别算射线下次越过横线和竖线的时刻。先跨较早的一条，同时到达就斜跨一格。</p><p>射线从当前格出发，到下一条竖边和横边各需一段路。先到哪条就跨哪条，再更新那个方向的距离。即使只穿过一格里极短的一截，逐边前进也有机会把它记下来。</p>
+      <p><strong>对照阅读　</strong><a href="vol-05.html#algo-41">第 41 节 · 2D 光线投射与动态视野阴影</a>　那一节求射线与墙段交点，这里直接列出射线穿过的格子。　·　<a target="_blank" rel="noopener noreferrer" href="https://lodev.org/cgtutor/raycasting">延伸阅读 · 穿格</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>地底钻探</strong>　钻头沿直线穿过土层，每进一个格子都要付代价。调整发射角度，让它擦过宝石矿的角，又少碰几块耗电的硬岩。</p></div>
+  </div>
+</section>
+</article><article id="algo-292"><span class="pill green">🎮 含交互沙盒</span><section id="demo-292" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三十一卷 · 地形、轮廓与空间取样</span>
+      <span class="tag tag-diff">编号 #292 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>292. 洼地填充与溢流高度（Priority-Flood）</h2>
+    <p class="chapter-lead">只准挖低一格坝顶，应该选最深的水旁边，还是最低的缺口？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-292.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">挖开哪一格最能泄洪</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v292-canvas" class="demo-canvas" width="640" height="400" aria-label="挖开哪一格最能泄洪。点坝顶把这一格挖低，或切到「筑坝」补高。用「记下水量」保存比较基准，再换个位置挖。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点坝顶把这一格挖低，或切到「筑坝」补高。用「记下水量」保存比较基准，再换个位置挖。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>格内数字是地面高度。蓝格越深，积水越多。金框是最后改动的位置，右侧剖面显示这一行的地面和水位。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>可以生成湖泊，也能把开渠泄洪变成能预判后果的选择。边界都能排水，假设降雨足够填满洼地。这里算蓄水上限，不模拟水流速度。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>从可排水的边界出发，每次处理最低的边缘。遇到更低的内洼，就记下它通向外界所需的最低水位。</p><p>从地图外缘把可以排水的格子按高度排队，先处理最低的一格。向内走到更低处时，水必须涨到沿途的门槛才流得出去。把各格门槛高度减去原地面高度，再相加，就得到满蓄水量。</p>
+      <p><strong>对照阅读　</strong><a href="vol-03.html#algo-28">第 28 节 · 水力与热力侵蚀模拟</a>　侵蚀会改变地貌，这里固定地形求积水深度和出口高度。　·　<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/1511.04463">延伸阅读 · 填洼</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>一锹泄洪</strong>　山谷里一边是村落，一边是缺水的稻田。只给一锹土，既要降低上游水位，又要保住留给旱季的蓄水池。</p></div>
+  </div>
+</section>
+</article><article id="algo-293"><span class="pill green">🎮 含交互沙盒</span><section id="demo-293" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三十一卷 · 地形、轮廓与空间取样</span>
+      <span class="tag tag-diff">编号 #293 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>293. 按路程做最远点采样（Farthest-first traversal）</h2>
+    <p class="chapter-lead">墙后就有补给站，为什么还要走半张地图？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-293.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">隔墙看得见，走到要多久</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v293-canvas" class="demo-canvas" width="640" height="400" aria-label="隔墙看得见，走到要多久。在任一张图点第一站。用「添一站」逐次放到四站，看看两种选址方法把最后一站放在哪儿。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　在任一张图点第一站。用「添一站」逐次放到四站，看看两种选址方法把最后一站放在哪儿。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>金色数字是设站顺序。红点标出最远的居民，白线是去最近一站的走法。两侧指标都按绕墙后的实际步数算。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>给出生点、存档点和资源点找位置，避免隔墙很近却要绕半张图。用来快速安排补给点。第一站的位置会影响结果，这种逐次选择不保证全局最优。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>每次把新站点放在离最近已有站点仍最远的可达位置，距离按实际可走的路线算。</p><p>对每个可达格求到最近站点的路程。找出其中最大的一个，把新站放在那里，再更新距离。它优先缩短最坏的一段路，第一站不同，最后的布点也可能不同。</p>
+      <p><strong>对照阅读　</strong><a href="vol-03.html#algo-23">第 23 节 · 泊松盘采样</a>　泊松盘限制直线间距，这里逐次照顾离服务点最远的地区。　·　<a target="_blank" rel="noopener noreferrer" href="https://cseweb.ucsd.edu/~dasgupta/291-geom/kcenter.pdf#page=2">延伸阅读 · 最远点</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>夜行驿站</strong>　每开一家旅店，最偏远的村庄就会提出下一份申请。玩家能提前修一段路，从而改变后续旅店的落点。</p></div>
+  </div>
+</section>
+</article><article id="algo-294"><span class="pill green">🎮 含交互沙盒</span><section id="demo-294" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-gen">第三十一卷 · 地形、轮廓与空间取样</span>
+      <span class="tag tag-diff">编号 #294 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>294. 最小包围圆（Minimum enclosing circle）</h2>
+    <p class="chapter-lead">把队伍里最靠外的角色往里拉，护罩就一定能缩小吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-294.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">护罩要开多大</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v294-canvas" class="demo-canvas" width="640" height="400" aria-label="护罩要开多大。拖动一位队员，观察哪些人撑住了白色圆圈。调小护罩上限，再把散开的队员拉回来。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动一位队员，观察哪些人撑住了白色圆圈。调小护罩上限，再把散开的队员拉回来。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>白圈是最小包围圆，蓝色虚线是同心护罩的实际范围。金环标出决定白圈的两人或三人，红色表示有人露在外面。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>可算圆形救援范围，也能给允许旋转的多人镜头估计安全取景范围。此处只包住队员的中心点。若队员体积相同，护罩还要多留一个角色半径。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>用尽量小的圆罩住所有目标。通常只需盯住边界上的两三个关键点，就能确定圆心和半径。</p><p>两个点可以用连线作直径。第三个点如果落在圆外，就得换一对端点，或让三个点都压在同一圆周上。只移动圆内的角色而不动关键点，半径往往毫无变化。</p>
+      <p><strong>对照阅读　</strong><a href="vol-10.html#algo-98">第 98 节 · 领跑预测与死区摄像机</a>　那一节跟随单一目标，这里求整组目标的共同中心和覆盖半径。　·　<a target="_blank" rel="noopener noreferrer" href="https://www.cs.princeton.edu/courses/archive/spr10/cos226/assignments/SEC.html">延伸阅读 · 包围圆</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>最后一层护罩</strong>　护罩按面积耗电，移动最外面的人能省电，却可能让另一边暴露。玩家每回合只能给一名队员发一条移动指令。</p></div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-30.html">← 上一卷</a><a href="vol-32.html">下一卷 →</a></footer><script src="assets/book-lab.js"></script><script src="assets/sandbox-loader.js"></script></body></html>

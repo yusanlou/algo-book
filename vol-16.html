@@ -12,26 +12,376 @@
 <body id="top"><header class="topbar"><nav class="wrap">
 <a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-15.html">← 上一卷</a><a href="vol-17.html">下一卷 →</a>
 <a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
-</nav></header><main class="wrap"><h1>第十六卷：棋类、桌游与纸面机制数学（151–160）</h1><span class="pill red">🔗 Red Blob 延伸</span><p>核心关键词：<strong>不用显卡也能好玩一百年</strong>——桌游设计师在没有特效和音效的纸面上打磨出了人类最精纯的博弈机制，把它们搬进电子游戏往往能降维打击！</p>
-<div class="anchors"><a href="#algo-151" title="我切你挑公平分配算法（I Cut, You Choose）">#151</a><a href="#algo-152" title="播棋扩散与行动轮盘（Mancala &amp; Rondel）">#152</a><a href="#algo-153" title="橡胶带负反馈与追赶机制（Rubber-Banding &amp; Catch-Up）">#153</a><a href="#algo-154" title="多联骨牌空间拼装（Polyomino Tiling）">#154</a><a href="#algo-155" title="公共时间轨顺位机制（Time Track Turn Order）">#155</a><a href="#algo-156" title="骰子工人放置与改面术（Dice Worker Placement）">#156</a><a href="#algo-157" title="非对称隐藏身份与推理矩阵（Hidden Role &amp; Deduction Matrix）">#157</a><a href="#algo-158" title="帕累托最优前沿平衡法（Pareto Frontier Design）">#158</a><a href="#algo-159" title="图着色与冲突约束（Graph Coloring / 四色定理）">#159</a><a href="#algo-160" title="组合博弈与必胜态计算（Nim-Sum &amp; P/N Positions）">#160</a></div><article id="algo-151"><div class="entry"><div class="line"><b>#151</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>我切你挑公平分配算法（I Cut, You Choose）</h2><dl><dt>大白话原理</dt><dd>怎么把一堆价值各异的宝物公平分给两个人？<strong>A 负责切分成两堆，B 先选走一堆</strong>！A 为了避免 B 把大头拿走，只能绞尽脑汁切得两堆“在自己眼里同样香、又都藏着小算盘”。</dd><dt>涌现魔力</dt><dd>零随机、零复杂规则，却把每次“开宝箱/选肉鸽奖励/联机分赃”变成了极度烧脑又笑料百出的心理攻防战！</dd><dt>神作参考</dt><dd>经典桌游 <strong>《花见小路》</strong>、《Piece o&#x27; Cake》、《New York Slice》。</dd><dt>玩法脑洞</dt><dd><strong>与魔鬼分赃的肉鸽宝箱</strong>——每次过关开出 6 件宝物+2 张诅咒，你亲手把它们分成两堆，让贪婪的魔鬼 AI 挑走一堆，剩下的归你；你得猜透魔鬼的偏好，把诅咒巧妙塞进它最爱的神装里坑它！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-152"><div class="entry"><div class="line"><b>#152</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>播棋扩散与行动轮盘（Mancala &amp; Rondel）</h2><dl><dt>大白话原理</dt><dd>• <strong>播棋（Mancala）</strong>：抓起一格里所有筹码，顺时针挨个每格放一颗，最后一颗落在哪格就发动哪格的强力动作！<br>• <strong>Rondel 行动轮</strong>：把 8 种核心动作排成一圈轮盘，每次走 1~3 格免费、想跳过太远就得额外花钱！</dd><dt>涌现魔力</dt><dd>彻底打破“每回合无脑复读最强一招”的枯燥感，让玩家像拨动精密怀表齿轮一样提前 3 步算计节奏！</dd><dt>神作参考</dt><dd>桌游神作《图拉真（Trajan）》、《帝王世纪》、《大西部之路》。</dd><dt>玩法脑洞</dt><dd><strong>播棋连招 RPG</strong>——你的技能栏是一个 6 格播棋圆盘，往格子里撒能量豆触发连锁技能，能量豆刚好停在终极格时还能触发额外回合！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-153"><div class="entry"><div class="line"><b>#153</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>橡胶带负反馈与追赶机制（Rubber-Banding &amp; Catch-Up）</h2><dl><dt>大白话原理</dt><dd>多人对战或长局策略最怕“滚雪球”（第 5 分钟落后的玩家后面 20 分钟彻底没希望）。引入<strong>负反馈数学机制</strong>：领先者道具池变保守、行动顺序排最后、资源维护费按平方递增；落后者获得高爆发追赶道具或优先选位权。</dd><dt>涌现魔力</dt><dd>整局比赛从头到尾紧咬比分、充满最后一秒极限翻盘的戏剧张力！</dd><dt>神作参考</dt><dd><strong>《马里奥赛车》</strong>（蓝龟壳与无敌星概率表）、经典桌游 <strong>《电力公司（Power Grid）》</strong>。</dd><dt>玩法脑洞</dt><dd><strong>“故意装弱”控分博弈</strong>——让“垫底者优先挑下一轮宝物”成为明牌规则，高手甚至会刻意在前几回合藏拙压分，只为在关键回合抢下翻盘神器！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-154"><div class="entry"><div class="line"><b>#154</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>多联骨牌空间拼装（Polyomino Tiling）</h2><dl><dt>大白话原理</dt><dd>用 3~5 个小方块拼出的各种几何形状（I、L、T、Z、十字、凹字），每个形状自带属性和相邻加成（如“贴着火炉的剑攻击+2”），逼着玩家在奇形怪状的棋盘里旋转腾挪。</dd><dt>涌现魔力</dt><dd>把枯燥的“装备属性面板”变成视觉直观、人人 3 秒看懂、越拼越上瘾的立体俄罗斯方块构筑！</dd><dt>神作参考</dt><dd><strong>《拼布艺术（Patchwork）》</strong>、《幽港迷城》、《背包英雄》、《星际飞船拼装类游戏》。</dd><dt>玩法脑洞</dt><dd><strong>俄罗斯方块式魔法书/飞船内部</strong>——你打到的每个新法术都是一块奇形怪状的多联骨牌，必须严丝合缝塞进有限的魔法书页里，甚至能让两块骨牌的“接口符文”精准对齐触发合体大招！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-155"><div class="entry"><div class="line"><b>#155</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>公共时间轨顺位机制（Time Track Turn Order）</h2><dl><dt>大白话原理</dt><dd>扔掉死板的“你动一次、我动一次”！在屏幕上方放一条公共时间轴：轻攻击只往前走 2 格、蓄力大招要走 9 格——<strong>永远轮到时间轴上排在最尾巴的人立刻行动！</strong></dd><dt>涌现魔力</dt><dd>瞬间多出极深的节奏博弈——你可以连砍 4 刀把对手打断，或者赌一把放个 10 格超长吟唱大招，眼睁睁看着对手趁机连动 3 次冲到你脸上！</dd><dt>神作参考</dt><dd><strong>《拼布艺术》</strong>、《东海道》、《最终幻想 X》CTB 战斗、《星际叛乱者》。</dd><dt>玩法脑洞</dt><dd><strong>可篡改时间轨的战斗</strong>——设计“击退敌人时间轴 4 格”“把两个敌人的时间点撞在一起引发内讧”等直接拿时间轴当战场的神技！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-156"><div class="entry"><div class="line"><b>#156</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>骰子工人放置与改面术（Dice Worker Placement）</h2><dl><dt>大白话原理</dt><dd>传统游戏掷骰子是“掷大赢、掷小输”（纯看脸）；现代桌游神来之笔是<strong>先把骰子全掷出来，再把不同点数当成“钥匙”摆进不同卡槽</strong>（比如 1 点能触发极强特殊技能、偶数能回血、还能花装备把 2 翻面成 5 或把 6 拆成两个 3）！</dd><dt>涌现魔力</dt><dd>既保留了摇骰子那一秒的心跳随机惊喜，又把 90% 的胜负交回给玩家的精妙调度与“变废为宝”的智力爽感！</dd><dt>神作参考</dt><dd><strong>《骰子地下城（Dicey Dungeons）》</strong>、《公民沉睡者（Citizen Sleeper）》、《Astrea》、《勃艮第城堡》。</dd><dt>玩法脑洞</dt><dd><strong>把骰子做成“实体物理积木”</strong>——不仅能改点数，还能把骰子塞进熔炉烧成永久加权骰子、或者给某一面贴上“爆炸贴纸”！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div><a class="pill red" href="https://www.redblobgames.com/articles/probability/damage-rolls.html" target="_blank" rel="noopener">🔗 Red Blob Games 交互延伸</a></article><article id="algo-157"><div class="entry"><div class="line"><b>#157</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>非对称隐藏身份与推理矩阵（Hidden Role &amp; Deduction Matrix）</h2><dl><dt>大白话原理</dt><dd>把玩家分成信息不对称的阵营（少数知情坏人 vs 多数盲眼好人），给不同角色发极少量碎片化的私有信息与查验能力，在有限轮次内通过投票、站队与逻辑矛盾抓出内鬼。</dd><dt>涌现魔力</dt><dd>极少的规则就能撑起几百小时的社交勾心斗角；即便做成<strong>纯单机版</strong>，给 AI 加上“怀疑度矩阵”和“撒谎策略”也极其好玩！</dd><dt>神作参考</dt><dd><strong>《Among Us》</strong>、《血染钟楼》、《古诺希亚（Gnosia）》（把狼人杀做成神级单机肉鸽！）、《阿瓦隆》。</dd><dt>玩法脑洞</dt><dd><strong>单机飞船抓内鬼肉鸽</strong>——像《古诺希亚》一样，10 名各带独立性格参数的 AI 船员互相猜忌飙戏，玩家用 15 分钟一局高速循环体验百种身份反转！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article><article id="algo-158"><div class="entry"><div class="line"><b>#158</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>帕累托最优前沿平衡法（Pareto Frontier Design）</h2><dl><dt>大白话原理</dt><dd>策略游戏平衡的数学秘诀——把所有兵种/武器按多个维度（攻、防、速、射程、造价）画在坐标系里，确保<strong>没有任何一个单位在所有维度上被另一个单位全面碾压</strong>；每一个设计都稳稳站在“帕累托前沿曲线”上（多一点攻，必少一点防或贵一点钱）。</dd><dt>涌现魔力</dt><dd>彻底消灭“垃圾废牌”和“唯一版本答案”，让每一种奇怪的流派都能在特定战局下闪闪发光！</dd><dt>神作参考</dt><dd>《星际争霸》、《陷阵之志（Into the Breach）》、《杀戮尖塔》。</dd><dt>玩法脑洞</dt><dd>设计游戏里的武器/技能库时，写一个小脚本自动检查“有没有哪把枪被另一把全面上位替代”，逼自己给弱势装备加上独一无二的机制维！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-159"><div class="entry"><div class="line"><b>#159</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>图着色与冲突约束（Graph Coloring / 四色定理）</h2><dl><dt>大白话原理</dt><dd>给一张任意连接的关系图上的每个节点涂色，要求<strong>任何一条边相连的两个节点绝不能同色</strong>（数学著名的四色定理证明平面地图最多只需 4 种颜色）。</dd><dt>涌现魔力</dt><dd>把极其抽象的图论难题，包装成直观又烧脑的“元素相克排布”“仇敌绝不能住隔壁”“同频信号塔不能相邻干扰”玩法！</dd><dt>神作参考</dt><dd>频谱分配益智游戏、城市分区解谜、电路/魔法阵布线。</dd><dt>玩法脑洞</dt><dd><strong>魔法旅馆排房师</strong>——今晚住进火龙、冰精灵、吸血鬼、狼人和圣骑士，每对仇敌只要住相邻房间就会半夜拆楼，你必须在有限的客房连通图里把全员安顿好！</dd><dt>上手难度</dt><dd>★☆☆☆☆</dd></dl></div></article><article id="algo-160"><div class="entry"><div class="line"><b>#160</b>
-<span class="pill">📝 词条卡（待升级沙盒）</span></div>
-<h2>组合博弈与必胜态计算（Nim-Sum &amp; P/N Positions）</h2><dl><dt>大白话原理</dt><dd>在无随机、信息全透明的双人轮流对抗游戏里（如经典“多堆取石子 Nim”），棋盘上的每一个局面都可以严格分为 <strong>N 态（先手必胜）</strong> 和 <strong>P 态（后手必胜）</strong>；经典 Nim 只要算出所有堆数量的<strong>二进制异或（XOR）</strong>，就能瞬间一眼看穿哪步必胜！</dd><dt>涌现魔力</dt><dd>帮你精确设计出既简单到 10 秒能学会、又藏着“原来只要留给对手对称局面就必赢”的精妙迷你对弈小游戏！</dd><dt>神作参考</dt><dd>《巫师 3》酒馆小游戏思路、各类 RPG 内置酒馆棋牌、《神来之笔》数学益智。</dd><dt>玩法脑洞</dt><dd>把酒馆里的赌局小游戏用 P/N 态数学严格设计好，让真正动脑悟出必胜规律的玩家能够靠真本事横扫全城赌王！</dd><dt>上手难度</dt><dd>★★☆☆☆</dd></dl></div></article></main>
-<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-15.html">← 上一卷</a><a href="vol-17.html">下一卷 →</a></footer></body></html>
+</nav></header><main class="wrap"><h1>第十六卷：棋类、桌游与纸面机制数学（151–160）</h1><span class="pill green">🎮 含交互沙盒</span><span class="pill red">🔗 Red Blob 延伸</span><p>核心关键词：<strong>不用显卡也能好玩一百年</strong>——桌游设计师在没有特效和音效的纸面上打磨出了人类最精纯的博弈机制，把它们搬进电子游戏往往能降维打击！</p>
+<div class="anchors"><a href="#algo-151" title="我切你挑公平分配算法（I Cut, You Choose）">🎮#151</a><a href="#algo-152" title="播棋扩散与行动轮盘（Mancala &amp; Rondel）">🎮#152</a><a href="#algo-153" title="橡胶带负反馈与追赶机制（Rubber-Banding &amp; Catch-Up）">🎮#153</a><a href="#algo-154" title="多联骨牌空间拼装（Polyomino Tiling）">🎮#154</a><a href="#algo-155" title="公共时间轨顺位机制（Time Track Turn Order）">🎮#155</a><a href="#algo-156" title="骰子工人放置与改面术（Dice Worker Placement）">🎮#156</a><a href="#algo-157" title="非对称隐藏身份与推理矩阵（Hidden Role &amp; Deduction Matrix）">🎮#157</a><a href="#algo-158" title="帕累托最优前沿平衡法（Pareto Frontier Design）">🎮#158</a><a href="#algo-159" title="图着色与冲突约束（Graph Coloring / 四色定理）">🎮#159</a><a href="#algo-160" title="组合博弈与必胜态计算（Nim-Sum &amp; P/N Positions）">🎮#160</a></div><article id="algo-151"><span class="pill green">🎮 含交互沙盒</span><section id="demo-151" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十六卷 · 桌游与策略</span>
+      <span class="tag tag-diff">编号 #151 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>151. 我切你挑公平分配算法（I Cut, You Choose）</h2>
+    <p class="chapter-lead">你来分，另一位玩家先挑。能让两个人都觉得自己至少拿到一半吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-151.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">两堆宝石</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v151-canvas" class="demo-canvas" width="640" height="400" aria-label="两堆宝石。点宝石让它在两堆之间移动。上面是你的估值，下面是对方的。分好后请对方先挑。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点宝石让它在两堆之间移动。上面是你的估值，下面是对方的。分好后请对方先挑。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>对方按自己的估值取较高的一堆。你能保证拿到的分数是自己眼中两堆价值的较小值。两个人口味不同，反而可能双赢。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>不可分割的宝石不一定刚好能平分。可以让切分者先看到最坏结果，再决定是否交换某件宝物。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>怎么把一堆价值各异的宝物公平分给两个人？<strong>A 负责切分成两堆，B 先选走一堆</strong>！A 为了避免 B 把大头拿走，只能绞尽脑汁切得两堆“在自己眼里同样香、又都藏着小算盘”。</p><p>零随机、零复杂规则，却把每次“开宝箱/选肉鸽奖励/联机分赃”变成了极度烧脑又笑料百出的心理攻防战！</p>
+      <p><strong>作品参考　</strong>经典桌游 <strong>《花见小路》</strong>、《Piece o&#x27; Cake》、《New York Slice》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>与魔鬼分赃的肉鸽宝箱</strong>——每次过关开出 6 件宝物+2 张诅咒，你亲手把它们分成两堆，让贪婪的魔鬼 AI 挑走一堆，剩下的归你；你得猜透魔鬼的偏好，把诅咒巧妙塞进它最爱的神装里坑它！</p></div>
+  </div>
+</section>
+</article><article id="algo-152"><span class="pill green">🎮 含交互沙盒</span><section id="demo-152" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十六卷 · 桌游与策略</span>
+      <span class="tag tag-diff">编号 #152 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>152. 播棋扩散与行动轮盘（Mancala &amp; Rondel）</h2>
+    <p class="chapter-lead">如果一格里有五颗棋子，抓起来顺时针播撒，最后会触发什么行动？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-152.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">八格行动轮</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v152-canvas" class="demo-canvas" width="640" height="400" aria-label="八格行动轮。在播棋里点有棋子的格子。切到行动轮后点目标格，比较免费走三格和付费抄近路。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　在播棋里点有棋子的格子。切到行动轮后点目标格，比较免费走三格和付费抄近路。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>播棋中一格的子越多，最后一颗落得越远。行动轮则限制移动距离，超过三格的部分每格收一枚币。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>在轮盘上预览落点和行动费用。播棋会改变下一轮的可选位置，行动轮会消耗未来的行动预算。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>• <strong>播棋（Mancala）</strong>：抓起一格里所有筹码，顺时针挨个每格放一颗，最后一颗落在哪格就发动哪格的强力动作！<br>• <strong>Rondel 行动轮</strong>：把 8 种核心动作排成一圈轮盘，每次走 1~3 格免费、想跳过太远就得额外花钱！</p><p>彻底打破“每回合无脑复读最强一招”的枯燥感，让玩家像拨动精密怀表齿轮一样提前 3 步算计节奏！</p>
+      <p><strong>作品参考　</strong>桌游神作《图拉真（Trajan）》、《帝王世纪》、《大西部之路》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>播棋连招 RPG</strong>——你的技能栏是一个 6 格播棋圆盘，往格子里撒能量豆触发连锁技能，能量豆刚好停在终极格时还能触发额外回合！</p></div>
+  </div>
+</section>
+</article><article id="algo-153"><span class="pill green">🎮 含交互沙盒</span><section id="demo-153" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十六卷 · 桌游与策略</span>
+      <span class="tag tag-diff">编号 #153 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>153. 橡胶带负反馈与追赶机制（Rubber-Banding &amp; Catch-Up）</h2>
+    <p class="chapter-lead">领先者本来每回合就能多走一步，追赶奖励应该给多大？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-153.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">追赶赛道</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v153-canvas" class="demo-canvas" width="640" height="400" aria-label="追赶赛道。让两位选手跑十轮，再给领跑者一次冲刺。调高追赶系数，留意是否会来回反超。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　让两位选手跑十轮，再给领跑者一次冲刺。调高追赶系数，留意是否会来回反超。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>每轮先看两人的距离，落后方额外前进「差距 × 追赶系数」，并受奖励上限限制。下图的正负值代表谁在前面。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>让奖励平滑变化，避免刻意掉到第二名反而更划算。对战游戏里可以把追赶设计成需要主动使用的机会。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>多人对战或长局策略最怕“滚雪球”（第 5 分钟落后的玩家后面 20 分钟彻底没希望）。引入<strong>负反馈数学机制</strong>：领先者道具池变保守、行动顺序排最后、资源维护费按平方递增；落后者获得高爆发追赶道具或优先选位权。</p><p>整局比赛从头到尾紧咬比分、充满最后一秒极限翻盘的戏剧张力！</p>
+      <p><strong>作品参考　</strong><strong>《马里奥赛车》</strong>（蓝龟壳与无敌星概率表）、经典桌游 <strong>《电力公司（Power Grid）》</strong>。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>“故意装弱”控分博弈</strong>——让“垫底者优先挑下一轮宝物”成为明牌规则，高手甚至会刻意在前几回合藏拙压分，只为在关键回合抢下翻盘神器！</p></div>
+  </div>
+</section>
+</article><article id="algo-154"><span class="pill green">🎮 含交互沙盒</span><section id="demo-154" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十六卷 · 桌游与策略</span>
+      <span class="tag tag-diff">编号 #154 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>154. 多联骨牌空间拼装（Polyomino Tiling）</h2>
+    <p class="chapter-lead">四种方块，能放满这只四乘四的旅行箱吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-154.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">旅行箱拼图</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v154-canvas" class="demo-canvas" width="640" height="400" aria-label="旅行箱拼图。先选右边的拼片，再点左边的格子定位。点已放好的拼片可以取回。卡住了可撤销或看一种拼法。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　先选右边的拼片，再点左边的格子定位。点已放好的拼片可以取回。卡住了可撤销或看一种拼法。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>每块拼片用几个相对格子表示。旋转时把横纵坐标换位并反转一轴，再把最左和最上的坐标移回零。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>先检查边界和重叠，再一次放下整片。允许撤销能让玩家放心尝试，也方便找出卡住自己的那一步。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>用 3~5 个小方块拼出的各种几何形状（I、L、T、Z、十字、凹字），每个形状自带属性和相邻加成（如“贴着火炉的剑攻击+2”），逼着玩家在奇形怪状的棋盘里旋转腾挪。</p><p>把枯燥的“装备属性面板”变成视觉直观、人人 3 秒看懂、越拼越上瘾的立体俄罗斯方块构筑！</p>
+      <p><strong>作品参考　</strong><strong>《拼布艺术（Patchwork）》</strong>、《幽港迷城》、《背包英雄》、《星际飞船拼装类游戏》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>俄罗斯方块式魔法书/飞船内部</strong>——你打到的每个新法术都是一块奇形怪状的多联骨牌，必须严丝合缝塞进有限的魔法书页里，甚至能让两块骨牌的“接口符文”精准对齐触发合体大招！</p></div>
+  </div>
+</section>
+</article><article id="algo-155"><span class="pill green">🎮 含交互沙盒</span><section id="demo-155" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十六卷 · 桌游与策略</span>
+      <span class="tag tag-diff">编号 #155 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>155. 公共时间轨顺位机制（Time Track Turn Order）</h2>
+    <p class="chapter-lead">打出一次蓄力重击，可能得等对手连动好几次。</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-155.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">谁的回合</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v155-canvas" class="demo-canvas" width="640" height="400" aria-label="谁的回合。给第一位角色选 9 格重击，再连续点 2 格轻击。看谁会先回到行动位。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　给第一位角色选 9 格重击，再连续点 2 格轻击。看谁会先回到行动位。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>三人的圆点表示下一次可以出手的时间。每次只移动刚才出手的人，最靠左的人先行动。同格时先到者先动。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>时间代价可以和伤害分开调。让玩家在出手前看到自己会排到谁后面，长时间等待就会成为可以预判的取舍。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>扔掉死板的“你动一次、我动一次”！在屏幕上方放一条公共时间轴：轻攻击只往前走 2 格、蓄力大招要走 9 格——<strong>永远轮到时间轴上排在最尾巴的人立刻行动！</strong></p><p>瞬间多出极深的节奏博弈——你可以连砍 4 刀把对手打断，或者赌一把放个 10 格超长吟唱大招，眼睁睁看着对手趁机连动 3 次冲到你脸上！</p>
+      <p><strong>作品参考　</strong><strong>《拼布艺术》</strong>、《东海道》、《最终幻想 X》CTB 战斗、《星际叛乱者》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>可篡改时间轨的战斗</strong>——设计“击退敌人时间轴 4 格”“把两个敌人的时间点撞在一起引发内讧”等直接拿时间轴当战场的神技！</p></div>
+  </div>
+</section>
+</article><article id="algo-156"><span class="pill green">🎮 含交互沙盒</span><section id="demo-156" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十六卷 · 桌游与策略</span>
+      <span class="tag tag-diff">编号 #156 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>156. 骰子工人放置与改面术（Dice Worker Placement）</h2>
+    <p class="chapter-lead">一颗两点骰子，翻成五点再用，还是送去偶数槽？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-156.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">骰子工坊</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v156-canvas" class="demo-canvas" width="640" height="400" aria-label="骰子工坊。先点选骰子，再点下方工作台。找出能在同一轮点亮全部三个台子的分法。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　先点选骰子，再点下方工作台。找出能在同一轮点亮全部三个台子的分法。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>工坊筛选的是点数的性质。一点能点灯，偶数能供水，五点以上能锻造。翻面把点数变成七减原点数，拆分保留总点数。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>每个槽位每轮限用一次。把未使用的骰子和改面次数一起显示，玩家就能先计划再落子。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>传统游戏掷骰子是“掷大赢、掷小输”（纯看脸）；现代桌游神来之笔是<strong>先把骰子全掷出来，再把不同点数当成“钥匙”摆进不同卡槽</strong>（比如 1 点能触发极强特殊技能、偶数能回血、还能花装备把 2 翻面成 5 或把 6 拆成两个 3）！</p><p>既保留了摇骰子那一秒的心跳随机惊喜，又把 90% 的胜负交回给玩家的精妙调度与“变废为宝”的智力爽感！</p>
+      <p><strong>作品参考　</strong><strong>《骰子地下城（Dicey Dungeons）》</strong>、《公民沉睡者（Citizen Sleeper）》、《Astrea》、《勃艮第城堡》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>把骰子做成“实体物理积木”</strong>——不仅能改点数，还能把骰子塞进熔炉烧成永久加权骰子、或者给某一面贴上“爆炸贴纸”！</p></div>
+  </div>
+</section>
+<a class="pill red" href="https://www.redblobgames.com/articles/probability/damage-rolls.html" target="_blank" rel="noopener">🔗 Red Blob Games 交互延伸</a></article><article id="algo-157"><span class="pill green">🎮 含交互沙盒</span><section id="demo-157" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十六卷 · 桌游与策略</span>
+      <span class="tag tag-diff">编号 #157 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>157. 非对称隐藏身份与推理矩阵（Hidden Role &amp; Deduction Matrix）</h2>
+    <p class="chapter-lead">四个人里只有一人拿过钥匙。找到能唯一确定身份的两条线索。</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-157.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">灯塔失窃案</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v157-canvas" class="demo-canvas" width="640" height="400" aria-label="灯塔失窃案。点「查门禁」和「查值班簿」，看候选人如何减少，再点头像指认。可以先猜，或换一案重来。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点「查门禁」和「查值班簿」，看候选人如何减少，再点头像指认。可以先猜，或换一案重来。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>每条线索可以写成一个允许名单。把已知名单取交集，就能排除不可能的人。图中每个格子都能反查排除理由。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>先用真实身份生成线索，再检查线索合起来是否只剩唯一答案。多解谜题应明确允许多个答案。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>把玩家分成信息不对称的阵营（少数知情坏人 vs 多数盲眼好人），给不同角色发极少量碎片化的私有信息与查验能力，在有限轮次内通过投票、站队与逻辑矛盾抓出内鬼。</p><p>极少的规则就能撑起几百小时的社交勾心斗角；即便做成<strong>纯单机版</strong>，给 AI 加上“怀疑度矩阵”和“撒谎策略”也极其好玩！</p>
+      <p><strong>作品参考　</strong><strong>《Among Us》</strong>、《血染钟楼》、《古诺希亚（Gnosia）》（把狼人杀做成神级单机肉鸽！）、《阿瓦隆》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>单机飞船抓内鬼肉鸽</strong>——像《古诺希亚》一样，10 名各带独立性格参数的 AI 船员互相猜忌飙戏，玩家用 15 分钟一局高速循环体验百种身份反转！</p></div>
+  </div>
+</section>
+</article><article id="algo-158"><span class="pill green">🎮 含交互沙盒</span><section id="demo-158" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十六卷 · 桌游与策略</span>
+      <span class="tag tag-diff">编号 #158 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>158. 帕累托最优前沿平衡法（Pareto Frontier Design）</h2>
+    <p class="chapter-lead">同样的造价，有没有一把武器在攻击和防御上都不吃亏？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-158.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">兵器平衡台</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v158-canvas" class="demo-canvas" width="640" height="400" aria-label="兵器平衡台。拖动图中的武器，或点选后调整攻防。观察绿线如何变化，看看哪把武器失去入选理由。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动图中的武器，或点选后调整攻防。观察绿线如何变化，看看哪把武器失去入选理由。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>如果另一把武器两项都不低，至少一项更高，那么当前武器被它压过。所有没被压过的点都在前沿上。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>这里只比较相同造价的两项属性。加上攻速、手感和攻击范围后，原来不占优的武器也可能有自己的用途。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>策略游戏平衡的数学秘诀——把所有兵种/武器按多个维度（攻、防、速、射程、造价）画在坐标系里，确保<strong>没有任何一个单位在所有维度上被另一个单位全面碾压</strong>；每一个设计都稳稳站在“帕累托前沿曲线”上（多一点攻，必少一点防或贵一点钱）。</p><p>彻底消灭“垃圾废牌”和“唯一版本答案”，让每一种奇怪的流派都能在特定战局下闪闪发光！</p>
+      <p><strong>作品参考　</strong>《星际争霸》、《陷阵之志（Into the Breach）》、《杀戮尖塔》。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p>设计游戏里的武器/技能库时，写一个小脚本自动检查“有没有哪把枪被另一把全面上位替代”，逼自己给弱势装备加上独一无二的机制维！</p></div>
+  </div>
+</section>
+</article><article id="algo-159"><span class="pill green">🎮 含交互沙盒</span><section id="demo-159" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十六卷 · 桌游与策略</span>
+      <span class="tag tag-diff">编号 #159 · 上手难度 ★☆☆☆☆</span>
+    </div>
+    <h2>159. 图着色与冲突约束（Graph Coloring / 四色定理）</h2>
+    <p class="chapter-lead">同色的邻国会发生冲突。中间这个国家为什么需要第四种颜色？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-159.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">邻国涂色</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v159-canvas" class="demo-canvas" width="640" height="400" aria-label="邻国涂色。点圆点换色，或选一种画笔去涂。把颜色限制降到三种，再试自动求解。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点圆点换色，或选一种画笔去涂。把颜色限制降到三种，再试自动求解。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>五个外围点首尾相连形成奇环，需要三种颜色。中心点和每个外围点都相邻，必须再用一种。去掉一条外圈连线后，结论会改变。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>自动求解会逐点尝试允许的颜色，遇到冲突就回退。四色定理针对平面图，任意关系图未必能用四种颜色解决。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>给一张任意连接的关系图上的每个节点涂色，要求<strong>任何一条边相连的两个节点绝不能同色</strong>（数学著名的四色定理证明平面地图最多只需 4 种颜色）。</p><p>把极其抽象的图论难题，包装成直观又烧脑的“元素相克排布”“仇敌绝不能住隔壁”“同频信号塔不能相邻干扰”玩法！</p>
+      <p><strong>作品参考　</strong>频谱分配益智游戏、城市分区解谜、电路/魔法阵布线。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>魔法旅馆排房师</strong>——今晚住进火龙、冰精灵、吸血鬼、狼人和圣骑士，每对仇敌只要住相邻房间就会半夜拆楼，你必须在有限的客房连通图里把全员安顿好！</p></div>
+  </div>
+</section>
+</article><article id="algo-160"><span class="pill green">🎮 含交互沙盒</span><section id="demo-160" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第十六卷 · 桌游与策略</span>
+      <span class="tag tag-diff">编号 #160 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>160. 组合博弈与必胜态计算（Nim-Sum &amp; P/N Positions）</h2>
+    <p class="chapter-lead">轮到你从一堆里取任意颗，拿走最后一颗就赢。</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-160.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">取石子对局</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v160-canvas" class="demo-canvas" width="640" height="400" aria-label="取石子对局。点一颗石子，取走它和右边所有石子。想看计算过程就点「提示」，也可以切到双人对战。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点一颗石子，取走它和右边所有石子。想看计算过程就点「提示」，也可以切到双人对战。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>把各堆数量按位异或。结果不为零，就一定有一步能把它变成零。这时轮到对手，他的任何合法走法都会让异或值再次非零。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>这套判断适用于最后一颗获胜的普通取石子游戏。如果改成取最后一颗就输，接近结束时需要换策略。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>在无随机、信息全透明的双人轮流对抗游戏里（如经典“多堆取石子 Nim”），棋盘上的每一个局面都可以严格分为 <strong>N 态（先手必胜）</strong> 和 <strong>P 态（后手必胜）</strong>；经典 Nim 只要算出所有堆数量的<strong>二进制异或（XOR）</strong>，就能瞬间一眼看穿哪步必胜！</p><p>帮你精确设计出既简单到 10 秒能学会、又藏着“原来只要留给对手对称局面就必赢”的精妙迷你对弈小游戏！</p>
+      <p><strong>作品参考　</strong>《巫师 3》酒馆小游戏思路、各类 RPG 内置酒馆棋牌、《神来之笔》数学益智。</p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p>把酒馆里的赌局小游戏用 P/N 态数学严格设计好，让真正动脑悟出必胜规律的玩家能够靠真本事横扫全城赌王！</p></div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-15.html">← 上一卷</a><a href="vol-17.html">下一卷 →</a></footer><script src="assets/book-lab.js"></script><script src="assets/sandbox-loader.js"></script></body></html>

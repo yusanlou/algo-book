@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第二十九卷：碰撞、形变与平衡（276–281）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-28.html">← 上一卷</a><a href="vol-30.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第二十九卷：碰撞、形变与平衡（276–281）</h1><span class="pill green">🎮 含交互沙盒</span><p>同样的力，为什么有时推走箱子，有时让它打转？推箱子可以换受力点，挤软糖可以换材料，吊货箱甚至只要换一下按键的节奏。每次让初始条件保持一样，只改一个量，比较物体停下以后留下了什么变化。</p>
+<div class="anchors"><a href="#algo-276" title="刚体接触与顺序冲量（Sequential impulses）">🎮#276</a><a href="#algo-277" title="软体形状匹配（Shape matching）">🎮#277</a><a href="#algo-278" title="弹塑性与屈服（Elastoplasticity）">🎮#278</a><a href="#algo-279" title="重心与支撑多边形（Support polygon）">🎮#279</a><a href="#algo-280" title="马格努斯效应（Magnus effect）">🎮#280</a><a href="#algo-281" title="输入整形与消摆（Input shaping）">🎮#281</a></div><article id="algo-276"><span class="pill green">🎮 含交互沙盒</span><section id="demo-276" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二十九卷 · 碰撞、形变与平衡</span>
+      <span class="tag tag-diff">编号 #276 · 上手难度 ★★★★☆</span>
+    </div>
+    <h2>276. 刚体接触与顺序冲量（Sequential impulses）</h2>
+    <p class="chapter-lead">箱子落在另一只箱子上，究竟是谁把谁推开了？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-276.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">同样的撞击，箱子会转几圈</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v276-canvas" class="demo-canvas" width="640" height="400" aria-label="同样的撞击，箱子会转几圈。点「撞中心」和「撞边角」重跑同一堆箱子。提高堆叠层数，再把每步求解轮数从低调到高。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点「撞中心」和「撞边角」重跑同一堆箱子。提高堆叠层数，再把每步求解轮数从低调到高。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>看被撞箱子的转角和各接触点。用「只看堆叠」比较静置后仍在上下晃动的程度。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>决定撞击后该平移多少、转多少，也能用来调堆叠稳定性。这里只算平面刚体，每个接触点累积法向和摩擦冲量。轮数少时误差容易沿堆叠放大，轮数多也更费时。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>轮流修正各接触点的相对速度。沿法线防止继续挤入，沿切线用受限的摩擦冲量阻止滑动。</p><p>接触点速度既来自平移也来自旋转。离质心越远，同一记冲量越容易让箱子转起来。一摞箱子共享接触点，修正上面一层又会影响下面一层，所以要反复沿接触点求解。</p>
+      <p><strong>对照阅读　</strong><a href="vol-02.html#algo-17">第 17 节 · 分离轴定理</a>　分离轴定理检测相交，第 220 节用上次的结果加快计算。这里算接触后的速度。　·　<a target="_blank" rel="noopener noreferrer" href="https://box2d.org/posts/2024/02/solver2d/">延伸阅读 · 刚体解算</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>仓库最后一箱</strong>　只能从侧面发射三枚软球，把指定木箱转到标签朝外。撞偏一点就能借角落旋转，蛮力推到底却容易把整架货物撞翻。</p></div>
+  </div>
+</section>
+</article><article id="algo-277"><span class="pill green">🎮 含交互沙盒</span><section id="demo-277" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二十九卷 · 碰撞、形变与平衡</span>
+      <span class="tag tag-diff">编号 #277 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>277. 软体形状匹配（Shape matching）</h2>
+    <p class="chapter-lead">同样大小的果冻，为什么有一块会卡在瓶口？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-277.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">果冻怎样挤过窄口</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v277-canvas" class="demo-canvas" width="640" height="400" aria-label="果冻怎样挤过窄口。调窄缝宽度，点「挤入窄口」。切换整团和分区匹配，用同样的入口重试。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　调窄缝宽度，点「挤入窄口」。切换整团和分区匹配，用同样的入口重试。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>看网格横向收窄和出缝后的回弹。通过时间从释放算到最后一个点离开窄口，卡住时不会记作通过。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>能分别调出硬糖、软糖和可扭动的长条，适合挤压和穿缝。逐组求平移和旋转，再把点拉向原来的相对位置。分区共享边上的点，能弯折得更明显。这里没有强制保持体积。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>找出整团点最贴近原形的位置和朝向，再把变形后的各点往对应位置拉。</p><p>先把当前点群和原形的中心对齐，再找一个使对应点最贴合的旋转。整团共用一个旋转，形状会比较硬。分区各自寻找旋转，相邻两段就能朝不同方向弯。</p>
+      <p><strong>对照阅读　</strong><a href="vol-02.html#algo-12">第 12 节 · Verlet 积分</a>　那一节逐对恢复杆长，这里先求整团或各部分的目标形状。　·　<a target="_blank" rel="noopener noreferrer" href="https://matthias-research.github.io/pages/publications/Physically_Based_Shape_Matching___SCA_2022.pdf#page=1">延伸阅读 · 形状匹配</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>软糖快递</strong>　糖条可以临时分成几段弯过去。分段越多越容易钻洞，却越难把尾巴抬上台阶。只有到达驿站才能重新决定分段方式。</p></div>
+  </div>
+</section>
+</article><article id="algo-278"><span class="pill green">🎮 含交互沙盒</span><section id="demo-278" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二十九卷 · 碰撞、形变与平衡</span>
+      <span class="tag tag-diff">编号 #278 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>278. 弹塑性与屈服（Elastoplasticity）</h2>
+    <p class="chapter-lead">锤子撤走后，材料究竟记住了哪一次敲击？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-278.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">松开冲头，还剩多深</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v278-canvas" class="demo-canvas" width="640" height="400" aria-label="松开冲头，还剩多深。调右侧材料的屈服点，再拖动「压入深度」，点「松开冲头」。继续压同一处，或点「换新材料」。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　调右侧材料的屈服点，再拖动「压入深度」，点「松开冲头」。继续压同一处，或点「换新材料」。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>虚线标着原表面和目标深度。比较两块材料松手后中央凹痕的深度，再试着压出指定深度。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>让锻造、车身凹陷和泥地车辙记住玩家下过多重的手。这里控制的是压入量。把材料简化成一排能留下永久变形的弹簧，不计算材料横向流动。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>受力小时松手能复原，超过屈服点后，一部分变形会成为新的自然形状。</p><p>把变形分成能恢复的部分和留得下的部分。超过屈服点后，把超出的部分写进材料的新原形。下一锤从这个新原形出发，轻轻再压一次未必会留下更深的印子。</p>
+      <p><strong>对照阅读　</strong><a href="vol-02.html#algo-16">第 16 节 · 二阶动力学</a>　弹簧回到原目标，塑性变形会改写那个目标。　·　<a target="_blank" rel="noopener noreferrer" href="https://openstax.org/books/university-physics-volume-1/pages/12-4-elasticity-and-plasticity">延伸阅读 · 弹塑性</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>铜匠的印章</strong>　顾客给的是一张压痕图，玩家只能从背面敲打铜片。敲浅了还能补，敲过头得换面顶回去，每道凹纹都要算好回弹。</p></div>
+  </div>
+</section>
+</article><article id="algo-279"><span class="pill green">🎮 含交互沙盒</span><section id="demo-279" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二十九卷 · 碰撞、形变与平衡</span>
+      <span class="tag tag-diff">编号 #279 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>279. 重心与支撑多边形（Support polygon）</h2>
+    <p class="chapter-lead">背包只挪了一小步，为什么这条腿突然可以抬起来了？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-279.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">少一只脚，还能站稳吗</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v279-canvas" class="demo-canvas" width="640" height="400" aria-label="少一只脚，还能站稳吗。点脚掌抬脚或落脚，拖动背包改变负重位置。先隐藏辅助线猜一猜，再打开核对。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点脚掌抬脚或落脚，拖动背包改变负重位置。先隐藏辅助线猜一猜，再打开核对。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>连起着地脚掌的外沿，就得到支撑区。看重心投影离最近边界还有多远，负值表示已经越界。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>给负重、搬运和搭建提供一条看得懂的倾倒规则。只判断平地不打滑时的静态平衡。跑动、跳跃和倾斜地面还要考虑速度与接触力。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>在平地静止且不打滑时，接地点的凸包围出支撑区。重心的垂直投影越过边界，就无法保持平衡。</p><p>先把每件物品的位置乘以重量，加起来除以总重量，得到整体重心。脚掌围成的区域一变，重心到最近支撑边的距离也会变。越靠近边界，留给下一步的余地越小。</p>
+      <p><strong>对照阅读　</strong><a href="vol-02.html#algo-15">第 15 节 · 逆向运动学</a>　逆向运动学能把脚摆好。这里判断摆好后能不能站稳。　·　<a target="_blank" rel="noopener noreferrer" href="https://motion.cs.illinois.edu/RoboticSystems/AdvancedTopicsInPlanning.html">延伸阅读 · 支撑区</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>驮队栈道</strong>　每走一步只能动一只脚或挪一包货。栈板会依次脱落，你得先把货移到另外三只脚之间，才有机会抽出踩在裂缝上的那只脚。</p></div>
+  </div>
+</section>
+</article><article id="algo-280"><span class="pill green">🎮 含交互沙盒</span><section id="demo-280" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二十九卷 · 碰撞、形变与平衡</span>
+      <span class="tag tag-diff">编号 #280 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>280. 马格努斯效应（Magnus effect）</h2>
+    <p class="chapter-lead">发球方向不变，能把球送到墙的背后吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-280.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">绕墙的旋转球</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v280-canvas" class="demo-canvas" width="640" height="400" aria-label="绕墙的旋转球。先点「直球」，再调自旋并点「发球」。点「反转自旋」看路线弯向另一侧。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　先点「直球」，再调自旋并点「发球」。点「反转自旋」看路线弯向另一侧。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>发球位置和初速度不变。观察白球和轨迹离目标有多远，找出既能绕墙又能命中的转速。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>给投射物增加一个能靠练习掌握的控制量。俯视平面里只保留与速度垂直的侧向力，忽略风阻和自旋衰减。游戏里可单独调弯曲强度。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>旋转的球穿过空气会受到侧向力。在相同的发球条件下，反转自旋就能让球向另一侧弯。</p><p>球在空气中前进，自旋会让流经两侧的空气产生差异。侧向力近似垂直于来流和转轴。反转旋向会换边，顺着飞行方向自旋时，这种横向弯曲就很弱。</p>
+      <p><strong>对照阅读　</strong><a href="vol-21.html#algo-206">第 206 节 · 简化气动翼型与热气流滑翔</a>　那一节按翼型和攻角算升力，这里让球的自旋改变飞行路线。　·　<a target="_blank" rel="noopener noreferrer" href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/bending-a-soccer-ball/">延伸阅读 · 弧线球</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>弯道邮差</strong>　仓门口装了一整排会移动的挡板。发射器固定不动，玩家拨动滚轮给纸球加旋，在拐弯最急的地方擦过一串邮戳。</p></div>
+  </div>
+</section>
+</article><article id="algo-281"><span class="pill green">🎮 含交互沙盒</span><section id="demo-281" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-phys">第二十九卷 · 碰撞、形变与平衡</span>
+      <span class="tag tag-diff">编号 #281 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>281. 输入整形与消摆（Input shaping）</h2>
+    <p class="chapter-lead">让吊钩尽快停稳，第二下推力应该什么时候给？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-281.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">给吊钩找一个停稳的节拍</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v281-canvas" class="demo-canvas" width="640" height="400" aria-label="给吊钩找一个停稳的节拍。拖动两次指令的间隔，点「运一次」。缩短吊绳再试，也可点「试半周期」核对。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动两次指令的间隔，点「运一次」。缩短吊绳再试，也可点「试半周期」核对。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>两次启动各给一半速度，两次制动各收回一半。看停车后吊钩的余摆和下方曲线。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>把减摇操作交给玩家，光靠节拍就可以控制起重机和悬吊载具。这里用小角度、无阻尼单摆。相隔半个周期的两次等量指令能消摆，绳长变了，周期也会变。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>把启停命令拆成几份，在摆动的不同阶段发出。时机合适，前后激起的摆动会相互抵消。</p><p>小角度、阻尼很弱时，吊摆周期约为 2π√(绳长 / 重力加速度)。把一次指令拆成两半，间隔约半个周期，第二次激起的摆动正好抵消第一次。绳长变为四倍，节拍也要放慢到两倍。</p>
+      <p><strong>对照阅读　</strong><a href="vol-02.html#algo-16">第 16 节 · 二阶动力学</a>　阻尼让已有的摆动衰减。输入整形从发出指令时就避免留下摆动。　·　<a target="_blank" rel="noopener noreferrer" href="https://repository.gatech.edu/server/api/core/bitstreams/1cff79e5-4161-41e0-baa0-5eb895ad3a3b/content#page=62">延伸阅读 · 消摆</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>船坞装货</strong>　货箱要落在不停移动的船舱里。先听滑车启停的节拍，再决定是否提前收绳。收得越快，原先练熟的两次推力越容易失准。</p></div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-28.html">← 上一卷</a><a href="vol-30.html">下一卷 →</a></footer><script src="assets/book-lab.js"></script><script src="assets/sandbox-loader.js"></script></body></html>

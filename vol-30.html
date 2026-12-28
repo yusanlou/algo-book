@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第三十卷：触控、轨迹与角色动作（282–288）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-29.html">← 上一卷</a><a href="vol-31.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第三十卷：触控、轨迹与角色动作（282–288）</h1><span class="pill green">🎮 含交互沙盒</span><p>手指一动，画面就要跟上。角色转身时怎样保留惯性？从手指划过屏幕，到角色的脚踩上石阶，中间要解决三件事。先分清动作和手抖，再挑一段接得上的动作，最后让双脚落到玩家选中的位置。可以先拿第 282 节试试自己的手。</p>
+<div class="anchors"><a href="#algo-282" title="速度自适应滤波（One Euro filter）">🎮#282</a><a href="#algo-283" title="折线简化（Ramer–Douglas–Peucker）">🎮#283</a><a href="#algo-284" title="摇杆径向死区与重映射（Radial dead zone）">🎮#284</a><a href="#algo-285" title="双指相似变换（Two-point similarity transform）">🎮#285</a><a href="#algo-286" title="动作匹配（Motion matching）">🎮#286</a><a href="#algo-287" title="动作惯性过渡（Inertialization）">🎮#287</a><a href="#algo-288" title="根运动与落点修正（Motion warping）">🎮#288</a></div><article id="algo-282"><span class="pill green">🎮 含交互沙盒</span><section id="demo-282" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第三十卷 · 触控、轨迹与角色动作</span>
+      <span class="tag tag-diff">编号 #282 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>282. 速度自适应滤波（One Euro filter）</h2>
+    <p class="chapter-lead">写小字时手抖，快速甩笔又拖尾，怎么兼顾？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-282.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">慢描要稳，快划要跟得上</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v282-canvas" class="demo-canvas" width="640" height="400" aria-label="慢描要稳，快划要跟得上。在画布慢慢画圈，再快速划出去。松手后切换两种滤波回放同一笔，或点「示例笔迹」重新比较。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　在画布慢慢画圈，再快速划出去。松手后切换两种滤波回放同一笔，或点「示例笔迹」重新比较。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>灰线是原始输入，彩线是滤波结果。慢段看方向变化有多急，快段看笔尖落后多远。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>适合画线、指向和体感控制，可以实际量出手稳与跟手的取舍。One Euro 根据平滑后的速度调截止频率。慢段的方向变化也包含原本的转弯，不能把它全当成噪声。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>动作慢时多滤掉一点抖动，动作快时减少平滑，降低笔尖落后手指的距离。</p><p>先用相邻采样点估计速度，把速度本身也稍作平滑。慢速时用较低的截止频率压住抖动，速度升高后再提高截止频率。要用真实采样间隔算速度，换刷新率才不会换手感。</p>
+      <p><strong>对照阅读　</strong><a href="vol-02.html#algo-16">第 16 节 · 二阶动力学</a>　二阶动力学做物体跟随，这里先处理输入信号里的噪声。　·　<a target="_blank" rel="noopener noreferrer" href="https://github.com/casiez/OneEuroFilter">延伸阅读 · 滤波</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>会呼吸的线</strong>　沿细缝慢慢描出灯丝，快到出口时一甩把电送出去。同一根线既要稳又要利落，过强的平滑会让最后的折角擦到墙。</p></div>
+  </div>
+</section>
+</article><article id="algo-283"><span class="pill green">🎮 含交互沙盒</span><section id="demo-283" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第三十卷 · 触控、轨迹与角色动作</span>
+      <span class="tag tag-diff">编号 #283 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>283. 折线简化（Ramer–Douglas–Peucker）</h2>
+    <p class="chapter-lead">把一百个轨迹点减成十个，哪个弯最不该删？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-283.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">一条线要留下几个点</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v283-canvas" class="demo-canvas" width="640" height="400" aria-label="一条线要留下几个点。按住画布画一条有急弯的折线，再拉高容差。点「示例折线」可恢复同一条曲折路线。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　按住画布画一条有急弯的折线，再拉高容差。点「示例折线」可恢复同一条曲折路线。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>灰线保留原始采样，金点组成简化折线。红线标出被舍去的点到对应线段的最大偏差。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>手绘赛道、切割线和移动轨迹可以少存点，又保住关键转角。误差按点到有限线段的距离算。简化后仍要检查是否穿墙、相交，特别是手绘赛道和切割线。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>连接首尾，找偏离线段最远的采样点。偏差超出容许值就保留它，再对两边重复。</p><p>先想象一根连接起终点的绷紧细线。找离这条线段最远的采样点，它超出容差才把线路分成两段。几何误差小也可能改变通行关系，靠墙的捷径还得再验一次碰撞。</p>
+      <p><strong>对照阅读　</strong><a href="vol-05.html#algo-47">第 47 节 · 贝塞尔曲线、样条线与弧长重参数化</a>　样条根据控制点造曲线，简化算法从已有轨迹挑关键点。　·　<a target="_blank" rel="noopener noreferrer" href="https://docs.unity3d.com/cn/2022.3/Manual/class-LineRenderer.html">延伸阅读 · 简化</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>十根木桩</strong>　先一笔画出滑雪道，再把轨迹压成有限个桩位。想保住连续急弯，就得放弃远处看似漂亮、实际无用的小波纹。</p></div>
+  </div>
+</section>
+</article><article id="algo-284"><span class="pill green">🎮 含交互沙盒</span><section id="demo-284" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第三十卷 · 触控、轨迹与角色动作</span>
+      <span class="tag tag-diff">编号 #284 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>284. 摇杆径向死区与重映射（Radial dead zone）</h2>
+    <p class="chapter-lead">轻推摇杆画圆，角色为什么突然只肯横着走？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-284.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">斜着推时，方向偏了多少</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v284-canvas" class="demo-canvas" width="640" height="400" aria-label="斜着推时，方向偏了多少。拖动左边摇杆，或点「绕一圈」。调圆的半径，切换逐轴与径向死区，观察右边输出。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动左边摇杆，或点「绕一圈」。调圆的半径，切换逐轴与径向死区，观察右边输出。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>虚线标出输入方向，实线表示实际输出。比较刚过死区时是否突然偏到水平或竖直。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>能修正松手后慢爬、斜向难推和起步突然蹿出。径向死区先按长度截断，再把剩余行程映射到零至满速。死区越大，能细调速度的行程就越短。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>按摇杆离中心的距离过滤漂移，把死区以外的有效行程重新映射到零至满速，保留方向。</p><p>逐轴截断会把靠近水平轴的竖向分量直接抹掉。径向做法先量向量长度 r，死区半径为 d，超出部分取 (r−d)/(1−d) 并限制在零到一，再乘原来的单位方向。</p>
+      <p><strong>对照阅读　</strong><a href="vol-10.html#algo-98">第 98 节 · 领跑预测与死区摄像机</a>　那一节的死区控制镜头何时移动，这里处理摇杆的方向与幅度。　·　<a target="_blank" rel="noopener noreferrer" href="https://docs.godotengine.org/en/stable/tutorials/inputs/controllers_gamepads_joysticks.html">延伸阅读 · 摇杆</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>玻璃台滚球</strong>　缓慢绕过钉子再突然冲向出口。台面会保留上一刻的惯性，轻推时偏掉的那一点方向，到了远处就会放大成一次碰撞。</p></div>
+  </div>
+</section>
+</article><article id="algo-285"><span class="pill green">🎮 含交互沙盒</span><section id="demo-285" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第三十卷 · 触控、轨迹与角色动作</span>
+      <span class="tag tag-diff">编号 #285 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>285. 双指相似变换（Two-point similarity transform）</h2>
+    <p class="chapter-lead">捏住地图的角落放大，两个指尖下的路口能一直不动吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-285.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">地图上的两枚图钉</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v285-canvas" class="demo-canvas" width="640" height="400" aria-label="地图上的两枚图钉。用鼠标分别拖动两处指尖，或用两指同时按住地图并移动。切换「屏幕中心」和「双指中点」比较。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　用鼠标分别拖动两处指尖，或用两指同时按住地图并移动。切换「屏幕中心」和「双指中点」比较。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>圆环是指尖，实心点跟着地图。看两者之间的距离，尤其在地图一侧放大并旋转时。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>地图、拼图和摆放编辑器都需要把物件稳稳贴在指下。双指刚按下时记录接触位置，后续用同一组点计算位移、夹角和距离比。指尖过近时暂停更新，避免比例失控。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>两指中点决定平移，连线转角决定旋转，间距比决定缩放。用同一变换锁住两个接触点。</p><p>把旧中点移到原点，按照两条指间连线的夹角旋转，再乘新旧间距之比，最后移到新中点。两处接触就能同时对齐。换指时重新取基准，可以避免地图突然跳动。</p>
+      <p><strong>对照阅读　</strong><a href="vol-21.html#algo-208">第 208 节 · 非对称双肢体独立操控</a>　那一节两手各控一肢，这里两指共同确定同一物体的变换。　·　<a target="_blank" rel="noopener noreferrer" href="https://developer.android.com/develop/ui/compose/touch-input/pointer-input/multi-touch">延伸阅读 · 双指</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>补一张藏宝图</strong>　两块透明羊皮纸各印了半段路。捏住两口井去对齐地图，等两井都重合，第三处遗迹才会落进真正的河道。</p></div>
+  </div>
+</section>
+</article><article id="algo-286"><span class="pill green">🎮 含交互沙盒</span><section id="demo-286" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第三十卷 · 触控、轨迹与角色动作</span>
+      <span class="tag tag-diff">编号 #286 · 上手难度 ★★★★☆</span>
+    </div>
+    <h2>286. 动作匹配（Motion matching）</h2>
+    <p class="chapter-lead">冲刺途中反向拉摇杆，下一步应该先落哪只脚？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-286.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">转身时该接哪一步</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v286-canvas" class="demo-canvas" width="640" height="400" aria-label="转身时该接哪一步。从角色身边拖出一条急转路线，调高路线或姿态的权重，再点「试走」。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　从角色身边拖出一条急转路线，调高路线或姿态的权重，再点「试走」。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>亮线是选中片段的路线。比较接入时的腿部姿势和支撑脚滑动距离，看看贴合路线要付出什么代价。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>判断转身生硬是缺动作，还是检索条件偏重路线。这里用程序生成的小型步态库，综合双脚位置、速度和未来路径挑起步帧。缺少合适动作时，调权重也很难两全。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>用当前姿态、关节速度和期望路线，在动作库里寻找接得上、也走得对的片段。</p><p>为每个候选帧存下脚的位置、速度和未来几步的轨迹。把各项误差换到相近尺度，再按权重相加。选中一帧只是起点，正式接入时还要处理关节姿势之间的差。</p>
+      <p><strong>对照阅读　</strong><a href="vol-13.html#algo-124">第 124 节 · 动作帧状态机与取消窗口</a>　动作帧规定何时能接招，动作匹配决定选哪段动作来接。　·　<a target="_blank" rel="noopener noreferrer" href="https://dev.epicgames.com/documentation/unreal-engine/game-animation-sample-project-in-unreal-engine?lang=en-US">延伸阅读 · 匹配</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>冰面双人舞</strong>　手指画的是搭档下一秒要走的路线。急转可以抢到花样分，但如果下一拍两只脚都落在内侧，两人会在换位时撞在一起。</p></div>
+  </div>
+</section>
+</article><article id="algo-287"><span class="pill green">🎮 含交互沙盒</span><section id="demo-287" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第三十卷 · 触控、轨迹与角色动作</span>
+      <span class="tag tag-diff">编号 #287 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>287. 动作惯性过渡（Inertialization）</h2>
+    <p class="chapter-lead">挥到一半突然改成格挡，手腕怎样才不会瞬移？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-287.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">挥棒到一半改成格挡</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v287-canvas" class="demo-canvas" width="640" height="400" aria-label="挥棒到一半改成格挡。切换硬切、交叉淡化和惯性过渡，再点「挥棒转格挡」。调整切换时刻，观察手腕轨迹。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　切换硬切、交叉淡化和惯性过渡，再点「挥棒转格挡」。调整切换时刻，观察手腕轨迹。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>手腕留下的线显示走过的路。切换点附近突然跳开表示位置不连续，突然折弯表示速度方向改变。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>让角色立即接受新指令，同时保留上一个动作的余势。惯性过渡只保存切换瞬间的姿势差和速度差，再让补偿逐渐归零。这里用平面关节演示，未做碰撞限制。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>换动作时记下新旧姿态的位置差和速度差。从这些差值出发，算一段逐渐消失的补偿运动。</p><p>新动作立即开始播放，另存一条补偿曲线。曲线起点要接上旧动作的姿势与速度，末端的位置差和速度差都归零。过渡时间太短会很急，太长则可能把手腕甩过目标。</p>
+      <p><strong>对照阅读　</strong><a href="vol-09.html#algo-88">第 88 节 · 缓动函数与动画曲线映射</a>　缓动指定播放进度，这里从切换瞬间的姿势和速度计算过渡。　·　<a target="_blank" rel="noopener noreferrer" href="https://dev.epicgames.com/documentation/unreal-engine/animation-blueprint-blend-nodes-in-unreal-engine">延伸阅读 · 过渡</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>接住掉下来的杯子</strong>　调酒师甩动托盘时，杯子随时可能滑落。玩家临时伸手去接，手腕保留的余势决定能否赶在杯沿滑过前托住它。</p></div>
+  </div>
+</section>
+</article><article id="algo-288"><span class="pill green">🎮 含交互沙盒</span><section id="demo-288" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-flow">第三十卷 · 触控、轨迹与角色动作</span>
+      <span class="tag tag-diff">编号 #288 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>288. 根运动与落点修正（Motion warping）</h2>
+    <p class="chapter-lead">同一段翻墙动作，墙往后挪半米还能扶得准吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-288.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">同一段翻越，墙却挪了位置</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v288-canvas" class="demo-canvas" width="640" height="400" aria-label="同一段翻越，墙却挪了位置。左右拖动矮墙，切换原动作和落点修正。点「翻越」或拖进度检查手扶墙和脚落地的时刻。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　左右拖动矮墙，切换原动作和落点修正。点「翻越」或拖进度检查手扶墙和脚落地的时刻。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>金点是扶墙和落脚目标。看手脚偏差怎样变化，也要留意靠近墙时角色移动得有多快。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>同一段翻越、握手或扑击动作能适应不同距离。在几个动作时刻之间平滑修正整个角色的位移，保留局部姿势。目标太远时速度会失真，应该换动作。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>在动作的一段时间里调整整个人的位移和转向，让关键帧对准世界里的目标。</p><p>先求动作原本会到达的位置和目标位置之间的差，再把差分摊到允许修正的时间窗。窗越短，每帧要补的距离越大。手碰墙、脚落地可以分别设一个约束时刻。</p>
+      <p><strong>对照阅读　</strong><a href="vol-02.html#algo-15">第 15 节 · 逆向运动学</a>　那一节主要改关节姿势，这里改整个人在场景中的路线。　·　<a target="_blank" rel="noopener noreferrer" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/motion-warping-in-unreal-engine">延伸阅读 · 落点</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>屋顶追风</strong>　跑者会自动翻越矮墙。玩家移动墙来改变下一次落点，但移动太晚，剩下几帧已经不够修正这一步。</p></div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-29.html">← 上一卷</a><a href="vol-31.html">下一卷 →</a></footer><script src="assets/book-lab.js"></script><script src="assets/sandbox-loader.js"></script></body></html>

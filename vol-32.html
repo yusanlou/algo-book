@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第三十二卷：寻路、通行与关键路口（295–300）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-31.html">← 上一卷</a><a href="vol-33.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第三十二卷：寻路、通行与关键路口（295–300）</h1><span class="pill green">🎮 含交互沙盒</span><p>一座桥断了，哪些地方彻底去不了，哪些地方绕一下还能到？先让路能走，再把路拉直。接着加上会关的门、过不去的窄桥和错过就要等的渡船。同一张路网，换一个通行条件，整条路线就可能得重选。</p>
+<div class="anchors"><a href="#algo-295" title="通道内的漏斗算法（Funnel algorithm）">🎮#295</a><a href="#algo-296" title="增量重规划（D* Lite）">🎮#296</a><a href="#algo-297" title="最宽路径（Widest path）">🎮#297</a><a href="#algo-298" title="割点与桥（Articulation points &amp; bridges）">🎮#298</a><a href="#algo-299" title="强连通分量与缩点（SCC condensation）">🎮#299</a><a href="#algo-300" title="时序图可达性（Temporal reachability）">🎮#300</a></div><article id="algo-295"><span class="pill green">🎮 含交互沙盒</span><section id="demo-295" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第三十二卷 · 寻路、通行与关键路口</span>
+      <span class="tag tag-diff">编号 #295 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>295. 通道内的漏斗算法（Funnel algorithm）</h2>
+    <p class="chapter-lead">已经知道穿哪三扇门，为什么挨个走向门中心还会绕路？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-295.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">穿过三道门</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v295-canvas" class="demo-canvas" width="640" height="400" aria-label="穿过三道门。上下拖动金色门洞，调节角色半径。先把三扇门排齐，再错开中间的一扇。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　上下拖动金色门洞，调节角色半径。先把三扇门排齐，再错开中间的一扇。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>虚线绕过每扇门的中心，绿线只在必要的位置拐弯。门内细线是扣除角色半径后允许中心通过的范围。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>给沿途的门洞留出角色的宽度，再把路线拉直，可以减少走到门口时的生硬拐弯。这里按竖直方向缩短门洞，真实圆形角色还要考虑门框边角和墙厚。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>沿一串门洞维护从当前拐点能直达的左右边界。两边交错时，把挡路的端点定为下一个拐点。</p><p>把每扇门当成一段允许穿过的区间。站在当前拐点往前看，左右两条视线逐门向内收。当新门越过另一侧视线，上一侧卡住视线的端点就成了必须经过的新拐点。</p>
+      <p><strong>对照阅读　</strong><a href="vol-04.html#algo-37">第 37 节 · 导航网格</a>　导航网格帮你选经过哪些区域，漏斗算法在这些区域内拉直路线。　·　<a target="_blank" rel="noopener noreferrer" href="https://digestingduck.blogspot.com/2010/03/simple-stupid-funnel-algorithm.html">延伸阅读 · 漏斗</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>拉紧信使的线</strong>　信使会把经过门洞的绳子自动拉紧。你只能上下移动一扇门，用最短的绳长同时勾住两枚机关。</p></div>
+  </div>
+</section>
+</article><article id="algo-296"><span class="pill green">🎮 含交互沙盒</span><section id="demo-296" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第三十二卷 · 寻路、通行与关键路口</span>
+      <span class="tag tag-diff">编号 #296 · 上手难度 ★★★★☆</span>
+    </div>
+    <h2>296. 增量重规划（D* Lite）</h2>
+    <p class="chapter-lead">车已经走了一半，前方突然封路，还要把整张地图重算吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-296.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">前方封桥，重新找路</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v296-canvas" class="demo-canvas" width="640" height="400" aria-label="前方封桥，重新找路。让车走到半路，再点格子封路或开路。按「改建整排」一次改动多格，比较两边重新处理的格数。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　让车走到半路，再点格子封路或开路。按「改建整排」一次改动多格，比较两边重新处理的格数。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>绿线复用旧结果，金色虚线从头重算。底色标出本次增量搜索处理的格子。两边路线可能不同，最短步数应当相同。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>在造墙、拆桥频繁的地图上判断何时值得保留旧搜索结果。每次只算从车到终点的路。格数统计不含队列维护开销，改动很大时复用旧结果未必省事。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>把各格到终点的估计代价留下。道路变化后，优先修复与邻格代价不再一致的部分。</p><p>每格保留两笔账，一笔是上次算出的剩余路费，一笔是走一步后按邻格推算的最低路费。改路会让某些账对不上。优先修复可能影响当前位置的差异，直到足以确定下一段路线。</p>
+      <p><strong>对照阅读　</strong><a href="vol-04.html#algo-37">第 37 节 · 导航网格</a>　地图变了以后，增量重规划会保留没有受影响的搜索结果。　·　<a target="_blank" rel="noopener noreferrer" href="https://idm-lab.org/bib/abstracts/papers/aaai02b.pdf#page=1">延伸阅读 · 重规划</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>流动集市</strong>　夜间摊位会改变街道的通行情况。玩家能挪一次摊车，既要给配送员让路，也得避免所有客人抄同一条近道。</p></div>
+  </div>
+</section>
+</article><article id="algo-297"><span class="pill green">🎮 含交互沙盒</span><section id="demo-297" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第三十二卷 · 寻路、通行与关键路口</span>
+      <span class="tag tag-diff">编号 #297 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>297. 最宽路径（Widest path）</h2>
+    <p class="chapter-lead">给哪座桥加宽，能让更大的车一路开到终点？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-297.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">扩宽哪座桥才划算</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v297-canvas" class="demo-canvas" width="640" height="400" aria-label="扩宽哪座桥才划算。调整三座桥的宽度，在最短路和最宽路之间切换。点甲、乙、丙任一座桥，试投唯一一笔扩建费。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　调整三座桥的宽度，在最短路和最宽路之间切换。点甲、乙、丙任一座桥，试投唯一一笔扩建费。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>高亮线是所选路线，红色标出其中最窄的一段。移动投资可以看出另一条窄路何时会接替它成为瓶颈。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>能让护送重物、运输队改装和道路建设互相影响。整车必须走同一条路线。图上长度按线段测算，最宽路线有多条时，这里只展示其中一条。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>给每段路标上通行宽度。整条路线能过多宽的车，取决于最窄处。比较路线时优先保住这个下限。</p><p>给起点一个足够大的通行宽度。沿边前进时，取已知宽度和这条边宽度中较小的一个。多条路线到同一点时，再取较大值。路线越长，能通过的最大宽度也不会凭空增加。</p>
+      <p><strong>对照阅读　</strong><a href="vol-07.html#algo-69">第 69 节 · 网络最大流与最小割</a>　最大流允许多路分流，这里一件货必须走完同一条路。　·　<a target="_blank" rel="noopener noreferrer" href="https://www.cs.jhu.edu/~mdinitz/classes/IntroAlgorithms/Fall2024/schedule/Lectures/Lecture20/lecture20.pdf#page=3">延伸阅读 · 宽路</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>拆不散的巨像</strong>　雕像不能分件运输，窄桥只够扩建一座。先找出一条路线上的第二窄处，再决定是修桥还是借道另一座城。</p></div>
+  </div>
+</section>
+</article><article id="algo-298"><span class="pill green">🎮 含交互沙盒</span><section id="demo-298" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第三十二卷 · 寻路、通行与关键路口</span>
+      <span class="tag tag-diff">编号 #298 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>298. 割点与桥（Articulation points &amp; bridges）</h2>
+    <p class="chapter-lead">关掉一间房会隔开两片区域，挖通哪条暗道能解除这个风险？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-298.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">一间房能堵死几条路</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v298-canvas" class="demo-canvas" width="640" height="400" aria-label="一间房能堵死几条路。点两间房挖捷径，再切换到「封一间房」逐个验证。重点击被封房间可以复通。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点两间房挖捷径，再切换到「封一间房」逐个验证。重点击被封房间可以复通。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>红环是割点，金线是桥。封锁时用底色区分剩余连通区域，并比较封锁前后的区域数。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>能找必须保护的交通枢纽，也能检查哪扇门会把地图一分为二。用于检查没有方向限制的通道。两条走廊画在同一交点上，只有交点设了房间才会互通。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>沿分支搜索时，记录能否绕回更早的节点，找出单独移除就会让无向网络分裂的点和边。</p><p>按深度优先顺序给房间编号，回头时把这条分支不用原路返回所能抵达的最早编号带上来。若孩子连父节点都绕不回去，中间那条边就是桥。判断房间本身时，还要看能否绕到它的上方。</p>
+      <p><strong>对照阅读　</strong><a href="vol-07.html#algo-69">第 69 节 · 网络最大流与最小割</a>　最小割关注两端之间的代价，这里找全图单点或单边断裂处。　·　<a target="_blank" rel="noopener noreferrer" href="https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.components.articulation_points.html">延伸阅读 · 割点</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>断线之前</strong>　敌人每回合会封一间中转室。你只有一张凿墙券，提前开一条暗道，让封锁哪一间都不至于切断两支队伍。</p></div>
+  </div>
+</section>
+</article><article id="algo-299"><span class="pill green">🎮 含交互沙盒</span><section id="demo-299" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第三十二卷 · 寻路、通行与关键路口</span>
+      <span class="tag tag-diff">编号 #299 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>299. 强连通分量与缩点（SCC condensation）</h2>
+    <p class="chapter-lead">走出这一扇门，还能从别处绕回来吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-299.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">走出这扇门还能回来吗</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v299-canvas" class="demo-canvas" width="640" height="400" aria-label="走出这扇门还能回来吗。点箭头中间的圆钮翻转门。切换到「试走」，从 1 号房出发，按箭头点下一间房。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点箭头中间的圆钮翻转门。切换到「试走」，从 1 号房出发，按箭头点下一间房。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>同色房间可以互相返回。下方把每组压成一个点，同一对组之间只保留一根箭头。白圈是当前位置。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>排查单向地图里回不去的区域，也能揪出配方之间的循环依赖。改变单向通道以后重新检查。两间房颜色不同，只说明它们不能互相返回，还要看箭头才知道能往哪边走。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>把沿箭头能相互抵达的地点合成一组。组内可以绕回，组与组之间只剩单向推进。</p><p>选一个房间，把它能到的地方和能回到它的地方取交集，就是它所在的强连通分量。把每组收成一个点后，如果还能绕出一个环，说明环上几组其实该合在一起。</p>
+      <p><strong>对照阅读　</strong><a href="vol-06.html#algo-57">第 57 节 · 拓扑排序与有向无环图</a>　拓扑排序处理无环依赖，这里先找出所有互相绕得回的成员。　·　<a target="_blank" rel="noopener noreferrer" href="https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.components.condensation.html">延伸阅读 · 缩点</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>单程博物馆</strong>　每件展品只能带走一次，每道门都只朝一个方向开。想带齐整套展品，要在离开当前展厅群之前搜完所有岔路。</p></div>
+  </div>
+</section>
+</article><article id="algo-300"><span class="pill green">🎮 含交互沙盒</span><section id="demo-300" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-geo">第三十二卷 · 寻路、通行与关键路口</span>
+      <span class="tag tag-diff">编号 #300 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>300. 时序图可达性（Temporal reachability）</h2>
+    <p class="chapter-lead">航线一条没删，为什么换两班船的时刻就送不到信了？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-300.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">错过一班，信会停在哪座岛</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v300-canvas" class="demo-canvas" width="640" height="400" aria-label="错过一班，信会停在哪座岛。点两张船票交换发船时间，或直接点「错过转船」。拖动寄信时刻，找出还能赶上的最后一班船。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点两张船票交换发船时间，或直接点「错过转船」。拖动寄信时刻，找出还能赶上的最后一班船。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>票面写发船时刻，岛下写最早到达时刻。绿线给出可行的最早送达路线，红票表示信来不及赶上。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>把等待、改道和转乘变成玩家能提前盘算的选择。每班船只开一次，到站后可以等待或立刻换乘。若班次跨天循环，要先展开多日时刻表。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>每段路只在指定时刻开放。到达前一站的时间决定还能接上哪些班次，允许在站点等待。</p><p>按发船时刻检查班次。只有最早到站时刻不晚于开船时刻，这班船才可能用上。到得更早一般可以等，错过的船却不会因为地图上留着一条线就重新出现。</p>
+      <p><strong>对照阅读　</strong><a href="vol-26.html#algo-259">第 259 节 · 机关周期相位同步与“无伤速通窗口”算法</a>　那一节给固定路线找出发时机。这里路线可变，求能到哪些地方。　·　<a target="_blank" rel="noopener noreferrer" href="https://arxiv.org/abs/1207.7103">延伸阅读 · 时序图</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>候鸟邮路</strong>　信可以在树上等，也可以交给路过的候鸟。玩家每天只准敲一次钟让一群鸟晚起飞，给另一条线路的信留出换乘时间。</p></div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-31.html">← 上一卷</a><a href="vol-33.html">下一卷 →</a></footer><script src="assets/book-lab.js"></script><script src="assets/sandbox-loader.js"></script></body></html>

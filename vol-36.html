@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第三十六卷：随机掉落、收集与平衡（319–324）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-35.html">← 上一卷</a><a href="vol-37.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第三十六卷：随机掉落、收集与平衡（319–324）</h1><span class="pill green">🎮 含交互沙盒</span><p>两套规则平均收益一样，为什么玩起来差这么多？先比较一次掷骰和两次相加，再收集一套十二种的图鉴。想判断掉落是否合适，除了算平均值，还要看最后一件等了多久，哪些属性经常一起出现，以及不同玩家各自拿到了什么。</p>
+<div class="anchors"><a href="#algo-319" title="离散卷积与伤害分布（Discrete convolution）">🎮#319</a><a href="#algo-320" title="集齐问题（Coupon collector）">🎮#320</a><a href="#algo-321" title="蓄水池抽样（Reservoir sampling）">🎮#321</a><a href="#algo-322" title="波利亚罐与随机强化（Pólya urn）">🎮#322</a><a href="#algo-323" title="相关正态变量生成（Correlated normal sampling）">🎮#323</a><a href="#algo-324" title="分组比较与辛普森悖论（Simpson’s paradox）">🎮#324</a></div><article id="algo-319"><span class="pill green">🎮 含交互沙盒</span><section id="demo-319" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第三十六卷 · 随机掉落、收集与平衡</span>
+      <span class="tag tag-diff">编号 #319 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>319. 离散卷积与伤害分布（Discrete convolution）</h2>
+    <p class="chapter-lead">平均都是七点伤害，面对十一点生命的敌人该选哪个？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-319.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">同样平均七点，哪个更容易击杀</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v319-canvas" class="demo-canvas" width="640" height="400" aria-label="同样平均七点，哪个更容易击杀。拖动红色血量线，比较两种攻击的击杀率。点下方方格选一组骰子，再看还有哪些组合能凑出相同伤害。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动红色血量线，比较两种攻击的击杀率。点下方方格选一组骰子，再看还有哪些组合能凑出相同伤害。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>上图每种总伤害有两根柱，蓝色是均匀抽取，金色是双骰相加。下图亮格是凑出所选总和的全部组合。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>给武器、掉落和奖励调波动幅度，避免只盯着平均值。两颗骰子独立且公平，每格概率都是 1/36。有连击保底、共享随机数或抗性减免时，要改用实际联合概率。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>把能得到同一总值的各条组合列出来，独立时相乘再相加，得到相加后每个结果的概率。</p><p>两颗六面骰共有 36 种等可能组合，凑出 7 的有 6 种，达到 11 的只有 3 种。若在 2 到 12 之间均匀抽一个整数，达到 11 的机会则是 2/11。血量线放在中间和放在尾部，选择可能完全不同。</p>
+      <p><strong>对照阅读　</strong><a href="vol-12.html#algo-111">第 111 节 · 超几何分布</a>　那一节算不放回抽中几件，这里求独立数值相加后的完整分布。　·　<a target="_blank" rel="noopener noreferrer" href="https://courses.grainger.illinois.edu/ece313/fa2018/probabilityAug16.pdf#page=187">延伸阅读 · 卷积</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>一击出城</strong>　每道门只给一次攻击，开门失败就得绕远路。玩家能看见门的耐久，却只能从两把均伤相同的武器里带走一把。</p></div>
+  </div>
+</section>
+</article><article id="algo-320"><span class="pill green">🎮 含交互沙盒</span><section id="demo-320" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第三十六卷 · 随机掉落、收集与平衡</span>
+      <span class="tag tag-diff">编号 #320 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>320. 集齐问题（Coupon collector）</h2>
+    <p class="chapter-lead">十二种图鉴已经拿到十一种，剩下这一种还要等多久？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-320.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">最后一件还要等多久</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v320-canvas" class="demo-canvas" width="640" height="400" aria-label="最后一件还要等多久。切换图鉴大小，先「抽一次」或「抽到集齐」。打开重复品兑换，比较相同随机种子下 2,000 轮的平均进度。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　切换图鉴大小，先「抽一次」或「抽到集齐」。打开重复品兑换，比较相同随机种子下 2,000 轮的平均进度。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>上面是这一轮图鉴，金框代表兑换补齐。三条横线记录从开局到集齐一半、只差一种、全部集齐的平均抽数。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>判断收集末段是否拖得过长，决定何时开放补缺机制。每次独立等概率，兑换总是补最小编号的缺项。横线是模拟均值，不能保证每个玩家都能在这个次数内集齐。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>每次独立等概率抽取一种收藏品。还缺的种类越少，下一次拿到新种类的机会就越低。</p><p>还缺 k 种时，下一次拿到新种类的概率为 k/12，平均需要 12/k 次。只差最后一种时平均还要十二次，而且没有硬上限。开启重复品兑换以后，这个等待规律就变了。</p>
+      <p><strong>对照阅读　</strong><a href="vol-09.html#algo-81">第 81 节 · 伪随机分布与洗牌袋</a>　洗牌袋改变连续抽取的顺序，这里计算整套收集的等待时间。　·　<a target="_blank" rel="noopener noreferrer" href="https://www.cs.tufts.edu/comp/250P/classpages/coupon.html">延伸阅读 · 集齐</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>海滩拾贝</strong>　重复的贝壳可以磨成颜料，也能攒到一定数量找人换缺的品种。玩家要在这趟潮水退尽前决定，先完成图鉴还是先画出一幅画。</p></div>
+  </div>
+</section>
+</article><article id="algo-321"><span class="pill green">🎮 含交互沙盒</span><section id="demo-321" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第三十六卷 · 随机掉落、收集与平衡</span>
+      <span class="tag tag-diff">编号 #321 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>321. 蓄水池抽样（Reservoir sampling）</h2>
+    <p class="chapter-lead">一路会碰到多少人还不知道，怎样只留三张照片又让人人机会相同？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-321.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">路上只留三张照片</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v321-canvas" class="demo-canvas" width="640" height="400" aria-label="路上只留三张照片。点「下一位」或播放旅程，随时暂停。点「按当前人数回放千次」，比较第一位和最后一位路人的入选率。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　点「下一位」或播放旅程，随时暂停。点「按当前人数回放千次」，比较第一位和最后一位路人的入选率。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>最初三人直接入册。第 n 人到来时，从 1 到 n 抽一个数，抽到 1、2、3 才替换对应照片。底部短柱是一千轮统计。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>从大量事件、路人或地图格里公平选样，内存只需留少数候选。旅途中只存三人。为了验证公平性，回放另存每个编号的计数。人数少于三个时每人都入选。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>保留固定名额。看过的人超过名额后，新人以名额除以已见人数的概率入选，再随机替换一位。</p><p>看完 n 个人后，每个人留在相册里的概率应是 3/n。第 n＋1 人按 3/(n＋1) 的机会入选，再随机替掉一张。老照片既要先留下又要躲过这次替换，乘起来恰好也是 3/(n＋1)。</p>
+      <p><strong>对照阅读　</strong><a href="vol-09.html#algo-83">第 83 节 · 沃克别名采样法</a>　别名法从已知权重表抽样，这里连候选总数都还不知道。　·　<a target="_blank" rel="noopener noreferrer" href="https://www.cs.upc.edu/~mjserna/docencia/grauA/T24/51-A-GEI-streaming-h.pdf#page=12">延伸阅读 · 抽样</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>沿途三封信</strong>　旅程结束时，册中三位陌生人各寄来一封信。玩家能提前返航，却不用担心最后一座岛上的居民天然没有入选机会。</p></div>
+  </div>
+</section>
+</article><article id="algo-322"><span class="pill green">🎮 含交互沙盒</span><section id="demo-322" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第三十六卷 · 随机掉落、收集与平衡</span>
+      <span class="tag tag-diff">编号 #322 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>322. 波利亚罐与随机强化（Pólya urn）</h2>
+    <p class="chapter-lead">同样从一金一蓝起步，为什么几座小镇最后偏好完全不同？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-322.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">同样开局，八座镇子走向何方</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v322-canvas" class="demo-canvas" width="640" height="400" aria-label="同样开局，八座镇子走向何方。拖动进度，点「各添一颗金球」或「各添一颗蓝球」。在同一进度换颜色，再把进度拉到最后比较。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　拖动进度，点「各添一颗金球」或「各添一颗蓝球」。在同一进度换颜色，再把进度拉到最后比较。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>每镇开始各一颗金球和蓝球。摸完放回，另添一颗同色球。白线标出不干预时的金球占比，两组共用同一串随机数。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>让技能倾向或城镇文化从相同起点分化，玩家能在早期轻推一个方向。每次干预替换上一次的选择。两种颜色有同等强化机会，早期投入通常影响更大，但单个镇子的结果仍不确定。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>每次摸出一颗球，放回时再添一颗同色球。早期偶然出现的颜色，之后更容易出现。</p><p>罐子里有两金一蓝时，下一颗金球的机会是三分之二。若再摸到金色，概率变成四分之三。早期的一次偶然会进入后面每一轮，球越多，单次干预的分量越小。</p>
+      <p><strong>对照阅读　</strong><a href="vol-09.html#algo-81">第 81 节 · 伪随机分布与洗牌袋</a>　那一节减少连续重复，这里让过去的结果提高同类再次出现的机会。　·　<a target="_blank" rel="noopener noreferrer" href="https://www.randomservices.org/random/urn/Polya.html">延伸阅读 · 球罐</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>开村第一家店</strong>　每次购买都会吸引更多同好搬来。玩家能发一次免费试吃券，是在最初几户人家到达时使用，还是等看清村子的自然偏好再决定？</p></div>
+  </div>
+</section>
+</article><article id="algo-323"><span class="pill green">🎮 含交互沙盒</span><section id="demo-323" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第三十六卷 · 随机掉落、收集与平衡</span>
+      <span class="tag tag-diff">编号 #323 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>323. 相关正态变量生成（Correlated normal sampling）</h2>
+    <p class="chapter-lead">攻击和防御各自的掉率没变，为什么双高装备突然多了？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-323.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">又能打又能扛的装备有多少</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v323-canvas" class="demo-canvas" width="640" height="400" aria-label="又能打又能扛的装备有多少。保持这一批随机数不变，把攻防相关从正拉到负。再点「换一批装备」，看同一设置下的波动。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　保持这一批随机数不变，把攻防相关从正拉到负。再点「换一批装备」，看同一设置下的波动。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>横轴攻击，纵轴防御。两条虚线分别截出本批前 10%，金点是两项都入选的装备。右边两张直方图看各项分布。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>控制极品组合的出现频率，同时保留单项属性的稀有度。每项理论均值 50、标准差 10。有限样本的直方图会略有波动。极端值只在绘图时贴边，排名仍用原数值。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>让两项数值共享一部分正态随机量。改变相关程度，保持两项各自的均值和分布。</p><p>先取两个独立的标准正态数 X、Z，再令 Y＝ρX＋√(1−ρ²)Z。两项权重平方相加为一，所以 Y 仍是标准正态。ρ 决定它和 X 是同涨同落，还是一个高时另一个更可能低。</p>
+      <p><strong>对照阅读　</strong><a href="vol-12.html#algo-120">第 120 节 · 独立随机流与防 SL 种子树</a>　那一节把不同系统的抽取顺序隔开，这里主动控制两种结果的联系。　·　<a target="_blank" rel="noopener noreferrer" href="https://www.econ2.jhu.edu/courses/636/slides636.pdf#page=187">延伸阅读 · 相关</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>不完美的铠甲</strong>　每座熔炉都有相同的单项品质分布。不同的是重量和硬度怎样一起变化。玩家要从一批成品里推断哪座炉子更适合造轻甲。</p></div>
+  </div>
+</section>
+</article><article id="algo-324"><span class="pill green">🎮 含交互沙盒</span><section id="demo-324" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-rogue">第三十六卷 · 随机掉落、收集与平衡</span>
+      <span class="tag tag-diff">编号 #324 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>324. 分组比较与辛普森悖论（Simpson’s paradox）</h2>
+    <p class="chapter-lead">新手区和高手区都是甲赢得多，为什么总榜却判乙更强？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-324.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">分组都赢，合起来却输？</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v324-canvas" class="demo-canvas" width="640" height="400" aria-label="分组都赢，合起来却输？。调两把武器遇到弱敌的比例，让总榜反转。再点「统一遭遇比例」按相同构成重算，比较谁排第一。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　调两把武器遇到弱敌的比例，让总榜反转。再点「统一遭遇比例」按相同构成重算，比较谁排第一。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>绿条是甲，金条是乙。上面两组胜率固定，下面总胜率按各自遭遇次数加权。蓝条越长代表弱敌越多。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>先查对手构成，再决定是否削弱一把看似胜率过高的武器。每把武器各打 1,000 场。相同遭遇比例便于比较，仍需考虑玩家水平、地图和武器搭配等因素。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>两种武器遇到的对手构成不同时，分组都占优的武器，合算总胜率反而可能落后。</p><p>总胜率是各组胜率按出场次数加权后的结果。如果甲总被拿去打强敌，乙经常打弱敌，两边用的权重就不同。让两把武器面对同一比例的对手，才能单独比较这项差异。</p>
+      <p><strong>对照阅读　</strong><a href="vol-09.html#algo-89">第 89 节 · 蒙特卡洛自动化平衡测试</a>　那一节模拟对战估计胜率，这里查不同组的比例如何扭转排名。　·　<a target="_blank" rel="noopener noreferrer" href="https://plato.stanford.edu/entries/paradox-simpson/">延伸阅读 · 分组</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>竞技场的第二张榜</strong>　商店只展示一张总胜率榜。玩家能花一次调查机会查看对手构成，再为下一场指定对手的比赛挑武器。</p></div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-35.html">← 上一卷</a><a href="vol-37.html">下一卷 →</a></footer><script src="assets/book-lab.js"></script><script src="assets/sandbox-loader.js"></script></body></html>

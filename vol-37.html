@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="算法即玩法">
+<meta name="theme-color" content="#1e293b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-180.png">
+<title>第三十七卷：空间错觉与感官反馈（325–331）</title><link rel="stylesheet" href="assets/book.css"></head>
+<body id="top"><header class="topbar"><nav class="wrap">
+<a class="logo" href="index.html"><b>算</b> 算法即玩法</a><a href="vol-36.html">← 上一卷</a><a href="vol-38.html">下一卷 →</a>
+<a href="index.html#catalog">全书目录</a><a href="finale.html">混搭原型</a><a href="finale.html#quick">起步速查</a>
+</nav></header><main class="wrap"><h1>第三十七卷：空间错觉与感官反馈（325–331）</h1><span class="pill green">🎮 含交互沙盒</span><p>玩家真的看见了提示、听清了警报、点中了目标吗？先从切面和纸带里找方向，再用自己的手指、眼睛和耳朵做三组对照。最后两节需要主动点试听，建议从低音量开始。不开声音也能看见每一路信号何时出现。</p>
+<div class="anchors"><a href="#algo-325" title="四维物体的三维截面（4D cross-sections）">🎮#325</a><a href="#algo-326" title="曲面可定向性（Surface orientability）">🎮#326</a><a href="#algo-327" title="莫尔条纹（Moiré patterns）">🎮#327</a><a href="#algo-328" title="菲茨定律与指向时间（Fitts’s law）">🎮#328</a><a href="#algo-329" title="色觉差异模拟（Color vision simulation）">🎮#329</a><a href="#algo-330" title="听觉掩蔽（Auditory masking）">🎮#330</a><a href="#algo-331" title="侧链压缩（Sidechain compression）">🎮#331</a></div><article id="algo-325"><span class="pill green">🎮 含交互沙盒</span><section id="demo-325" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第三十七卷 · 空间错觉与感官反馈</span>
+      <span class="tag tag-diff">编号 #325 · 上手难度 ★★★★☆</span>
+    </div>
+    <h2>325. 四维物体的三维截面（4D cross-sections）</h2>
+    <p class="chapter-lead">一个方方正正的盒子，正中切开，为什么能得到八面体？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-325.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">同一把刀，多一个维度</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v325-canvas" class="demo-canvas" width="640" height="400" aria-label="同一把刀，多一个维度。横拖画面，让刀从外侧穿过中心。按「正中斜切」，再转动观察方向。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　横拖画面，让刀从外侧穿过中心。按「正中斜切」，再转动观察方向。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>左边用平面切立方体。右边按相同进度，用三维空间切超立方体。金点是相交的棱，彩色面是切过的立方体边界。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>给空间谜题一条可学习的换层规则，让隐藏道路通过切面显现。观察方向只影响投影。要让新路出现，得真的移动或倾斜切面。两边的百分比都按各自的投影半宽计算。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>只显示四维物体和当前三维切面相交的部分。切面移动时，原本藏在另一层的结构可以进入眼前。</p><p>先在三维里想。把一条棱的两端代入平面方程，符号不同，刀就穿过了这条棱。四维也用同一招。正中斜切时，四个坐标的和为零，恰好有两个正、两个负的顶点共有六个。把这六个点按所在的面连接，得到八个三角面。</p>
+      <p><strong>对照阅读　</strong><a href="vol-18.html#algo-176">第 176 节 · 正交降维旋转</a>　降维投影会把多层叠在一起，截面只留下切到的那一层。　·　<a target="_blank" rel="noopener noreferrer" href="https://miegakure.com/">延伸阅读 · 切片</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>守桥人的切片</strong>　脚下只容得下一层世界。玩家能移动切面，把远处的桥引到眼前。转动视角可以看清接缝，真正过河还得让两岸和桥同时出现在截面上。</p></div>
+  </div>
+</section>
+</article><article id="algo-326"><span class="pill green">🎮 含交互沙盒</span><section id="demo-326" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第三十七卷 · 空间错觉与感官反馈</span>
+      <span class="tag tag-diff">编号 #326 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>326. 曲面可定向性（Surface orientability）</h2>
+    <p class="chapter-lead">从起点出发，沿中线回来，车左边的灯怎么到了右边？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-326.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">绕一圈，左右手换位了吗</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v326-canvas" class="demo-canvas" width="640" height="400" aria-label="绕一圈，左右手换位了吗。先选普通环开一圈，再换半扭环开两圈。横拖纸带换角度，也可以拉行程条。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　先选普通环开一圈，再换半扭环开两圈。横拖纸带换角度，也可以拉行程条。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>绿点和红点是小车左右两侧。右侧圆盘只保留沿路扭转的量，去掉了沿圆环转弯引起的方向变化。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>把左右交换、正反面和回到起点时的朝向做成路线谜题。做单面赛道时要保存沿路带过来的朝向。只记当前格子，过接缝时左右操作就会跳变。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>沿相邻面传递正反方向。如果绕一圈回到原地却翻了面，整张曲面就无法统一规定正反。</p><p>想象在车上放一支指向路边的箭头。普通纸环绕完一圈，箭头方向照旧。把纸带一头扭半圈再粘上，箭头就会反向。再走一圈才复原。记路线时多存一个翻转标志，每过一次反向接缝就切换它。</p>
+      <p><strong>对照阅读　</strong><a href="vol-14.html#algo-136">第 136 节 · 拓扑编织群与绳结缠绕检测</a>　绕数关心路径绕了几圈，这里看回到起点时能否保持正反方向。　·　<a target="_blank" rel="noopener noreferrer" href="https://mathworld.wolfram.com/OrientableSurface.html">延伸阅读 · 翻面</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>双面邮差</strong>　车左边伸出一只取信钩，途中不能换边。每当玩家选路，都得预判回来时钩子在哪一边。最短的送信路线有时要绕同一条街两次。</p></div>
+  </div>
+</section>
+</article><article id="algo-327"><span class="pill green">🎮 含交互沙盒</span><section id="demo-327" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第三十七卷 · 空间错觉与感官反馈</span>
+      <span class="tag tag-diff">编号 #327 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>327. 莫尔条纹（Moiré patterns）</h2>
+    <p class="chapter-lead">指尖只推了一点点，为什么整片亮纹都滑走了？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-327.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">让亮带停在锁孔里</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v327-canvas" class="demo-canvas" width="640" height="400" aria-label="让亮带停在锁孔里。横拖画面旋转上网，竖拖平移，直到锁孔变绿。再切到单层，看看大条纹还在不在。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　横拖画面旋转上网，竖拖平移，直到锁孔变绿。再切到单层，看看大条纹还在不在。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>两层缝隙对得最齐的地方最亮。相位偏差表示锁孔到亮带中心还差一个周期的几成。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>可以让大幅移动的图案由很小的手势控制，适合对位和隐形线索。先定宽纹要移动多远，再限制手势速度。间距和方向都一致时，不会出现宽窄交替的明暗带。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>两层细纹的间距或方向相差一点，反复重叠和错开的地方就会排出宽条纹。</p><p>两张网的间距同为 p，夹角为 θ 时，宽纹间距为 p ÷ [2 sin(θ/2)]，这里取夹角的绝对值。细纹相隔 12 格、夹角 5°，宽纹就相隔约 138 格。把上网平移一个细纹周期，整条亮带正好挪过一个宽纹周期。</p>
+      <p><strong>对照阅读　</strong><a href="vol-06.html#algo-59">第 59 节 · 对称群与壁纸群生成</a>　壁纸群用对称规则铺图案，这里看两层图案叠加后多出了什么。　·　<a target="_blank" rel="noopener noreferrer" href="https://micro.magnet.fsu.edu/primer/java/moire/index.html">延伸阅读 · 叠纹</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>灯塔的百叶窗</strong>　雾里只能看见投到岸上的明暗带。玩家掰动两排百叶窗，依次照亮几处暗礁。夹角越小，扫过海面的速度越快，停准也越难。</p></div>
+  </div>
+</section>
+</article><article id="algo-328"><span class="pill green">🎮 含交互沙盒</span><section id="demo-328" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第三十七卷 · 空间错觉与感官反馈</span>
+      <span class="tag tag-diff">编号 #328 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>328. 菲茨定律与指向时间（Fitts’s law）</h2>
+    <p class="chapter-lead">把按钮放大一倍，和把两个按钮挪近一半，哪种更省时间？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-328.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">点得快，还是点得准</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v328-canvas" class="demo-canvas" width="640" height="400" aria-label="点得快，还是点得准。交替点亮圈。第一下开始计时，完成八次移动后换一组大小。用同一只手再点八次。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　交替点亮圈。第一下开始计时，完成八次移动后换一组大小。用同一只手再点八次。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>横条上的 D 是两圆中心距离，竖条显示每次移动耗时。点错要补点，额外时间也会算入。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>帮助决定手机按钮多大、常连按的两处操作放多远。同一设备上比较两组中位数和误触率。这里的距离单位是画布坐标，不是屏幕的实际毫米数。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>在相似的指向任务中，目标越远、沿移动方向的宽度越小，点中它通常就越费时间。</p><p>常用的难度指标是 log₂(1＋D/W)，其中 D 是移动距离，W 是沿移动方向量出的目标宽度。两种改法让 D/W 同样减半。要换算成毫秒，还得在相同设备上测出起步时间和每增加一单位难度多花的时间。</p>
+      <p><strong>对照阅读　</strong><a href="vol-13.html#algo-129">第 129 节 · 软锁定与子弹磁吸</a>　辅助瞄准会替玩家修正方向，这里先测布局本身需要多大精度。　·　<a target="_blank" rel="noopener noreferrer" href="https://www.yorku.ca/mack/JMB89.html">延伸阅读 · 点击</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>修表铺</strong>　表盘上的零件轮流亮起。玩家开工前可以移动夹具，也能把仅有的两个大托盘分给常用零件。修同一只表两次，看看哪种摆法省下的时间更多。</p></div>
+  </div>
+</section>
+</article><article id="algo-329"><span class="pill green">🎮 含交互沙盒</span><section id="demo-329" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第三十七卷 · 空间错觉与感官反馈</span>
+      <span class="tag tag-diff">编号 #329 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>329. 色觉差异模拟（Color vision simulation）</h2>
+    <p class="chapter-lead">两队的颜色在调色板上差得很远，开战时还能一眼分开吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-329.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">十秒认队友</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v329-canvas" class="demo-canvas" width="640" height="400" aria-label="十秒认队友。找到和样本同队的十二枚圆片。第一下开始计时。切换观察条件，加上形状再试。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　找到和样本同队的十二枚圆片。第一下开始计时。切换观察条件，加上形状再试。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>位置每轮都变。颜色相近时，看看同样十秒内，多一个形状提示能减少多少误判。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>找出只靠颜色传递的敌我和危险信息，决定哪里要补形状提示。在近似的红盲、绿盲条件下找容易混淆的颜色。模型只用来排查风险，不能代替真实玩家试玩。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>用色觉模型近似模拟同一套颜色在不同辨色条件下的可分辨程度，找出容易混成一组的标记。</p><p>先把屏幕颜色还原成线性红、绿、蓝三路强度，再用 Machado 等人的变换矩阵混合三路，最后转回屏幕颜色。形状在变换之后另画。因此即便两片颜色在模型中接近，轮廓仍能单独传递阵营信息。</p>
+      <p><strong>对照阅读　</strong><a href="vol-11.html#algo-110">第 110 节 · 色彩查找表与色差泛光</a>　查色表改变画面风格，这里检查信息能否辨认，仍需真实试玩。　·　<a target="_blank" rel="noopener noreferrer" href="https://doi.org/10.1109/TVCG.2009.113">延伸阅读 · 辨色</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>港口旗语</strong>　玩家为进港船只设计旗语。黄昏、浓雾和不同辨色条件轮番出现，旗帜上能放的符号又有限。试着让每艘船始终有两条独立线索可认。</p></div>
+  </div>
+</section>
+</article><article id="algo-330"><span class="pill green">🎮 含交互沙盒</span><section id="demo-330" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第三十七卷 · 空间错觉与感官反馈</span>
+      <span class="tag tag-diff">编号 #330 · 上手难度 ★★☆☆☆</span>
+    </div>
+    <h2>330. 听觉掩蔽（Auditory masking）</h2>
+    <p class="chapter-lead">耳边的提示消失了，声音真的停了吗？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-330.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">听漏的提示声</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v330-canvas" class="demo-canvas" width="640" height="400" aria-label="听漏的提示声。先调低设备音量。分别选只听提示和双声，每次点「试听 2 秒」。拉开频率后再听。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　先调低设备音量。分别选只听提示和双声，每次点「试听 2 秒」。拉开频率后再听。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>金色是干扰声，绿色是中途加入的提示声。上图标出两路输入，下图标出出现时间。听不见时，先查绿色信号还在不在。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>排查战斗里听漏的提示，也能让环境声成为潜行时机。比较不同频段和时机，别只提高音量。输入电平和耳朵感到的响度不同，设备与听者也会影响结果。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>强音和弱音同时播放、频率相近时，弱音可能还在频谱上，却已经听不清。</p><p>把干扰声当作参照。提示声低 24 分贝，波形振幅约为它的 1/16。保持这个比例，只把干扰声从 960 赫兹移到 1480 赫兹，再听中途那段 920 赫兹的提示。这样可以单独检验频率间隔对辨认的影响。</p>
+      <p><strong>对照阅读　</strong><a href="vol-25.html#algo-250">第 250 节 · 音频流式解码、声道抢占与按需分包</a>　声道抢占会停止播放，掩蔽时两个声音都还在。　·　<a target="_blank" rel="noopener noreferrer" href="https://www.seas.upenn.edu/~ese1500/spring2019/labs/ESE150_LAB05-PsychoAcoustics.pdf#page=9">延伸阅读 · 掩蔽</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>树林里的回信</strong>　玩家在风声和虫鸣中寻找同伴。移动收音器可以削弱一段频率的环境声，也可以等风落下再听。画面同步显示信号，给关掉声音的玩家同一条线索。</p></div>
+  </div>
+</section>
+</article><article id="algo-331"><span class="pill green">🎮 含交互沙盒</span><section id="demo-331" class="chapter book-lab">
+  <div class="chapter-header">
+    <div class="chapter-meta">
+      <span class="tag tag-audio">第三十七卷 · 空间错觉与感官反馈</span>
+      <span class="tag tag-diff">编号 #331 · 上手难度 ★★★☆☆</span>
+    </div>
+    <h2>331. 侧链压缩（Sidechain compression）</h2>
+    <p class="chapter-lead">为什么警报只响了一小会儿，引擎声却迟迟回不来？</p>
+  </div>
+  <div class="sandbox-gate" data-sandbox-src="sandboxes/demo-331.js"><div class="sandbox-gate-text"><strong class="sandbox-gate-status">🎮 交互沙盒默认已收起（零性能占用）</strong><span>点击展开后才会按需加载并运行实时模拟；收起或滚出视口即自动休眠省电</span></div><button type="button" class="btn btn-action sandbox-toggle-btn" aria-expanded="false">▶ 展开交互沙盒</button></div><div class="sandbox-card" hidden>
+    <div class="sandbox-toolbar">
+      <div class="toolbar-group lab-actions"><strong class="toolbar-label">背景声退让多少</strong></div>
+      <div class="toolbar-group lab-time"></div>
+    </div>
+    <div class="sandbox-body">
+      <div class="canvas-stage">
+        <div class="canvas-wrap"><canvas id="v331-canvas" class="demo-canvas" width="640" height="400" aria-label="背景声退让多少。低音量下分别试听直通和侧链。拉长恢复时间，缩短警报间距，再听第三次警报之前的引擎声。"></canvas></div>
+        <div class="canvas-caption"><span><strong>试一试</strong>　低音量下分别试听直通和侧链。拉长恢复时间，缩短警报间距，再听第三次警报之前的引擎声。</span></div>
+      </div>
+      <div class="side-panel">
+        <div class="metrics-grid">
+          <div class="metric-box good"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+          <div class="metric-box"><div class="metric-label"></div><div class="metric-value"></div><div class="metric-sub"></div></div>
+        </div>
+        <div class="control-section"></div>
+        <div class="lab-state" role="status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="prose-grid">
+    <div class="info-card"><h3>看哪里</h3><p>黄色是警报，绿色是背景音量系数，蓝色是实际背景信号每十毫秒的峰值。绿线低处是为警报留出的空间。</p></div>
+    <div class="info-card callout-pitfall"><h3>用到游戏里</h3><p>给对白和关键提示留出空间，减少突然静音造成的断裂感。用警报包络超过门槛的时段控制背景衰减。恢复过快会忽起忽落，过慢又会让环境声一直退在后面。</p></div>
+    <div class="info-card full"><h3>背后的原理</h3><p>用一路声音控制另一路的音量。提示声超过门槛时暂时压低背景，结束后再逐步恢复。</p><p>这里用警报强弱控制背景声的增益。压低 15 分贝时，目标振幅约剩 18%。增益逐步靠近目标，约 22 毫秒走完下降距离的 95%。恢复时也这样算，下一声警报若提前赶到，增益就会从半路再次往下走。</p>
+      <p><strong>对照阅读　</strong><a href="vol-25.html#algo-250">第 250 节 · 音频流式解码、声道抢占与按需分包</a>　那一节决定保留哪些声道。这里保留声音，连续改变它的音量。　·　<a target="_blank" rel="noopener noreferrer" href="https://docs.unity3d.com/cn/2018.4/Manual/AudioMixerInspectors.html">延伸阅读 · 音量</a></p></div>
+    <div class="info-card full callout-idea"><h3>玩法脑洞</h3><p><strong>夜班调音台</strong>　驾驶员靠引擎声判断转速，也要听清无线电。玩家只有一个恢复旋钮，得在密集的通话间隙给引擎留出可辨认的空当。</p></div>
+  </div>
+</section>
+</article></main>
+<footer class="wrap"><a href="#top">↑ 回到顶部</a><a href="vol-36.html">← 上一卷</a><a href="vol-38.html">下一卷 →</a></footer><script src="assets/book-lab.js"></script><script src="assets/sandbox-loader.js"></script></body></html>
